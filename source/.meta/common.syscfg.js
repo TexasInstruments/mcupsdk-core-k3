@@ -410,6 +410,35 @@ function isWakeupDomainSupported()
             return false;
     }
 }
+function getUseCaseByDescription(ifaceName, description)
+{
+    let useCases = system.deviceData.interfaces[ifaceName].useCases;
+    for (let key in useCases) {
+        if (useCases[key].description === description) return key;
+    }
+    return Object.keys(useCases)[0];
+}
+
+/* Default a use case gives a pin configurable, or undefined if it does not override it.
+ * useCaseKey defaults to the one the pinmux module selects (first sorted key). */
+function getUseCasePinDefault(ifaceName, useCaseKey, pinName, cfgName)
+{
+    let useCases = system.deviceData.interfaces[ifaceName]?.useCases || {};
+    let useCase = useCases[useCaseKey || Object.keys(useCases).sort()[0]];
+    let pins = useCase?.useCasePins || {};
+    let useCasePin = pins[pinName] || Object.values(pins).find((p) => p.interfacePin?.name === pinName);
+    let override = useCasePin?.configurables?.find((c) => c.name === cfgName);
+    if (override?.type === "CheckBoxOverride") return override.checked;
+    if (override?.type === "DropDownOverride") return override.optionName;
+    return undefined;
+}
+
+function getInterfacePins(ifaceName)
+{
+    let ifaceData = system.deviceData.interfaces[ifaceName];
+    return Object.values(ifaceData.interfacePins);
+}
+
 function findDuplicates(arrayToCheck)
 {
     const count = arrayToCheck =>
@@ -557,6 +586,9 @@ exports = {
     isMcuDomainSupported,
     getUseWakeupDomainPeripheralsConfig,
     getDMWithBootConfig,
+    getUseCaseByDescription,
+    getUseCasePinDefault,
+    getInterfacePins,
     isWakeupDomainSupported,
     findDuplicates,
     stringOrEmpty,

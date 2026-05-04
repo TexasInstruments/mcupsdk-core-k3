@@ -46,14 +46,32 @@
  *  \brief PINMUX Driver API/interface file.
  *
  * \brief  This file contains pad configure register offsets and bit-field
- *         value macros for different configurations,
+ *         value macros for different configurations. All K3-family SoCs share
+ *         the same PADCONFIG register layout:
  *
- *           BIT[23]        ISOBYPASS       bypass the isolation on given pin
- *           BIT[21]        TXDISABLE       disable the pin's output driver
- *           BIT[18]        RXACTIVE        enable the pin's input buffer (typically kept enabled)
- *           BIT[17]        PULLTYPESEL     set the iternal resistor pull direction high or low (if enabled)
- *           BIT[16]        PULLUDEN        internal resistor disable (0 = enabled / 1 = disabled)
- *           BIT[3:0]       MUXMODE         select the desired function on the given pin
+ *           BIT[3:0]       MUXMODE                  select the desired function on the given pin
+ *           BIT[5:4]       VGPIO_SEL                virtual GPIO instance select
+ *           BIT[6]         RESERVED6                reserved
+ *           BIT[7]         WAKEUP_TYPE              wakeup type
+ *           BIT[8]         WAKEUP_LEVEL_POLARITY    wakeup level polarity
+ *           BIT[10:9]      RESERVED10_9             reserved
+ *           BIT[13:11]     DEBOUNCE_SEL             input debounce period select
+ *           BIT[14]        ST_EN                    Schmitt trigger input enable
+ *           BIT[15]        DS_FORCE_EN              deep sleep force enable
+ *           BIT[16]        PULLUDEN                 internal resistor disable (0 = enabled / 1 = disabled)
+ *           BIT[17]        PULLTYPESEL              set the internal resistor pull direction high or low
+ *           BIT[18]        RXACTIVE                 enable the pin's input buffer
+ *           BIT[20:19]     DRVSTR                   drive strength
+ *           BIT[21]        TXDISABLE                disable the pin's output driver
+ *           BIT[22]        ISOLATION_OVERRIDE       isolation override control
+ *           BIT[23]        ISOBYPASS                bypass the isolation on given pin
+ *           BIT[24]        DS_OVERRIDE_CONTROL      deep sleep override control
+ *           BIT[25]        DS_INPUT_ENABLE          deep sleep input enable
+ *           BIT[26]        DS_VALUE                 deep sleep output value
+ *           BIT[27]        DS_PULL_ENABLE           deep sleep pull enable
+ *           BIT[28]        DS_PULL_DIRECTION        deep sleep pull direction
+ *           BIT[29]        WAKEUP_ENABLE            wakeup enable
+ *           BIT[31]        PADCONF_LOCK             pad configuration lock
  */
 
 #ifndef PINMUX_AM62PX_H_
@@ -85,25 +103,60 @@ extern "C" {
 /** \brief Macro to mark end of pinmux config array */
 #define PINMUX_END                      (-1)
 
-/** \brief Pin mode - it is at 0th bit. No shift requried */
-#define PIN_MODE(mode)                  ((uint32_t) mode)
-/** \brief Resistor enable */
-#define PIN_PULL_DISABLE                (((uint32_t) 0x1U) << 16U)
-/** \brief Pull direction */
-#define PIN_PULL_DIRECTION              (((uint32_t) 0x1U) << 17U)
-/** \brief Receiver enable */
-#define PIN_INPUT_ENABLE                (((uint32_t) 0x1U) << 18U)
-/** \brief Drive strength */
-#define	PIN_DRIVE_STRENGTH(strength)    ((uint32_t)(strength) << 19U)
-/** \brief Driver disable */
-#define PIN_OUTPUT_DISABLE              (((uint32_t) 0x1U) << 21U)
-/** \brief Isolation bypass enable  */
-#define PIN_ISOLATION_BYPASS            (((uint32_t) 0x1U) << 23U)
-/** \brief Wakeup enable */
-#define PIN_WAKEUP_ENABLE               (((uint32_t) 0x1U) << 29U)
+/** \brief Pin mode (bits 3:0) */
+#define PIN_MODE(mode)                      ((uint32_t) mode)
+/** \brief Virtual GPIO instance select (bits 5:4) */
+#define PIN_VIRT_GPIO_INST(val)             (((uint32_t)(val) & 0x3U) << 4U)
+/** \brief Reserved bits 5:4 — alias for VGPIO on SoCs without it */
+#define PIN_RESERVED5_4(val)                PIN_VIRT_GPIO_INST(val)
+/** \brief Reserved bit 6 */
+#define PIN_RESERVED6                       (((uint32_t) 0x1U) << 6U)
+/** \brief Wakeup type (bit 7) */
+#define PIN_WAKEUP_TYPE                     (((uint32_t) 0x1U) << 7U)
+/** \brief Wakeup level polarity (bit 8) */
+#define PIN_WAKEUP_LEVEL_POLARITY           (((uint32_t) 0x1U) << 8U)
+/** \brief Reserved bits 10:9 */
+#define PIN_RESERVED10_9(val)               (((uint32_t)(val) & 0x3U) << 9U)
+/** \brief Input debounce period (bits 13:11) */
+#define PIN_INPUT_DEBOUNCE_PERIOD(val)      (((uint32_t)(val) & 0x7U) << 11U)
+/** \brief Schmitt trigger input enable (bit 14) */
+#define PIN_SCHMITT_TRIGGER_INPUT_ENABLE    (((uint32_t) 0x1U) << 14U)
+/** \brief Deep sleep force enable (bit 15) */
+#define PIN_DS_FORCE_EN                     (((uint32_t) 0x1U) << 15U)
+/** \brief Resistor disable (bit 16) */
+#define PIN_PULL_DISABLE                    (((uint32_t) 0x1U) << 16U)
+/** \brief Pull direction (bit 17) */
+#define PIN_PULL_DIRECTION                  (((uint32_t) 0x1U) << 17U)
+/** \brief Receiver enable (bit 18) */
+#define PIN_INPUT_ENABLE                    (((uint32_t) 0x1U) << 18U)
+/** \brief Drive strength (bits 20:19) */
+#define PIN_DRIVE_STRENGTH(val)             (((uint32_t)(val) & 0x3U) << 19U)
+/** \brief Driver disable (bit 21) */
+#define PIN_OUTPUT_DISABLE                  (((uint32_t) 0x1U) << 21U)
+/** \brief Isolation override (bit 22) */
+#define PIN_ISOLATION_OVERRIDE              (((uint32_t) 0x1U) << 22U)
+/** \brief Reserved bit 22 — alias for ISOLATION_OVERRIDE on SoCs where it's reserved */
+#define PIN_RESERVED22                      PIN_ISOLATION_OVERRIDE
+/** \brief Isolation bypass enable (bit 23) */
+#define PIN_ISOLATION_BYPASS                (((uint32_t) 0x1U) << 23U)
+/** \brief Deep sleep override control (bit 24) */
+#define PIN_DS_OVERRIDE_CONTROL             (((uint32_t) 0x1U) << 24U)
+/** \brief Deep sleep input enable (bit 25) */
+#define PIN_DS_INPUT_ENABLE                 (((uint32_t) 0x1U) << 25U)
+/** \brief Deep sleep output value (bit 26) */
+#define PIN_DS_VALUE                        (((uint32_t) 0x1U) << 26U)
+/** \brief Deep sleep pull enable (bit 27) */
+#define PIN_DS_PULL_ENABLE                  (((uint32_t) 0x1U) << 27U)
+/** \brief Deep sleep pull direction (bit 28) */
+#define PIN_DS_PULL_DIRECTION               (((uint32_t) 0x1U) << 28U)
+/** \brief Wakeup enable (bit 29) */
+#define PIN_WAKEUP_ENABLE                   (((uint32_t) 0x1U) << 29U)
+/** \brief Pad config lock (bit 31) */
+#define PIN_PADCONF_LOCK                    (((uint32_t) 0x1U) << 31U)
 
-#define PIN_DRV_STR_FAST                PIN_DRIVE_STRENGTH(2U)
-#define PIN_DRV_STR_NOMINAL             PIN_DRIVE_STRENGTH(0U)
+/** \brief Legacy aliases */
+#define PIN_DRV_STR_FAST                    PIN_DRIVE_STRENGTH(2U)
+#define PIN_DRV_STR_NOMINAL                 PIN_DRIVE_STRENGTH(0U)
 
 
 /** \brief Main domain pad config register offset in control module */

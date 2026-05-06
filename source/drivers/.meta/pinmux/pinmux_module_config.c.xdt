@@ -1,129 +1,103 @@
 %%{
+    function isGpioInterface(interfaceName) {
+        if (socName === "am275x" && interfaceName === "MCU_GPIO")
+            return false; /* am275x MCU_GPIO needs per-pin loop, not singlePin path */
+        return interfaceName === "GPIO" || interfaceName === "MCU_GPIO";
+    }
+
+    function getBinding(instance, interfaceName) {
+        if (Array.isArray(instance.pinmux))
+            return instance.pinmux[0][interfaceName];
+        return instance[interfaceName];
+    }
+
+    function getPins(binding, interfaceName, instance) {
+        if (!binding) return [];
+        if (isGpioInterface(interfaceName) && ["am275x", "am62dx", "am62lx"].includes(socName))
+            return binding.$solution?.peripheralPinName ? [binding] : [];
+        if (module.getPeripheralPinNames)
+            return module.getPeripheralPinNames(instance)
+                .map(n => binding[n])
+                .filter(p => p?.$solution?.peripheralPinName);
+        return Object.keys(binding)
+            .filter(k => k[0] !== "$")
+            .map(k => binding[k])
+            .filter(p => p?.$solution?.peripheralPinName);
+    }
+
+    function getDomain(nameToCheck, isPhysicalPin = false) {
+        if (socName === "am275x" && isPhysicalPin) {
+            let x = nameToCheck.toUpperCase();
+            if (x.includes("MCU") || x.includes("WKUP") || x.includes("PMIC") || x.includes("EMU"))
+                return "mcu";
+            return "main";
+        }
+        if (nameToCheck.includes("MCU_") || nameToCheck.includes("WKUP_"))
+            return "mcu";
+        return "main";
+    }
+
+    function emitComment(name, interfaceName, skipSocs = []) {
+        if (skipSocs.includes(socName)) return;
+        if (getDomain(interfaceName) === args[1])
+            generatedOut.push("/* " + name + " pin config */");
+    }
+
+    function emitPin(pin, interfaceName, instance) {
+        let isAm275x = socName === "am275x";
+        let domainName = isAm275x ? (pin.$solution?.devicePinName ?? interfaceName) : interfaceName;
+        if (getDomain(domainName, isAm275x) === args[1])
+            generatedOut.push(soc.getPinConfigCStruct(pin, interfaceName, instance));
+    }
+
+    function emitBindingPins(binding, interfaceName, instArg) {
+        for (let pin of getPins(binding, interfaceName, instArg))
+            emitPin(pin, interfaceName, instArg);
+    }
+
+    let generatedOut = [];
     let module = system.modules[args[0]];
     let common = system.getScript("/common");
-    let soc = system.getScript(`/drivers/pinmux/soc/pinmux_${common.getSocName()}`);
-%%}
-% for(let i = 0; i < module.$instances.length; i++) {
-    % if (module.getInterfaceName) {
-            % let instance = module.$instances[i];
-            % let interfaceName = module.getInterfaceName(instance);
-            % let isMcuDomainPeripheral = interfaceName.includes("MCU_");
-            % let isWakeupDomainPeripherial = interfaceName.includes("WKUP_");
-            % let doGenerateCode = false;
+    let socName = common.getSocName();
+    let soc = system.getScript(`/drivers/pinmux/soc/pinmux_${socName}`);
+    for (let i = 0; i < module.$instances.length; i++) {
+        let instance = module.$instances[i];
+        if (module.getInterfaceName) {
+            let interfaceName = module.getInterfaceName(instance);
+            let peripheral = getBinding(instance, interfaceName);
+            emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName, ["am275x"]);
 
-            % if(common.getSocName() == "am275x")
-            % {
-            %     let peripheral = (module.defaultInstanceName === "CONFIG_ENET_CPSW") ? (instance.pinmux[0])[interfaceName] :instance[interfaceName];
-            %     let pinNames = (module.getPeripheralPinNames) ? module.getPeripheralPinNames(instance) : "";
-            %
-            %     if (interfaceName === "GPIO"){
-            %           let x = peripheral.$solution.devicePinName.toUpperCase();
-            %           if((x.includes("MCU") && args[1] == "mcu") || (x.includes("WKUP") && args[1] == "mcu") ||
-            %                    (x.includes("PMIC") && args[1] == "mcu")  ||  (x.includes("EMU") && args[1] == "mcu") ||
-            %                    (!((x.includes("MCU")) || x.includes("WKUP") || x.includes("PMIC") || x.includes("EMU")) && args[1] == "main"))
-            %           {
-                             `soc.getPinConfigCStruct(peripheral, interfaceName, instance)`
-            %           }
-            %     } else {
-            %     for(let pinName of pinNames) {
-            %         let peripheralPin = peripheral[pinName];
-            %         if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
-            %             let x = peripheralPin.$solution.devicePinName.toUpperCase();
-            %             if((x.includes("MCU") && args[1] == "mcu") || (x.includes("WKUP") && args[1] == "mcu") ||
-            %                    (x.includes("PMIC") && args[1] == "mcu")  ||  (x.includes("EMU") && args[1] == "mcu") ||
-            %                    (!((x.includes("MCU")) || x.includes("WKUP") || x.includes("PMIC") || x.includes("EMU")) && args[1] == "main"))
-            %             {
-                             `soc.getPinConfigCStruct(peripheralPin, interfaceName)`
-            %             }
-            %         }
-            %     }
-            %     }
-            % }
-            % else
-            % {
-            %     if ( args[1] == "mcu" && (isMcuDomainPeripheral || isWakeupDomainPeripherial))
-            %         doGenerateCode = true;
-            %     if ( args[1] == "main" && (!isMcuDomainPeripheral && !isWakeupDomainPeripherial))
-            %         doGenerateCode = true;
-            % }
-        % if(doGenerateCode) {
-            % let peripheral = (module.defaultInstanceName === "CONFIG_ENET_CPSW") ? instance[interfaceName] :instance[interfaceName];
-    /* `peripheral.$solution.peripheralName` pin config */
-            % let pinNames = (module.getPeripheralPinNames) ? module.getPeripheralPinNames(instance) : "";
-            % if (interfaceName === "GPIO" && (common.getSocName() === "am275x" || common.getSocName() === "am62dx" || common.getSocName() === "am62lx")){
-        `soc.getPinConfigCStruct(peripheral, interfaceName, instance)`
-            % } else {
-            % for (let pinName of pinNames) {
-                % let peripheralPin = peripheral[pinName];
-                % if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
-            `soc.getPinConfigCStruct(peripheralPin, interfaceName)`
-                % }
-            % }
-            %}
-            %{
-            % let peripheral = instance["SYSTEM"];
-            % if(peripheral) {
-            % let pinNames = module.getPeripheralPinNames(instance);
-            % for (let pinName of pinNames) {
-                % let peripheralPin = peripheral[pinName];
-                % if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
-    `soc.getPinConfigCStruct(peripheralPin, interfaceName)`
-                % }
-            % }
-            % }
-            % }
-        % }
-    % }
-    % if (module.getInterfaceNameList) {
-        %%{
-            /* This generates pinmux for modules which have multiple peripheral interfaces and then
-            peripheral pins */
-            let instance = module.$instances[i];
+            let peripheralList = [peripheral];
+            let systemPeripheral = getBinding(instance, "SYSTEM");
+            if (systemPeripheral) peripheralList.push(systemPeripheral);
+
+            for (let periph of peripheralList)
+                emitBindingPins(periph, interfaceName, instance);
+        }
+        if (module.getInterfaceNameList) {
             let interfaceNameList = module.getInterfaceNameList(instance);
-        %%}
-        % for(let interfaceName of interfaceNameList) {
-        %    let isMcuDomainPeripheral = interfaceName.includes("MCU_");
-        %    let isWakeupDomainPeripherial = interfaceName.includes("WKUP_");
-        %    let doGenerateCode = false;
-        %    if ( args[1] == "mcu" && (isMcuDomainPeripheral || isWakeupDomainPeripherial))
-        %        doGenerateCode = true;
-        %    if ( args[1] == "main" && (!isMcuDomainPeripheral && !isWakeupDomainPeripherial))
-        %        doGenerateCode = true;
-        %    if(doGenerateCode) {
-        %        let peripheral = (module.defaultInstanceName === "CONFIG_ENET_CPSW") ? instance[interfaceName] :instance[interfaceName];
-    /* `peripheral.$solution.peripheralName` pin config */
-        %        let pinNames = module.getPeripheralPinNames(instance);
-        %        for (let pinName of pinNames) {
-        %             let peripheralPin = peripheral[pinName];
-        %             if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
-    `soc.getPinConfigCStruct(peripheralPin, interfaceName)`
-        %             }
-        %        }
-        %    }
-        % }
-    % }
-    % if (module.getPinName) {
-        %%{
+            for (let interfaceName of interfaceNameList) {
+                let peripheral = getBinding(instance, interfaceName);
+                emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName);
+                emitBindingPins(peripheral, interfaceName, instance);
+            }
+        }
+        if (module.getPinName) {
             /* This generates pinmux for modules which only have peripheral pins */
-            let instance = module.$instances[i];
             let interfaceName = module.getInterfaceName ? module.getInterfaceName(instance) : "";
             let pinName = module.getPinName(instance);
-            let isMcuDomainPeripheral = pinName.includes("MCU_");
-            let isWakeupDomainPeripherial = interfaceName.includes("WKUP_");
-            let doGenerateCode = false;
-            if ( args[1] == "mcu" && (isMcuDomainPeripheral || isWakeupDomainPeripherial))
-                doGenerateCode = true;
-            if ( args[1] == "main" && (!isMcuDomainPeripheral && !isWakeupDomainPeripherial))
-                doGenerateCode = true;
-            if (pinName == "")
-                doGenerateCode = false;
-        %%}
-        % if(doGenerateCode) {
-            % let peripheralPin = instance[pinName];
-            % if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
-    /* `peripheralPin.$solution.peripheralPinName` pin config */
-    `soc.getPinConfigCStruct(peripheralPin, interfaceName)`
-            % }
-        % }
-    % }
+            let effectiveDomain = (getDomain(pinName) === "mcu" || getDomain(interfaceName) === "mcu") ? "mcu" : "main";
+            if ((effectiveDomain === args[1]) && (pinName != "")) {
+                let peripheralPin = instance[pinName];
+                if (peripheralPin && peripheralPin.$solution.peripheralPinName) {
+                    generatedOut.push("/* " + peripheralPin.$solution.peripheralPinName + " pin config */");
+                    generatedOut.push(soc.getPinConfigCStruct(peripheralPin, interfaceName, instance));
+                }
+            }
+        }
+    }
+    generatedOut.push("");
+%%}
+% for(let i = 0; i < generatedOut.length; i++) {
+`generatedOut[i]`
 % }

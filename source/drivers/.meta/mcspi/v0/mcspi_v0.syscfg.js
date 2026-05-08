@@ -1,7 +1,6 @@
 
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/mcspi/soc/mcspi_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -9,7 +8,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -28,70 +27,12 @@ function getMaxChannels(inst) {
     }
 }
 
-function pinmuxRequirements(inst) {
-
-    let interfaceName = getInterfaceName(inst);
-
-    let misoRequired = false;
-    let mosiRequired = false;
-    let txRequired = true;
-    let rxRequired = true;
-
-    switch (inst.trMode) {
-        case "TX_RX":
-            misoRequired = true;
-            mosiRequired = true;
-            break;
-        case "TX_ONLY":
-            if(inst.mode == "SLAVE") {
-                misoRequired = true;
-                mosiRequired = false;
-            }
-            else {
-                misoRequired = false;
-                mosiRequired = true;
-            }
-            rxRequired = false;
-            break;
-        case "RX_ONLY":
-            if(inst.mode == "SLAVE") {
-                misoRequired = false;
-                mosiRequired = true;
-            }
-            else {
-                misoRequired = true;
-                mosiRequired = false;
-            }
-            txRequired = false;
-            break;
-    }
-
-    let resources = [];
-    resources.push( pinmux.getPinRequirements(interfaceName, "CLK", "SPI Clock Pin") );
-    resources.push( pinmux.getPinRequirements(interfaceName, "D0", "SPI D0 Pin") );
-    resources.push( pinmux.getPinRequirements(interfaceName, "D1", "SPI D1 Pin") );
-
-    let spi = {
-        name: interfaceName,
-        displayName: "SPI Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    return [spi];
-}
-
 function getInterfaceName(inst) {
 
     if(inst.useMcuDomainPeripherals)
         return "MCU_SPI"
 
     return "SPI";
-}
-
-function getPeripheralPinNames(inst) {
-
-    return [ "CLK", "D0", "D1", "CS0", "CS1", "CS2", "CS3", "CSn" ];
 }
 
 function getClockEnableIds(inst) {
@@ -144,10 +85,8 @@ let mcspi_module = {
     },
     sharedModuleInstances: addModuleInstances,
     getInstanceConfig,
-    pinmuxRequirements,
     getMaxChannels,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
 };
 
@@ -207,6 +146,19 @@ function getConfigurables()
                 }
                 else {
                     ui.pinMode.hidden = true;
+                    inst.pinMode = 4; /* 3-pin is only valid in SINGLE_MASTER; reset to avoid stale state */
+                }
+                /* CS line visibility: hide all in 3-pin, show extra slots in MULTI_MASTER */
+                let isMulti = (inst.mode == "MULTI_MASTER");
+                let hideCS = (inst.mode == "SINGLE_MASTER" && inst.pinMode === 3);
+                ui.ch0CsLine.hidden = hideCS;
+                ui.ch1CsLine.hidden = hideCS || !isMulti;
+                ui.ch2CsLine.hidden = hideCS || !isMulti;
+                ui.ch3CsLine.hidden = hideCS || !isMulti;
+                if (!isMulti) {
+                    inst.ch1CsLine = "none";
+                    inst.ch2CsLine = "none";
+                    inst.ch3CsLine = "none";
                 }
             },
         },
@@ -225,7 +177,36 @@ function getConfigurables()
                 },
             ],
             description: "3 pin mode: Chip-select (CS) is not used and all related options to CS have no meaning. 4 pin mode: CS is used. This is selectable only in single channel mode",
+            onChange: function (inst, ui) {
+                ui.ch0CsLine.hidden = (inst.pinMode === 3);
+            },
         },
+        ...(() => {
+            const csLineOptions = [
+                { name: "none", displayName: "None" },
+                { name: "0", displayName: "CS0" },
+                { name: "1", displayName: "CS1" },
+                { name: "2", displayName: "CS2" },
+                { name: "3", displayName: "CS3" },
+            ];
+            function getDisabledCsOptions(inst, chIdx) {
+                let taken = [0,1,2,3]
+                    .filter(i => i !== chIdx && inst["ch" + i + "CsLine"] !== "none")
+                    .map(i => inst["ch" + i + "CsLine"]);
+                return csLineOptions
+                    .filter(opt => taken.includes(opt.name))
+                    .map(opt => ({ name: opt.name, reason: "Already used by another channel" }));
+            }
+            return [0, 1, 2, 3].map(i => ({
+                name: "ch" + i + "CsLine",
+                displayName: "Channel " + i + " CS Line",
+                default: (i === 0) ? "0" : "none",
+                hidden: (i > 0),
+                options: csLineOptions,
+                getDisabledOptions: (inst) => getDisabledCsOptions(inst, i),
+                description: "Chip-select line for channel " + i + ". 'None' = channel not used.",
+            }));
+        })(),
         {
             name: "trMode",
             displayName: "TR Mode",
@@ -507,6 +488,34 @@ function validate(inst, report) {
         common.validate.checkNumberRange(inst, report, "rxFifoTrigLevel", 1, 64, "dec");
     }
 
+    /* At least one CS line must be active in 4-pin mode */
+    if (inst.pinMode !== 3) {
+        let hasActiveCS = [0,1,2,3].some(i => inst["ch" + i + "CsLine"] !== "none");
+        if (!hasActiveCS)
+            report.logError("At least one CS line must be active in 4-pin mode", inst, "ch0CsLine");
+    }
+
+    /* Check for duplicate CS line assignments */
+    let csUsed = new Map();
+    for (let i = 0; i < 4; i++) {
+        let val = inst["ch" + i + "CsLine"];
+        if (val === "none") continue;
+        if (csUsed.has(val))
+            report.logError(`CS${val} is already used by Channel ${csUsed.get(val)}`, inst, "ch" + i + "CsLine");
+        else
+            csUsed.set(val, i);
+    }
+
+    /* Channel count must match active CS line count */
+    let numActiveCS = [0,1,2,3]
+        .filter(i => inst["ch" + i + "CsLine"] !== "none").length;
+    let numChannels = inst.mcspiChannel ? inst.mcspiChannel.length : 0;
+    if (numChannels > numActiveCS) {
+        report.logError(`${numChannels} channel(s) configured but only ${numActiveCS} CS line(s) active. Remove extra channels or activate more CS lines.`, inst, "ch0CsLine");
+    } else if (numChannels < numActiveCS) {
+        report.logError(`${numActiveCS} CS line(s) active but only ${numChannels} channel(s) configured. Add channels or deactivate extra CS lines.`, inst, "ch0CsLine");
+    }
+
     if (typeof system.getScript(`/drivers/mcspi/soc/mcspi_${common.getSocName()}`).validate != "undefined")
     {
         system.getScript(`/drivers/mcspi/soc/mcspi_${common.getSocName()}`).validate(inst, report);
@@ -518,20 +527,54 @@ function validate(inst, report) {
  */
 function moduleInstances(inst) {
     let modInstances = new Array();
+    let interfaceName = getInterfaceName(inst);
 
-    let maxCh = getMaxChannels(inst);
+    /* --- Collect active CS lines from dropdowns --- */
+    let csIndices = [0,1,2,3]
+        .map(i => inst["ch" + i + "CsLine"])
+        .filter(csLine => csLine !== "none")
+        .map(csLine => parseInt(csLine));
+    let numActiveChannels = csIndices.length;
+
+    /* --- Channel config sub-modules (useArray sized to active count) --- */
+    if (numActiveChannels > 0) {
+        modInstances.push({
+            name: "mcspiChannel",
+            displayName: "MCSPI Channel Configuration",
+            moduleName: '/drivers/mcspi/v0/mcspi_v0_channel',
+            useArray: true,
+            collapsed: false,
+            maxInstanceCount: getMaxChannels(inst),
+            minInstanceCount: 1,
+            defaultInstanceCount: 1,
+            args: {
+                interfaceName: interfaceName,
+                pinMode: inst.pinMode,
+            },
+        });
+    }
+
+    /* --- Pinmux: wrapper + legacy shim --- */
+    let wrapperCsIndices = (inst.pinMode !== 3) ? csIndices : [];
+
+    const wrapperMap = { "SPI": "/drivers/pinmux/wrappers/SPI",
+                         "MCU_SPI": "/drivers/pinmux/wrappers/MCU_SPI" };
+
     modInstances.push({
-        name: "mcspiChannel",
-        displayName: "MCSPI Channel Configuration",
-        moduleName: '/drivers/mcspi/v0/mcspi_v0_channel',
-        useArray: true,
-        maxInstanceCount: maxCh,
-        minInstanceCount: 1,
-        defaultInstanceCount: 1,
+        name: interfaceName + "_pinmux",
+        displayName: interfaceName + " Pinmux",
+        moduleName: wrapperMap[interfaceName],
+        collapsed: false,
         args: {
-            interfaceName: getInterfaceName(inst),
-            pinMode: inst.pinMode,
+            csIndices: JSON.stringify(wrapperCsIndices),
+            $name: inst.$name + "_pinmux",
         },
+    });
+    modInstances.push({
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: { interfaceName, $name: inst.$name + "_legacy" },
     });
 
     return (modInstances);

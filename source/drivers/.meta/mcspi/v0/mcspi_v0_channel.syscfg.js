@@ -1,62 +1,28 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 
 function getInstanceConfig(moduleInstance) {
-    let peripheralPinName = null;
-    if (moduleInstance[getPinName(moduleInstance)] != null)
-        peripheralPinName = moduleInstance[getPinName(moduleInstance)].$solution.peripheralPinName;
-    let csNum;
-    if (peripheralPinName != null) {
-        /* last char is 0 or 1 or 2 or 3 i.e xyz_CSn */
-        csNum = peripheralPinName[peripheralPinName.length-1];
-    } else {
-        /* If CS pin is unchecked/in 3 pin mode, use channel 0 for reigster access. */
-        csNum = 0;
+    let csNum = 0;
+    let parent = moduleInstance.$ownedBy;
+    if (parent && parent.mcspiChannel) {
+        let myIndex = parent.mcspiChannel.indexOf(moduleInstance);
+        if (myIndex >= 0) {
+            let activeCsLines = [0,1,2,3]
+                .map(i => parent["ch" + i + "CsLine"])
+                .filter(csLine => csLine && csLine !== "none");
+            if (myIndex < activeCsLines.length)
+                csNum = parseInt(activeCsLines[myIndex]);
+        }
     }
-
     return {
         ...moduleInstance,
         cs: csNum,
     };
 };
 
-function pinmuxRequirements(inst) {
-    let parent = inst.$ownedBy;
-    let interfaceName = inst.interfaceName;
-    let config = pinmux.getPinConfigurables(interfaceName, "CS0");
-
-    if( parent[interfaceName] == undefined)
-        return [];
-    if(inst.pinMode == 3)
-        return [];
-    return [{
-        extend: parent[interfaceName],
-        name: getPinName(inst),
-        displayName: "CS Pin",
-        interfaceNames: ["CS0", "CS1", "CS2", "CS3"],
-        config: config,
-    }];
-}
-
-function getPinName(inst) {
-    if(inst.pinMode == 3)
-        return "";
-    if(inst.interfaceName.includes("MCU_"))
-        return "MCU_CSn";
-    return "CSn";
-}
-
-let mcspi_ch_module_name = "/drivers/mcspi/v0/mcspi_v0_channel";
-
 let mcspi_ch_module = {
     displayName: "MCSPI Channel Configuration",
     defaultInstanceName: "CONFIG_MCSPI_CH",
-    templates: {
-        "/drivers/pinmux/pinmux_config.c.xdt": {
-            moduleName: mcspi_ch_module_name,
-        },
-    },
     config: [
         /* Channel attributes */
         {
@@ -214,9 +180,19 @@ PHA1 = Data are latched on even-numbered edges of SPICLK`,
         },
     ],
     validate : validate,
+    moduleInstances: (inst) => {
+        /* Deprecated sub-modules to absorb old CSn/MCU_CSn.$suggestSolution
+         * from legacy .syscfg files. The custom module forwards the old pad
+         * suggestion to the wrapper's CS pin and sets the parent's CS line. */
+        let pinName = inst.interfaceName.includes("MCU_") ? "MCU_CSn" : "CSn";
+        return [{
+            name: pinName,
+            moduleName: "/drivers/mcspi/mcspi_cs_legacy",
+            collapsed: true,
+            args: {},
+        }];
+    },
     getInstanceConfig,
-    pinmuxRequirements,
-    getPinName,
 };
 
 /*

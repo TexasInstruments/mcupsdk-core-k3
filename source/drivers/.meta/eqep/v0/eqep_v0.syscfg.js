@@ -1,13 +1,12 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 
 function getStaticConfigArr() {
     return system.getScript(`/drivers/eqep/soc/eqep_${common.getSocName()}`).getStaticConfigArr();
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let staticConfigArr = getStaticConfigArr();
     let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
 
@@ -17,41 +16,38 @@ function getInstanceConfig(moduleInstance) {
     }
 }
 
-function pinmuxRequirements(instance) {
-    let interfaceName = getInterfaceName(instance);
-
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "A", "Quadrature input A");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "B", "Quadrature input B");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "I", "Index input/output");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "S", "Strobe input/output");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "EQEP Instance",
-        interfaceName : interfaceName,
-        resources     : resources,
-    };
-
-    return [peripheral];
-}
-
 function getInterfaceName(instance) {
     return "EQEP";
 }
 
-function getPeripheralPinNames(instance) {
-    return [ "A", "B", "I", "S" ];
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+    let useCases = system.deviceData.interfaces[interfaceName].useCases;
+
+    const defaultUseCase = Object.keys(useCases).sort()[0];
+
+    const newPeripheralModule = {
+        name: interfaceName+"_pinmux",
+        displayName: interfaceName +" Pinmux",
+        moduleName: `/ti/peripherals/${interfaceName}`,
+        collapsed: false,
+        args: {
+            useCases: defaultUseCase,
+            $name: inst.$name + "_pinmux",
+        }
+    };
+
+    const legacyCompatibilityModule = {
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            $name: inst.$name + "_legacy",
+        }
+    };
+
+    return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(instance) {
@@ -104,9 +100,8 @@ Error detection features include phase error flags (EQEP_ERR_PHASE_ERR), accessi
         }]
     },
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
 };

@@ -1,5 +1,4 @@
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc    = system.getScript(`/drivers/mmcsd/soc/mmcsd_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -7,12 +6,10 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-	let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let interfaceName = getInterfaceName(moduleInstance);
     let configArr = getConfigArr();
-    let config = configArr.find(o => o.name === solution.peripheralName);
-
+    let config = configArr.find(o => o.name === interfaceName);
     config.clockFrequencies[0].clkRate = moduleInstance.inputClkFreq;
-
     return {
         ...config,
         ...moduleInstance,
@@ -59,191 +56,72 @@ function getOperatingMode(inst) {
 
 }
 
-function pinmuxRequirements(instance) {
-    const configArr = getConfigArr();
-	let interfaceName = getInterfaceName(instance);
-    let phyType = configArr.find(config => config.name === "MMC0").phyType;
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+    let configArr = getConfigArr();
+    let config = configArr.find(c => c.name === interfaceName);
 
-	let resources = [];
-    let pinResource = {};
+    if (config && config.phyType === "MMCSD_PHY_TYPE_HW_PHY") {
+        /* HW_PHY: hardware controls pads, no pinmux needed.
+         * Legacy shim absorbs old $suggestSolution to prevent load errors.
+         * No interfaceName passed — shim's guards exit immediately. */
+        return [{
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/peripheral",
+            collapsed: true,
+            args: { $name: inst.$name + "_legacy" }
+        }];
+    }
 
-    if (phyType === "MMCSD_PHY_TYPE_SW_PHY")
-    {
-        if (interfaceName == "MMC")
+    /* SW_PHY: create peripheral module + legacy shim */
+    const useCaseMap = { "MMC0": "8-bit", "MMC1": "4-bit SD" };
+    const useCaseDesc = useCaseMap[interfaceName];
+    const useCaseArgs = useCaseDesc
+        ? { useCases: common.getUseCaseByDescription(interfaceName, useCaseDesc) }
+        : {};
+
+    /* MMC1 uses a wrapper to match legacy pinmuxRequirements behaviour:
+     *   - SDCD forced required (optional in device data, always required before)
+     *   - SDWP removed       (never included in legacy pinmuxRequirements)
+     * MMC0 (eMMC): SDCD and SDWP are in the "8-bit" use case device data but were
+     *   never included in legacy pinmuxRequirements (eMMC has no card detect/WP).
+     * MMC (AM275x eMMC): no use cases in device data; all pins default included.
+     *   Remove MMC_SDCD and MMC_SDWP — eMMC has no card detect/WP. */
+    const peripheralModuleMap = { "MMC0": "/drivers/pinmux/wrappers/MMC0", "MMC1": "/drivers/pinmux/wrappers/MMC1", "MMC": "/drivers/pinmux/wrappers/MMC" };
+    const peripheralModuleName = peripheralModuleMap[interfaceName]
+        || `/ti/peripherals/${interfaceName}`;
+    /* eMMC CMD/DAT0: device data use case locks pull-up (read-only); legacy
+     * pinmuxRequirements used no pull. Force no pull to keep legacy behaviour. */
+    const forcedPinsArgs = (interfaceName === "MMC1")
+        ? { forcedUsedPins: JSON.stringify(["SDCD"]), removedPins: JSON.stringify(["SDWP"]) }
+        : (interfaceName === "MMC0")
+        ? { removedPins: JSON.stringify(["SDCD", "SDWP"]),
+            pinDefaults: JSON.stringify({ CMD: { pu_pd: "nopull" }, DAT0: { pu_pd: "nopull" } }) }
+        : (interfaceName === "MMC")
+        ? { removedPins: JSON.stringify(["MMC_SDCD", "MMC_SDWP"]),
+            pinDefaults: JSON.stringify({ MMC_CMD: { pu_pd: "nopull" }, MMC_DAT0: { pu_pd: "nopull" } }) }
+        : {};
+
+    return [
         {
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_CLK", "MMC0 CLK Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_CMD", "MMC0 CMD Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT0", "MMC0 DAT0 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT1", "MMC0 DAT1 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT2", "MMC0 DAT2 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT3", "MMC0 DAT3 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT4", "MMC0 DAT4 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT5", "MMC0 DAT5 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT6", "MMC0 DAT6 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "MMC_DAT7", "MMC0 DAT7 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-        }
-
-        if (interfaceName == "MMC0")
+            name: interfaceName + "_pinmux",
+            displayName: interfaceName + " Pinmux",
+            moduleName: peripheralModuleName,
+            collapsed: false,
+            args: { ...useCaseArgs, ...forcedPinsArgs, $name: inst.$name + "_pinmux" }
+        },
         {
-            pinResource = pinmux.getPinRequirements(interfaceName, "CLK", "MMC0 CLK Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "CMD", "MMC0 CMD Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT0", "MMC0 DAT0 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "nopull");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT1", "MMC0 DAT1 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT2", "MMC0 DAT2 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT3", "MMC0 DAT3 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT4", "MMC0 DAT4 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT5", "MMC0 DAT5 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT6", "MMC0 DAT6 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-
-            pinResource = pinmux.getPinRequirements(interfaceName, "DAT7", "MMC0 DAT7 Pin");
-            pinmux.setConfigurableDefault(pinResource, "rx", true);
-            pinmux.setConfigurableDefault(pinResource, "pu_pd", "pu");
-            resources.push(pinResource);
-        }
-    }
-
-    if(interfaceName == "MMC1")
-    {
-    	pinResource = pinmux.getPinRequirements(interfaceName, "CLK", "MMC1 CLK Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "CMD", "MMC1 CMD Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "DAT0", "MMC1 DAT0 Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "DAT1", "MMC1 DAT1 Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "DAT2", "MMC1 DAT2 Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "DAT3", "MMC1 DAT3 Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-
-    	pinResource = pinmux.getPinRequirements(interfaceName, "SDCD", "MMC1 SDCD Pin");
-    	pinmux.setConfigurableDefault( pinResource, "rx", true );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-    	resources.push( pinResource);
-    }
-
-	let peripheral = {
-		name          : interfaceName,
-        displayName   : "MMCSD Instance",
-        interfaceName : interfaceName,
-        resources     : resources,
-	}
-
-	return [peripheral];
-}
-
-function getPeripheralPinNames(inst) {
-    const configArr = getConfigArr();
-    let phyType = configArr.find(config => config.name === "MMC0").phyType;
-
-	if(getInterfaceName(inst) == "MMC1") {
-		return ["CLK", "CMD", "DAT0", "DAT1", "DAT2", "DAT3", "SDCD"];
-	}
-
-    if (phyType === "MMCSD_PHY_TYPE_SW_PHY")
-    {
-        if(getInterfaceName(inst) == "MMC0") {
-            return ["CLK", "CMD", "DAT0", "DAT1", "DAT2", "DAT3", "DAT4", "DAT5", "DAT6", "DAT7"];
-        }
-
-        if(getInterfaceName(inst) == "MMC") {
-            return ["MMC_CLK", "MMC_CMD", "MMC_DAT0", "MMC_DAT1", "MMC_DAT2", "MMC_DAT3", "MMC_DAT4", "MMC_DAT5", "MMC_DAT6", "MMC_DAT7"];
-        }
-    }
-
-    return [ ];
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/peripheral",
+            collapsed: true,
+            args: {
+                interfaceName,
+                ...useCaseArgs,
+                ...(forcedPinsArgs.pinDefaults ? { pinDefaults: forcedPinsArgs.pinDefaults } : {}),
+                $name: inst.$name + "_legacy"
+            }
+        },
+    ];
 }
 
 function getInterfaceName(inst) {
@@ -330,9 +208,8 @@ let mmcsd_module = {
 	validate: validate,
 	config: getConfigurables(),
 	getInstanceConfig,
-	pinmuxRequirements,
+	moduleInstances,
 	getInterfaceName,
-	getPeripheralPinNames,
 	getClockEnableIds,
 	getClockFrequencies,
     getOperatingMode,

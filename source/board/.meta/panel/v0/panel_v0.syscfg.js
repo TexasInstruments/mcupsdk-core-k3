@@ -97,6 +97,21 @@ function validateCmd(inst, cmdName, report)
 function validate(inst, report)
 {
     validateCmd(inst, "panelI2cAddr", report);
+
+    let configArr = soc.getConfigArr();
+    let config = configArr.find(o => o.bridgeName === inst.panel);
+
+    if(config && config.interface == "I2C" && inst.i2cInstance)
+    {
+        let expected = config.bridgeI2cInstance;
+        let peripheral = inst.i2cInstance.I2C_pinmux?.peripheral;
+        if(peripheral && peripheral.$assign !== expected && peripheral.$suggestSolution !== expected)
+        {
+            report.logError(
+                `HDMI bridge requires ${expected}. Select ${expected} in the I2C Pinmux "Use Peripheral" dropdown.`,
+                inst, "panel");
+        }
+    }
 }
 
 function moduleInstances(inst) {
@@ -145,7 +160,6 @@ function moduleInstances(inst) {
                     requiredArgs: {
                         $name: "HDMI_I2C_CONFIG",
                         useWakeupDomainPeripherals: false,
-                        I2C : { $assign : config.bridgeI2cInstance}
                     }
                 })
             }
@@ -157,7 +171,6 @@ function moduleInstances(inst) {
                     moduleName: '/drivers/i2c/i2c',
                     requiredArgs: {
                         $name: "HDMI_I2C_CONFIG",
-                        I2C : { $assign : config.bridgeI2cInstance}
                     }
                 })
             }

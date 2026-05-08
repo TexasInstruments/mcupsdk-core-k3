@@ -1,6 +1,5 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
 let isWakeupDomainSupported = system.getScript(`/drivers/i2c/soc/i2c_${common.getSocName()}`).getIsWkupDomainSupported();
 
@@ -10,7 +9,7 @@ function getStaticConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let staticConfigArr = getStaticConfigArr();
     let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
 
@@ -20,27 +19,6 @@ function getInstanceConfig(moduleInstance) {
     }
 };
 
-function pinmuxRequirements(inst) {
-    let interfaceName = getInterfaceName(inst);
-
-    let resources = [];
-
-    resources.push( pinmux.getPinRequirements(interfaceName, "SCL", "I2C Clock Pin"));
-    resources.push( pinmux.getPinRequirements(interfaceName, "SDA", "I2C Data Pin"));
-
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "I2C Instance",
-        interfaceName : interfaceName,
-        resources     : resources,
-        signalTypes   : {
-            sclPin     : ['SCL'],
-            sdaPin     : ['SDA'],
-        }
-    };
-
-    return [peripheral];
-}
 
 function getInterfaceName(inst) {
 
@@ -259,7 +237,6 @@ let i2c_module = {
             }]
         },
     },
-    pinmuxRequirements,
     getInstanceConfig,
     getInterfaceName,
     getPeripheralPinNames,
@@ -315,6 +292,23 @@ function moduleInstances(inst) {
             },
         );
     }
+
+    let interfaceName = getInterfaceName(inst);
+    modInstances.push(
+        {
+            name: interfaceName + "_pinmux",
+            displayName: interfaceName + " Pinmux",
+            moduleName: `/ti/peripherals/${interfaceName}`,
+            collapsed: false,
+            args: { $name: inst.$name + "_pinmux" }
+        },
+        {
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/peripheral",
+            collapsed: true,
+            args: { interfaceName, $name: inst.$name + "_legacy" }
+        }
+    );
 
     return (modInstances);
 }

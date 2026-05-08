@@ -1,6 +1,5 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
 let soc = system.getScript(`/drivers/uart/soc/uart_${common.getSocName()}`);
 
@@ -9,7 +8,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -32,38 +31,34 @@ function getInterfaceName(inst) {
     return "UART";
 }
 
-function getPeripheralPinNames(inst) {
-    return [ "RXD", "TXD", "RTSn", "CTSn" ];
-}
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
 
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
+    const defaultUseCase = common.getUseCaseByDescription(interfaceName, "HW Flow control");
 
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "RXD", "UART RX Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "TXD", "UART TX Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "RTSn", "UART RTSn Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "CTSn", "UART CTSn Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    let peripheral = {
-        name: interfaceName,
-        displayName: "UART Instance",
-        interfaceName: interfaceName,
-        resources: resources,
+    const newPeripheralModule = {
+        name: interfaceName+"_pinmux",
+        displayName: interfaceName +" Pinmux",
+        moduleName: `/ti/peripherals/${interfaceName}`,
+        collapsed: false,
+        args: {
+            useCases: defaultUseCase,
+            $name: inst.$name + "_pinmux",
+        }
     };
 
-    return [peripheral];
+    const legacyCompatibilityModule = {
+        name: interfaceName,  // Creates inst.UART, inst.MCU_UART, or inst.WKUP_UART
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            useCases: defaultUseCase,
+            $name: inst.$name + "_legacy",
+        }
+    };
+
+    return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(inst) {
@@ -107,10 +102,9 @@ let uart_trace_module = {
             }]
         },
     },
-    pinmuxRequirements,
+    moduleInstances,
     getInstanceConfig,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
 };

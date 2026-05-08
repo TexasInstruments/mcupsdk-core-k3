@@ -1,13 +1,12 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 
 function getStaticConfigArr() {
     return system.getScript(`/drivers/ecap/soc/ecap_${common.getSocName()}`).getStaticConfigArr();
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let staticConfigArr = getStaticConfigArr();
     let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
 
@@ -17,32 +16,38 @@ function getInstanceConfig(moduleInstance) {
     }
 }
 
-function pinmuxRequirements(instance) {
-    let interfaceName = getInterfaceName(instance);
-
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "IN_APWM_OUT", "ECAP Capture input / PWM output");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "ECAP Instance",
-        interfaceName : interfaceName,
-        resources     : resources,
-    };
-
-    return [peripheral];
-}
-
 function getInterfaceName(instance) {
     return "ECAP";
 }
 
-function getPeripheralPinNames(instance) {
-    return [ "IN_APWM_OUT" ];
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+    let useCases = system.deviceData.interfaces[interfaceName].useCases;
+
+    const defaultUseCase = Object.keys(useCases).sort()[0];
+
+    const newPeripheralModule = {
+        name: interfaceName+"_pinmux",
+        displayName: interfaceName +" Pinmux",
+        moduleName: `/ti/peripherals/${interfaceName}`,
+        collapsed: false,
+        args: {
+            useCases: defaultUseCase,
+            $name: inst.$name + "_pinmux",
+        }
+    };
+
+    const legacyCompatibilityModule = {
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            $name: inst.$name + "_legacy",
+        }
+    };
+
+    return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(instance) {
@@ -89,9 +94,8 @@ let ecap_module = {
         }]
     },
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
 };

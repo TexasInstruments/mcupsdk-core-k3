@@ -4,7 +4,7 @@ let mmcsd_input_clk_freq = 200000000;
 
 const mmcsd_config_r5f = [
 	{
-		name              : "MMC0",
+		name              : "MMC",
 		ctrlBaseAddr      : "CSL_MMCSD0_CTL_CFG_BASE",
 		ssBaseAddr        : "CSL_MMCSD0_SS_CFG_BASE",
 		inputClkFreq      : mmcsd_input_clk_freq,
@@ -24,7 +24,7 @@ const mmcsd_config_r5f = [
 
 const mmcsd_config_c7x = [
 	{
-		name              : "MMC0",
+		name              : "MMC",
 		ctrlBaseAddr      : "CSL_MMCSD0_CTL_CFG_BASE",
 		ssBaseAddr        : "CSL_MMCSD0_SS_CFG_BASE",
 		inputClkFreq      : mmcsd_input_clk_freq,

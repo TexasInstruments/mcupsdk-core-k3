@@ -1,6 +1,5 @@
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/dss/soc/dss_${common.getSocName()}`);
 let vesaTime = system.getScript(`/drivers/dss/dss_vesa_timings`);
 
@@ -9,7 +8,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance) + "_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -46,178 +45,6 @@ function getInstanceConfig(moduleInstance) {
 function getInterfaceName(inst) {
 
     return "DSS";
-}
-
-function getPeripheralPinNames(inst) {
-    return [ "DATA0", "DATA1", "DATA2", "DATA3", "DATA4", "DATA5", "DATA6", "DATA7", "DATA8",
-             "DATA9", "DATA10", "DATA11", "DATA12", "DATA13", "DATA14", "DATA15", "DATA16",
-             "DATA17", "DATA18", "DATA19", "DATA20", "DATA21", "DATA22", "DATA23", "DE",
-             "EXTPCLKIN", "HSYNC", "PCLK", "VSYNC" ];
-}
-
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
-
-    let resources = [];
-    let pinResource = {};
-
-    if(inst.selectDisplayInterface == "DPI")
-    {
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA0", "DSS DATA0 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA1", "DSS DATA1 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA2", "DSS DATA2 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA3", "DSS DATA3 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA4", "DSS DATA4 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA5", "DSS DATA5 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA6", "DSS DATA6 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA7", "DSS DATA7 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA8", "DSS DATA8 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA9", "DSS DATA9 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA10", "DSS DATA10 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA11", "DSS DATA11 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA12", "DSS DATA12 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA13", "DSS DATA13 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA14", "DSS DATA14 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA15", "DSS DATA15 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA16", "DSS DATA16 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA17", "DSS DATA17 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA18", "DSS DATA18 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA19", "DSS DATA19 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA20", "DSS DATA20 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA21", "DSS DATA21 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA22", "DSS DATA22 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DATA23", "DSS DATA23 Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "DE", "DSS DE Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "EXTPCLKIN", "DSS EXTPCLKIN Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "HSYNC", "DSS HSYNC Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "PCLK", "DSS PCLK Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "VSYNC", "DSS VSYNC Pin");
-        pinmux.setConfigurableDefault( pinResource, "rx", false );
-        pinmux.setConfigurableDefault( pinResource, "pu_pd", "nopull" );
-        resources.push( pinResource);
-
-    }
-
-    let peripheral = {
-        name: interfaceName,
-        displayName: "DSS Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    return [peripheral];
 }
 
 function getClockEnableIds(inst) {
@@ -1315,10 +1142,8 @@ let dss_module = {
 
     ],
     moduleInstances: addModuleInstances,
-    pinmuxRequirements,
     getInstanceConfig,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
     getBytesPerPixel,
@@ -1428,6 +1253,41 @@ function addModuleInstances(instance) {
             },
         })
     }
+
+    /* Pinmux: always created so $solution is available for clock config */
+    let interfaceName = getInterfaceName(instance);
+
+    let removedPins = [];
+    if (instance.selectDisplayInterface != "DPI") {
+        /* OLDI/HDMI: remove all DPI pins (peripheral still solved for clock lookup) */
+        removedPins = [
+            "DATA0", "DATA1", "DATA2", "DATA3", "DATA4", "DATA5", "DATA6", "DATA7",
+            "DATA8", "DATA9", "DATA10", "DATA11", "DATA12", "DATA13", "DATA14", "DATA15",
+            "DATA16", "DATA17", "DATA18", "DATA19", "DATA20", "DATA21", "DATA22", "DATA23",
+            "DE", "EXTPCLKIN", "HSYNC", "PCLK", "VSYNC"
+        ];
+    }
+
+    modInstances.push({
+        name: interfaceName + "_pinmux",
+        displayName: interfaceName + " Pinmux",
+        moduleName: "/drivers/pinmux/wrappers/DSS",
+        collapsed: false,
+        args: {
+            removedPins: JSON.stringify(removedPins),
+            $name: instance.$name + "_pinmux",
+        }
+    });
+
+    modInstances.push({
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            $name: instance.$name + "_legacy",
+        }
+    });
 
     return modInstances;
 }

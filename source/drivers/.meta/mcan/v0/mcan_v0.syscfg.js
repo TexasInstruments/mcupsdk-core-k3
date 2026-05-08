@@ -1,6 +1,5 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/mcan/soc/mcan_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -21,7 +20,7 @@ function getConfig() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find( o => o.name === solution.peripheralName);
 
@@ -31,35 +30,38 @@ function getInstanceConfig(moduleInstance) {
     }
 }
 
-function getPeripheralPinNames(inst) {
-    return [ "RX", "TX" ];
-}
-
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
-
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "RX", "MCAN RX Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-    pinResource = pinmux.getPinRequirements(interfaceName, "TX", "MCAN TX Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    let peripheral = {
-        name: interfaceName,
-        displayName: "MCAN Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    return [peripheral];
-}
-
 function getInterfaceName(instance) {
     return soc.getInterfaceName(instance);
+}
+
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+    let useCases = system.deviceData.interfaces[interfaceName].useCases;
+
+    const defaultUseCase = Object.keys(useCases).sort()[0];
+
+    const newPeripheralModule = {
+        name: interfaceName+"_pinmux",
+        displayName: interfaceName +" Pinmux",
+        moduleName: `/ti/peripherals/${interfaceName}`,
+        collapsed: false,
+        args: {
+            useCases: defaultUseCase,
+            $name: inst.$name + "_pinmux",
+        }
+    };
+
+    const legacyCompatibilityModule = {
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            $name: inst.$name + "_legacy",
+        }
+    };
+
+    return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(instance) {
@@ -206,9 +208,8 @@ let mcan_module = {
         }]
     },
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
 };

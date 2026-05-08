@@ -1,13 +1,12 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 
 function getStaticConfigArr() {
     return system.getScript(`/drivers/epwm/soc/epwm_${common.getSocName()}`).getStaticConfigArr();
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let staticConfigArr = getStaticConfigArr();
     let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
 
@@ -17,56 +16,38 @@ function getInstanceConfig(moduleInstance) {
     }
 }
 
-function epwmFilter(peripheral) {
-    /* EHRPWM appears in SYSCFG by mistake - fix it by this workaround */
-    let blocked_epwm = ['EHRPWM'];
-    let found = blocked_epwm.find(
-        function(str) {
-            return str == peripheral.name;
-        }
-    );
-    return !found;
-}
-
-function pinmuxRequirements(instance) {
-    let interfaceName = getInterfaceName(instance);
-
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "A", "Output Channel A");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "B", "Output Channel B");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "SYNCO", "SYNC OUT")
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "SYNCI", "SYNC IN");
-    pinmux.setConfigurableDefault( pinResource, "rx", true );
-    resources.push( pinResource);
-
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "EPWM",
-        interfaceName : interfaceName,
-        filter        : epwmFilter,
-        resources     : resources,
-    };
-
-    return [peripheral];
-}
-
 function getInterfaceName(instance) {
     return "EPWM";
 }
 
-function getPeripheralPinNames(instance) {
-    return [ "A", "B", "SYNCO", "SYNCI" ];
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+
+    const defaultUseCase = common.getUseCaseByDescription(interfaceName, "Two PWM Outputs With Sync");
+
+    const newPeripheralModule = {
+        name: interfaceName+"_pinmux",
+        displayName: interfaceName +" Pinmux",
+        moduleName: `/ti/peripherals/${interfaceName}`,
+        collapsed: false,
+        args: {
+            useCases: defaultUseCase,
+            $name: inst.$name + "_pinmux",
+        }
+    };
+
+    const legacyCompatibilityModule = {
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            useCases: defaultUseCase,
+            $name: inst.$name + "_legacy",
+        }
+    };
+
+    return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(instance) {
@@ -117,9 +98,8 @@ When a trip event occurs, the EPWM outputs (EPWMxA and EPWMxB) are forced to a p
         }]
     },
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
 };
 

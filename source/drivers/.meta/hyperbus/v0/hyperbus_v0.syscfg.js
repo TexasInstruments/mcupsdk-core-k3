@@ -1,6 +1,5 @@
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/hyperbus/soc/hyperbus_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -8,7 +7,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance) + "_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -25,99 +24,43 @@ function getInterfaceName(inst) {
     return "HYPERBUS";
 }
 
-function getPeripheralPinNames(inst) {
-    return [ "CK", "CKn", "CSn0", "CSn1", "DQ0", "DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "RWDS", "WPn", "RESETn", "RESETOn", "INTn" ];
-}
-
 function getDmaRestrictedRegions() {
     return soc.getDmaRestrictedRegions();
 }
 
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
+    let csMap = { "CS0": "CSn0", "CS1": "CSn1" };
+    let activeCs = csMap[inst.chipSelect];
+    let inactiveCs = activeCs === "CSn0" ? "CSn1" : "CSn0";
+    /* RWDS is the read data strobe - input buffer must be enabled for reads.
+     * Device data use case wrongly forces rx=false */
+    let hyperbusPinDefaults = JSON.stringify({ RWDS: { rx: true } });
 
-    let resources = [];
-    let pinResource = {};
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "CK", "HYPERBUS CLK Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "CKn", "HYPERBUS CLKn Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    switch(inst.chipSelect)
-    {
-        default:
-        case "CS0":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn0", "HYPERBUS CS0 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS1":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn1", "HYPERBUS CS1 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-    }
-
-    switch(soc.getSupportedDataLines()) {
-        default:
-        case 8:
-            pinResource = pinmux.getPinRequirements(interfaceName, "RWDS", "HYPERBUS Data Strobe Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "WPn", "HYPERBUS write protect Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "RESETn", "HYPERBUS RESETn Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "RESETOn", "HYPERBUS RESETOn Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "INTn", "HYPERBUS INTn Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ7", "HYPERBUS Data I/O Pin7");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ6", "HYPERBUS Data I/O Pin6");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ5", "HYPERBUS Data I/O Pin5");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ4", "HYPERBUS Data I/O Pin4");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 4:
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ3", "HYPERBUS Data I/O Pin3");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ2", "HYPERBUS Data I/O Pin2");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 2:
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ1", "HYPERBUS Data I/O Pin1");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 1:
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQ0", "HYPERBUS Data I/O Pin0");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-
-    }
-
-    let peripheral = {
-        name: interfaceName,
-        displayName: "HYPERBUS Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    return [peripheral];
+    return [
+        {
+            name: interfaceName + "_pinmux",
+            displayName: interfaceName + " Pinmux",
+            moduleName: "/drivers/pinmux/wrappers/HYPERBUS",
+            collapsed: false,
+            args: {
+                removedPins:    JSON.stringify([inactiveCs]),
+                forcedUsedPins: JSON.stringify([activeCs, "RWDS", "WPn", "RESETn", "RESETOn"]),
+                pinDefaults:    hyperbusPinDefaults,
+                $name: inst.$name + "_pinmux",
+            }
+        },
+        {
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/peripheral",
+            collapsed: true,
+            args: {
+                interfaceName: interfaceName,
+                pinDefaults: hyperbusPinDefaults,
+                $name: inst.$name + "_legacy",
+            }
+        },
+    ];
 }
 
 function getClockEnableIds(inst) {
@@ -207,11 +150,10 @@ let hyperbus_module = {
         },
     },
     config :  getConfigurables(),
+    moduleInstances,
     sharedModuleInstances: addModuleInstances,
-    pinmuxRequirements,
     getInstanceConfig,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
     getDmaRestrictedRegions,

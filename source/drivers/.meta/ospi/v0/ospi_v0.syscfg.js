@@ -1,6 +1,5 @@
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/ospi/soc/ospi_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -8,7 +7,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -25,93 +24,51 @@ function getInterfaceName(inst) {
     return "OSPI";
 }
 
-function getPeripheralPinNames(inst) {
-    return [ "CLK", "CSn0", "CSn1", "CSn2", "CSn3", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "DQS" ];
-}
-
 function getDmaRestrictedRegions() {
     return soc.getDmaRestrictedRegions();
 }
 
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
+function moduleInstances(inst) {
+	let interfaceName = getInterfaceName(inst);
+	const defaultUseCase = common.getUseCaseByDescription(interfaceName, soc.getSupportedDataLines() + "-bit SPI interface with optional CS");
 
-    let resources = [];
-    let pinResource = {};
+	/* Compute which pins to remove based on driver configurables */
+	let removedPins = [];
 
-    pinResource = pinmux.getPinRequirements(interfaceName, "CLK", "OSPI CLK Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
+	/* Only keep the selected chip select pin */
+	let csIndex = parseInt(inst.chipSelect.replace("CS", ""));
+	for (let i = 0; i < 4; i++) {
+		if (i !== csIndex) removedPins.push("CSn" + i);
+	}
 
-    switch(inst.chipSelect)
-    {
-        default:
-        case "CS0":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn0", "OSPI CS0 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS1":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn1", "OSPI CS1 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS2":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn2", "OSPI CS2 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS3":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn3", "OSPI CS3 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-    }
+    /* Remove extra pins */
+    removedPins = removedPins.concat(["ECC_FAIL", "LBCLKO", "RESET_OUT0", "RESET_OUT1"]);
 
-    switch(soc.getSupportedDataLines()) {
-        default:
-        case 8:
-            pinResource = pinmux.getPinRequirements(interfaceName, "DQS", "OSPI Data Strobe Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "D7", "OSPI Data I/O Pin7");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "D6", "OSPI Data I/O Pin6");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "D5", "OSPI Data I/O Pin5");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "D4", "OSPI Data I/O Pin4");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 4:
-            pinResource = pinmux.getPinRequirements(interfaceName, "D3", "OSPI Data I/O Pin3");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            pinResource = pinmux.getPinRequirements(interfaceName, "D2", "OSPI Data I/O Pin2");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 2:
-            pinResource = pinmux.getPinRequirements(interfaceName, "D1", "OSPI Data I/O Pin1");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-        case 1:
-            pinResource = pinmux.getPinRequirements(interfaceName, "D0", "OSPI Data I/O Pin0");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
+	const newPeripheralModule = {
+		name: interfaceName + "_pinmux",
+		displayName: interfaceName + " Pinmux",
+		moduleName: "/drivers/pinmux/wrappers/OSPI",
+		collapsed: false,
+		args: {
+			useCases: defaultUseCase,
+			removedPins: JSON.stringify(removedPins),
+			forcedUsedPins: JSON.stringify(["CSn" + csIndex]),
+			$name: inst.$name + "_pinmux",
+		}
+	};
 
-    }
+	const legacyCompatibilityModule = {
+		name: interfaceName,
+		moduleName: "/drivers/pinmux/peripheral",
+		collapsed: true,
+		args: {
+			interfaceName: interfaceName,
+			useCases: defaultUseCase,
+			$name: inst.$name + "_legacy",
+		}
+	};
 
-    let peripheral = {
-        name: interfaceName,
-        displayName: "OSPI Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    return [peripheral];
+	return [newPeripheralModule, legacyCompatibilityModule];
 }
 
 function getClockEnableIds(inst) {
@@ -220,10 +177,9 @@ let ospi_module = {
     },
     config :  getConfigurables(),
     sharedModuleInstances: addModuleInstances,
-    pinmuxRequirements,
+    moduleInstances,
     getInstanceConfig,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
     getDmaRestrictedRegions,

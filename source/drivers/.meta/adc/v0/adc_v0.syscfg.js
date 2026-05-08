@@ -1,16 +1,16 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 
 function getStaticConfigArr() {
     return system.getScript(`/drivers/adc/soc/adc_${common.getSocName()}`).getStaticConfigArr();
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
-    let staticConfigArr = getStaticConfigArr();
-    let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
     let soc = system.getScript(`/drivers/adc/soc/adc_${common.getSocName()}`);
+    let staticConfigArr = getStaticConfigArr();
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
+    let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
+
     let clkSelParentValue = soc.getAdcClockSelectParentValue(moduleInstance);
 
     if (clkSelParentValue === undefined){
@@ -33,69 +33,35 @@ function getInstanceConfig(moduleInstance) {
 
 }
 
-function pinmuxRequirements(instance) {
-    let interfaceName = getInterfaceName(instance);
+function moduleInstances(inst) {
     let soc = system.getScript(`/drivers/adc/soc/adc_${common.getSocName()}`);
+    let interfaceName = getInterfaceName(inst);
 
-    let resources = [];
-    let pinResource = {};
-
-    if(soc.isPinmuxSupported()){
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN0", "Input Channel 1");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN1", "Input Channel 2");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN2", "Input Channel 3");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN3", "Input Channel 4");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN4", "Input Channel 5");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN5", "Input Channel 6");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN6", "Input Channel 7");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "AIN7", "Input Channel 8");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-
+    /* AIN pins have no pad mux on SoCs where isPinmuxSupported() is false (e.g. AM62Lx);
+     * EXT_TRIGGER pins still need solving, so always create the _pinmux submodule. */
+    let removedPins = ["REFP", "REFN"];
+    if (!soc.isPinmuxSupported()) {
+        removedPins.push("AIN0", "AIN1", "AIN2", "AIN3", "AIN4", "AIN5", "AIN6", "AIN7");
     }
 
-    if(soc.getExtTriggerNum() === 1){
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "EXT_TRIGGER", "External Trigger");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-
-    }
-
-    if(soc.getExtTriggerNum() === 2){
-
-        pinResource = pinmux.getPinRequirements(interfaceName, "EXT_TRIGGER0", "External Trigger");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-        pinResource = pinmux.getPinRequirements(interfaceName, "EXT_TRIGGER1", "External Trigger");
-        pinmux.setConfigurableDefault( pinResource, "rx", true );
-        resources.push( pinResource);
-
-    }
-
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "ADC",
-        interfaceName : interfaceName,
-        resources     : resources,
-    };
-
-    return [peripheral];
+    return [
+        {
+            name: interfaceName + "_pinmux",
+            displayName: interfaceName + " Pinmux",
+            moduleName: "/drivers/pinmux/wrappers/ADC",
+            collapsed: false,
+            args: {
+                removedPins: JSON.stringify(removedPins),
+                $name: inst.$name + "_pinmux",
+            }
+        },
+        {
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/peripheral",
+            collapsed: true,
+            args: { interfaceName, $name: inst.$name + "_legacy" }
+        },
+    ];
 }
 
 function getInterfaceName(instance) {
@@ -174,7 +140,7 @@ let adc_module = {
     ],
 
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
     getClockEnableIds,
     getPeripheralPinNames,

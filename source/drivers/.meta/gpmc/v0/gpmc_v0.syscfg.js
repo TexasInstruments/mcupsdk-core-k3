@@ -1,6 +1,5 @@
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/gpmc/soc/gpmc_${common.getSocName()}`);
 
 function getConfigArr() {
@@ -8,7 +7,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance) + "_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find(o => o.name === solution.peripheralName);
 
@@ -23,11 +22,6 @@ function getInstanceConfig(moduleInstance) {
 function getInterfaceName(inst) {
 
     return "GPMC";
-}
-
-function getPeripheralPinNames(inst) {
-    return [ "CLK", "CSn0", "CSn1", "CSn2", "CSn3", "DIR", "OEn_REn", "WAIT0", "WAIT1", "WEn", "WPn", "BE0n_CLE", "ADVn_ALE",
-                "AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7", "AD8", "AD9", "AD10", "AD11", "AD12", "AD13", "AD14", "AD15" ];
 }
 
 function getDmaRestrictedRegions() {
@@ -49,118 +43,89 @@ function getGpmcDeviceConfig(moduleInstance) {
     return deviceConfig;
 }
 
+function moduleInstances(inst) {
+    let interfaceName = getInterfaceName(inst);
 
-function pinmuxRequirements(inst) {
-   let interfaceName = getInterfaceName(inst);
+    let csMap = { "CS0": "CSn0", "CS1": "CSn1", "CS2": "CSn2", "CS3": "CSn3" };
 
-    let resources = [];
-    let pinResource = {};
+    /* All optional/conditional pin groups — removed unless actively needed */
+    let allAddressPins = [
+        "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7",
+        "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15",
+        "A16", "A17", "A18", "A19", "A20", "A21", "A22",
+    ];
+    let allDataPins = [
+        "AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7",
+        "AD8", "AD9", "AD10", "AD11", "AD12", "AD13", "AD14", "AD15",
+    ];
+    let allCsPins  = ["CSn0", "CSn1", "CSn2", "CSn3"];
+    let allWaitPins = ["WAIT0", "WAIT1"];
 
-    pinResource = pinmux.getPinRequirements(interfaceName, "OEn_REn", "GPMC OEn_REn Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
+    /* Pins never exposed regardless of configuration */
+    let removedPins = ["CLK", "DIR", "WPn", "BE1n", "FCLK_MUX"];
 
-    pinResource = pinmux.getPinRequirements(interfaceName, "ADVn_ALE", "GPMC ADVn_ALE Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
+    /* Address lines — no current device type uses them */
+    removedPins = removedPins.concat(allAddressPins);
 
-    pinResource = pinmux.getPinRequirements(interfaceName, "WEn", "GPMC WEn Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, "BE0n_CLE", "GPMC BE0n_CLE Pin");
-    pinmux.setConfigurableDefault( pinResource, "rx", false );
-    resources.push( pinResource);
-
-
-
-    switch(inst.chipSelect)
-    {
-        default:
-        case "CS0":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn0", "GPMC CS0 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS1":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn1", "GPMC CS1 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS2":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn2", "GPMC CS2 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
-        case "CS3":
-            pinResource = pinmux.getPinRequirements(interfaceName, "CSn3", "GPMC CS3 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", false );
-            resources.push( pinResource);
-            break;
+    /* Data pins — kept based on deviceType + deviceWidth */
+    let keptDataPins = [];
+    if (inst.deviceType === "PARALLEL_NAND") {
+        if (inst.deviceWidth === "8 bit") {
+            keptDataPins = allDataPins.slice(0, 8);   /* AD0-AD7 */
+        }
+        /* future: "16 bit" → allDataPins.slice(0, 16) */
+    }
+    for (let pin of allDataPins) {
+        if (!keptDataPins.includes(pin)) {
+            removedPins.push(pin);
+        }
     }
 
-    switch(inst.deviceType)
-    {
-        default:
-        case "NAND":
-            switch(inst.deviceWidth)
-            {
-                default:
-                case "8 bit":
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD0", "GPMC Data I/O Pin0");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD1", "GPMC Data I/O Pin1");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD2", "GPMC Data I/O Pin2");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD3", "GPMC Data I/O Pin3");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD4", "GPMC Data I/O Pin4");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD5", "GPMC Data I/O Pin5");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD6", "GPMC Data I/O Pin6");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    pinResource = pinmux.getPinRequirements(interfaceName, "AD7", "GPMC Data I/O Pin7");
-                    pinmux.setConfigurableDefault( pinResource, "rx", true );
-                    resources.push( pinResource);
-                    break;
-            }
-
-
+    /* Chip-select — keep only the active one */
+    for (let pin of allCsPins) {
+        if (pin !== csMap[inst.chipSelect]) {
+            removedPins.push(pin);
+        }
     }
 
-    switch(inst.waitPinselect)
-    {
-        default:
-        case "WAIT0":
-            pinResource = pinmux.getPinRequirements(interfaceName, "WAIT0", "GPMC WAIT0 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            break;
-        case "WAIT1":
-            pinResource = pinmux.getPinRequirements(interfaceName, "WAIT1", "GPMC WAIT1 Pin");
-            pinmux.setConfigurableDefault( pinResource, "rx", true );
-            resources.push( pinResource);
-            break;
-
+    /* Wait pin — keep only the active one */
+    for (let pin of allWaitPins) {
+        if (pin !== inst.waitPinselect) {
+            removedPins.push(pin);
+        }
     }
 
-    let peripheral = {
+    /* Force active CS and WAIT pins to used=true (use case marks them optional) */
+    let forcedUsedPins = [
+        csMap[inst.chipSelect],
+        inst.waitPinselect,
+    ];
+
+    let modInstances = [];
+
+    modInstances.push({
+        name: interfaceName + "_pinmux",
+        displayName: interfaceName + " Pinmux",
+        moduleName: "/drivers/pinmux/wrappers/GPMC",
+        collapsed: false,
+        args: {
+            removedPins: JSON.stringify(removedPins),
+            forcedUsedPins: JSON.stringify(forcedUsedPins),
+            $name: inst.$name + "_pinmux",
+        }
+    });
+
+    modInstances.push({
         name: interfaceName,
-        displayName: "GPMC Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: {
+            interfaceName: interfaceName,
+            $name: inst.$name + "_legacy",
+        }
+    });
 
-    return [peripheral];
+    return modInstances;
 }
 
 function getClockEnableIds(inst) {
@@ -597,11 +562,10 @@ let gpmc_module = {
 
         },
     ],
+    moduleInstances,
     sharedModuleInstances: addModuleInstances,
-    pinmuxRequirements,
     getInstanceConfig,
     getInterfaceName,
-    getPeripheralPinNames,
     getClockEnableIds,
     getClockFrequencies,
     getGpmcDeviceConfig,

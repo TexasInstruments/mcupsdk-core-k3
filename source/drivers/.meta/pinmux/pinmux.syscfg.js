@@ -1,6 +1,6 @@
 
 let common = system.getScript("/common");
-let soc = system.getScript(`/drivers/pinmux/pinmux_${common.getSocName()}`);
+let soc = system.getScript(`/drivers/pinmux/soc/pinmux_${common.getSocName()}`);
 
 function getPinRequirements(interfaceName, pinName, pinDisplayName)
 {
@@ -67,28 +67,8 @@ function getPinConfigurables(interfaceName, pinName)
     return pinConfig;
 }
 
-function getGpioPinRequirements(interfaceName, pinName)
-{
-    let pinConfig = soc.getPinConfigurables(interfaceName, pinName);
-
-    let interfacePins;
-    if(interfaceName === "GPIO" && (common.getSocName() === "am275x" || common.getSocName() === "am62lx"))
-        interfacePins = Object.keys(system.deviceData.interfaces[interfaceName].interfacePins[interfaceName].pinMappings);
-    else
-        interfacePins = Object.keys(system.deviceData.interfaces[interfaceName].interfacePins);
-
-    let pin = {
-		name           : "gpioPin",
-		displayName    : "GPIO Pin",
-        interfaceNames : interfacePins,
-        config         : pinConfig,
-    };
-    return pin;
-}
-
 exports = {
     getPinRequirements,
-    getGpioPinRequirements,
     getPinConfigurables,
     getInterfacePinList,
     setConfigurableDefault,

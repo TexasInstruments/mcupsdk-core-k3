@@ -1,7 +1,6 @@
 %%{
     let common = system.getScript("/common");
     let module = system.modules['/drivers/gpio/gpio'];
-    let soc = system.getScript(`/drivers/gpio/soc/gpio_${common.getSocName()}`);
 %%}
 /*
  * GPIO

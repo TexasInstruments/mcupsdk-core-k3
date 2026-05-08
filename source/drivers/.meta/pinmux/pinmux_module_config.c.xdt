@@ -1,7 +1,5 @@
 %%{
     function isGpioInterface(interfaceName) {
-        if (socName === "am275x" && interfaceName === "MCU_GPIO")
-            return false; /* am275x MCU_GPIO needs per-pin loop, not singlePin path */
         return interfaceName === "GPIO" || interfaceName === "MCU_GPIO";
     }
 
@@ -46,8 +44,8 @@
      */
     function getPins(binding, interfaceName, instance) {
         if (!binding) return [];
-        if (isGpioInterface(interfaceName) && ["am275x", "am62dx", "am62lx"].includes(socName))
-            return binding.$solution?.peripheralPinName ? [binding] : [];
+        if (isGpioInterface(interfaceName) && binding.$solution?.peripheralPinName)
+            return [binding];
         if (module.getPeripheralPinNames)
             return module.getPeripheralPinNames(instance)
                 .map(n => binding[n])
@@ -111,6 +109,7 @@
         if (module.getInterfaceName) {
             let interfaceName = module.getInterfaceName(instance);
             let peripheral = getBinding(instance, interfaceName);
+            if (!peripheral) continue;
             emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName);
 
             /* Some drivers (e.g. pre-McASP split) expose a SYSTEM sub-peripheral

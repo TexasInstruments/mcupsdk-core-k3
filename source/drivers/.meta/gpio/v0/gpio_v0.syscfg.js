@@ -1,13 +1,34 @@
 
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/gpio/soc/gpio_${common.getSocName()}`);
+
+function getInterfaceName(inst) {
+    return soc.getInterfaceName(inst);
+}
+
+function getInstanceString(moduleInstance) {
+    let interfaceName = getInterfaceName(moduleInstance);
+    let peripheralPinName = moduleInstance[interfaceName + "_pinmux"][interfaceName].$solution.peripheralPinName;
+    let parts = peripheralPinName.split("_");
+    /* Drop trailing pin number, rejoin bank name.
+     * "GPIO1_5" → "GPIO1",  "MCU_GPIO0_5" → "MCU_GPIO0" */
+    return parts.slice(0, parts.length - 1).join("_");
+}
+
+function getPinIndex(moduleInstance) {
+    let interfaceName = getInterfaceName(moduleInstance);
+    let peripheralPinName = moduleInstance[interfaceName + "_pinmux"][interfaceName].$solution.peripheralPinName;
+    if (!peripheralPinName)
+        return "INVALID";
+    let parts = peripheralPinName.split("_");
+    return parts[parts.length - 1];
+}
 
 function getInstanceConfig(moduleInstance) {
 
     let additionalConfig =  {
-        baseAddr: `CSL_${soc.getInstanceString(moduleInstance)}_BASE`,
-        pinIndex: soc.getPinIndex(moduleInstance),
+        baseAddr: `CSL_${getInstanceString(moduleInstance)}_BASE`,
+        pinIndex: getPinIndex(moduleInstance),
     }
 
     return {
@@ -16,30 +37,35 @@ function getInstanceConfig(moduleInstance) {
     };
 };
 
-function getInterfaceName(inst) {
-    return soc.getInterfaceName(inst);
-}
-
-function pinmuxRequirements(inst) {
+function moduleInstances(inst) {
     let interfaceName = getInterfaceName(inst);
 
-    let resources = [];
-    resources.push( pinmux.getGpioPinRequirements(interfaceName, "0"));
+    let pinModulePath = {
+        "GPIO":     "/drivers/pinmux/wrappers/GPIOpin",
+        "MCU_GPIO": "/drivers/pinmux/wrappers/MCU_GPIOpin",
+    }[interfaceName];
 
-    let peripheral = {
-        name          : interfaceName,
-        displayName   : "GPIO Peripheral",
-        interfaceName : interfaceName,
-        resources : resources,
-        canShareWith: "/drivers/gpio/gpio",
-    };
+    if (!pinModulePath) return [];
 
-    return [peripheral];
-}
-
-function getPeripheralPinNames(inst) {
-
-    return [ "gpioPin" ];
+    return [
+        {
+            name: interfaceName + "_pinmux",
+            displayName: interfaceName + " Pinmux",
+            moduleName: pinModulePath,
+            collapsed: false,
+            args: { $name: inst.$name + "_pinmux" },
+        },
+        {
+            name: interfaceName,
+            moduleName: "/drivers/pinmux/wrappers/GPIO_legacy",
+            collapsed: true,
+            args: {
+                interfaceName: interfaceName,
+                gpioVersion: "v0",
+                $name: inst.$name + "_legacy",
+            },
+        },
+    ];
 }
 
 function validate(inst, report) {
@@ -153,9 +179,8 @@ let gpio_module = {
         }]
     },
     getInstanceConfig,
-    pinmuxRequirements,
+    moduleInstances,
     getInterfaceName,
-    getPeripheralPinNames,
 };
 
 exports = gpio_module;

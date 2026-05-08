@@ -44,12 +44,6 @@ function getPinMode(peripheralPin)
     return muxMode;
 }
 
-/* True for SoCs where GPIO pu_pd/rx live on the module instance, not the pin object. */
-function isV0_1GpioSoc()
-{
-    return ["am275x", "am62dx", "am62lx"].includes(common.getSocName());
-}
-
 /* True for SoCs requiring special handling for fast drive strength in code generation. */
 function needsFastDriveStrengthFix()
 {
@@ -140,13 +134,11 @@ function fetchPinConfigurables(pin, interfaceName, inst)
 {
     let devicePin = system.deviceData.devicePins[pin.$solution.packagePinName];
 
-    // Determine source for pu_pd/rx (v0_1 GPIO uses inst, others use pin)
-    let obj;
-    if (isV0_1GpioSoc() && (interfaceName === "GPIO" || interfaceName === "MCU_GPIO")) {
-        obj = inst;
-    } else {
-        obj = pin;
-    }
+    /* pu_pd/rx source: GPIO/MCU_GPIO wrapper instance (GPIOpin/MCU_GPIOpin); all others pin.
+     * Wrapper holds user-set values for both new-format files and migrated old files. */
+    let obj = (interfaceName === "GPIO" || interfaceName === "MCU_GPIO")
+        ? inst?.[interfaceName + "_pinmux"]
+        : pin;
 
     return {
         // Pin direct (11)
@@ -162,9 +154,9 @@ function fetchPinConfigurables(pin, interfaceName, inst)
         VGPIO_SEL: pin.VGPIO_SEL,
         drv_str: pin.drv_str,
 
-        // Object (3) — from inst (v0_1 GPIO) or pin (others)
-        pu_pd: obj.pu_pd ?? obj.pull,
-        rx: obj.rx,
+        // Object (3) — from GPIO/MCU_GPIO wrapper instance or pin (others)
+        pu_pd: obj?.pu_pd ?? obj?.pull,
+        rx: obj?.rx,
 
         // Instance (3) — primary source for drive strength.
         // Standard path: DRV_STR/BUFF_TYPE/SLEW_RATE live on the pinmux wrapper
@@ -361,7 +353,6 @@ exports = {
     getPinModeOverRide,
     getPinMode,
     getPinConfigCStruct,
-    isV0_1GpioSoc,
     needsFastDriveStrengthFix,
     fetchPinConfigurables,
 };

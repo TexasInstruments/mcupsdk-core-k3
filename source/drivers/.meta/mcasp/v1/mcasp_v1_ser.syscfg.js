@@ -1,15 +1,19 @@
 
 let common = system.getScript("/common");
 let soc = system.getScript(`/drivers/mcasp/soc/mcasp_${common.getSocName()}`);
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
-let mcasp = system.getScript("/drivers/mcasp/v1/mcasp_v1")
 
 function getConfigArr() {
     return soc.getConfigArr();
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getPinName(moduleInstance)].$solution;
+    let pinmuxChild = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"];
+    if (!pinmuxChild || !pinmuxChild.peripheral || !pinmuxChild.peripheral.$solution) {
+        /* Peripheral not yet assigned (e.g. during initial validation). Return
+         * a safe default so validate() can still run without crashing. */
+        return { numSerializers: 16, ...moduleInstance };
+    }
+    let solution = pinmuxChild.peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find( o => o.name === solution.peripheralName);
 
@@ -21,42 +25,60 @@ function getInstanceConfig(moduleInstance) {
 
 function getParentInstanceConfig(moduleInstance) {
     let configArr = getConfigArr();
-    let config = configArr.find( o => o.name === moduleInstance.instance);
+    let pinmuxChild = moduleInstance["MCASP_pinmux"];
+    if (!pinmuxChild || !pinmuxChild.peripheral || !pinmuxChild.peripheral.$solution) {
+        /* Peripheral not yet assigned (e.g. during initial validation). Return
+         * a safe default so validate() can still run without crashing. */
+        return { numSerializers: 16, ...moduleInstance };
+    }
+    let solution = pinmuxChild.peripheral.$solution;
+    let config = configArr.find( o => o.name === solution.peripheralName);
     return {
         ...config,
         ...moduleInstance,
      };
 };
 
-function getPeripheralPinNames(inst) {
-    return ["AXR0", "AXR1", "AXR2", "AXR3", "AXR4", "AXR5", "AXR6", "AXR7",
-            "AXR8", "AXR9", "AXR10", "AXR11", "AXR12", "AXR13", "AXR14", "AXR15" ];
-}
-
 function getInterfaceName(inst) {
     return "MCASP";
 }
 
-function pinmuxRequirements(inst) {
+function moduleInstances(inst) {
+    let modInstances = [];
     let interfaceName = getInterfaceName(inst);
+    const serNum = _.clamp(inst.serNum, 0, 15);
 
-    let resources = [];
-    let pinResource = {};
-
-    const serializerNum = _.clamp(inst.serNum, 0, 16);
-
-    pinResource = pinmux.getPinRequirements(interfaceName, `AXR${serializerNum}`, "Serializer Pin");
-    resources.push( pinResource);
-
-    let peripheral = {
-        name: interfaceName,
-        displayName: "MCASP Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-        hidden: true,
+    /* Remove all pins except the specific AXR pin for this serializer */
+    let removedPins = ["AFSX", "ACLKX", "AFSR", "ACLKR"];
+    for (let i = 0; i <= 15; i++) {
+        if (i !== serNum) removedPins.push("AXR" + i);
     }
 
-    return [peripheral];
+    modInstances.push({
+        name: interfaceName + "_pinmux",
+        displayName: interfaceName + " Pinmux",
+        moduleName: "/drivers/pinmux/wrappers/MCASP_ser",
+        collapsed: false,
+        args: {
+            useCases: "MCASP_0",
+            removedPins: JSON.stringify(removedPins),
+            forcedUsedPins: JSON.stringify(["AXR" + serNum]),
+            $name: inst.$name + "_pinmux",
+        },
+    });
+
+    /* Legacy shim — intercepts $assignAllowConflicts from old .syscfg files
+     * (which set mcaspSer[N].MCASP.$assignAllowConflicts). Without this shim
+     * the assignment hits the pinmuxRequirements interface directly and triggers
+     * a "Resource conflict" warning. The shim absorbs it silently. */
+    modInstances.push({
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: { interfaceName: interfaceName, $name: inst.$name + "_legacy" },
+    });
+
+    return modInstances;
 }
 
 let mcasp_ser_module_name = "/drivers/mcasp/v1/mcasp_v1_ser";
@@ -101,12 +123,10 @@ let mcasp_ser_module = {
         },
     ],
     validate : validate,
-    pinmuxRequirements,
+    moduleInstances,
     getInstanceConfig,
     getParentInstanceConfig,
-    getPeripheralPinNames,
     getInterfaceName,
-    getInstanceConfig,
 };
 
 /*

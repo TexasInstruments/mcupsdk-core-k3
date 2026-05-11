@@ -1,5 +1,4 @@
 let common = system.getScript("/common");
-let pinmux = system.getScript("/drivers/pinmux/pinmux");
 let soc = system.getScript(`/drivers/mcasp/soc/mcasp_${common.getSocName()}`);
 let clocking = system.getScript("/drivers/mcasp/v1/mcasp_clocking/mcasp_clocking.js");
 
@@ -11,7 +10,7 @@ function getConfigArr() {
 }
 
 function getInstanceConfig(moduleInstance) {
-    let solution = moduleInstance[getInterfaceName(moduleInstance)].$solution;
+    let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let configArr = getConfigArr();
     let config = configArr.find( o => o.name === solution.peripheralName);
 
@@ -30,48 +29,6 @@ function getClockFrequencies(inst) {
     let instConfig = getInstanceConfig(inst);
 
     return instConfig.clockFrequencies;
-}
-
-function pinmuxRequirements(inst) {
-
-    let interfaceName = getInterfaceName(inst);
-    let resources = [];
-    let systemResources = [];
-    if (inst.enableMcaspTx == true) {
-        resources.push( pinmux.getPinRequirements(interfaceName, "AFSX", "Frame Sync Transmit Pin") );
-        resources.push( pinmux.getPinRequirements(interfaceName, "ACLKX", "Audio Clock Transmit Pin") );
-    }
-    if (inst.enableMcaspRx == true) {
-        resources.push( pinmux.getPinRequirements(interfaceName, "AFSR", "Frame Sync Receive Pin") );
-        resources.push( pinmux.getPinRequirements(interfaceName, "ACLKR", "Audio Clock Receive") );
-
-    }
-
-    if (inst.txHclkSource == EXTERNAL_CLOCK || inst.rxHclkSource  == EXTERNAL_CLOCK)
-    {
-        systemResources = soc.getPinmuxReq(inst.txHclkSourceMux, inst.rxHclkSourceMux);
-    }
-
-    let mcasp = {
-        name: interfaceName,
-        displayName: "MCASP Instance",
-        interfaceName: interfaceName,
-        resources: resources,
-    };
-
-    let systemPinmux = soc.getSystemPinmux(systemResources);
-
-    return [mcasp, systemPinmux];
-}
-
-function getPeripheralPinNames(inst) {
-
-    let pins = [ "AFSR", "ACLKR", "AFSX", "ACLKX"];
-    let extPins = soc.getExtClkPins();
-
-    pins = pins.concat(extPins);
-
-    return pins;
 }
 
 function calculateOptimalDividersTx(inst) {
@@ -1775,9 +1732,7 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
     validatePinmux: validatePinmux,
     moduleInstances: moduleInstances,
     sharedModuleInstances: addModuleInstances,
-    pinmuxRequirements,
-    getPeripheralPinNames,
-    getInterfaceName,
+    getInterfaceNameList,
     getInstanceConfig,
     getClockEnableIds,
     getClockFrequencies,
@@ -2083,23 +2038,125 @@ function getInterfaceName(inst) {
     return "MCASP";
 }
 
+function getInterfaceNameList(inst) {
+    let interfaces = ["MCASP","SYSTEM","CLOCKING"];
+    interfaces.forEach(iface => {
+        if (!inst[iface+"_pinmux"]) {
+            interfaces = interfaces.filter(i => i !== iface);
+        }
+    });
+    return interfaces;
+}
+
 function moduleInstances(inst) {
 
-    let serInstances = new Array();
+    let modInstances = new Array();
+    let interfaceName = getInterfaceName(inst);
 
-    serInstances.push({
+    /* Serializer children (unchanged) */
+    modInstances.push({
         name: "mcaspSer",
         displayName: "MCASP Serializer Configuration",
         moduleName: '/drivers/mcasp/v1/mcasp_v1_ser',
         useArray: true,
         minInstanceCount: 0,
         args: {
-            interfaceName: getInterfaceName(inst),
+            interfaceName: interfaceName,
             enableLoopback: inst.enableLoopback,
         },
     });
 
-    return (serInstances);
+    let removedPins = [];
+
+    /* Remove clock pins based on TX/RX enable */
+    if (!inst.enableMcaspTx) removedPins.push("AFSX", "ACLKX");
+    if (!inst.enableMcaspRx) removedPins.push("AFSR", "ACLKR");
+
+    /* Remove ALL AXR pins — serializers handle their own AXR */
+    let allAXR = Array.from({length: 16}, (_, i) => "AXR" + i);
+    removedPins = removedPins.concat(allAXR);
+
+    /* MCASP_1 (Asynchronous) includes AFSR; MCASP_0 (Synchronous) does not.
+     * Select dynamically so RX-enabled configs get AFSR in the pin list. */
+    let useCase = inst.enableMcaspRx ? "MCASP_1" : "MCASP_0";
+
+    /* Force-used: clock pins that are optional in the use case but required
+     * when the corresponding TX/RX path is enabled. */
+    let forcedUsedPins = [];
+    if (inst.enableMcaspTx) forcedUsedPins.push("AFSX", "ACLKX");
+    if (inst.enableMcaspRx) forcedUsedPins.push("AFSR", "ACLKR");
+
+    modInstances.push({
+        name: interfaceName + "_pinmux",
+        displayName: interfaceName + " Pinmux",
+        moduleName: "/drivers/pinmux/wrappers/MCASP",
+        collapsed: false,
+        args: {
+            useCases: useCase,
+            removedPins: JSON.stringify(removedPins),
+            forcedUsedPins: JSON.stringify(forcedUsedPins),
+            $name: inst.$name + "_pinmux",
+        },
+    });
+
+    /* Legacy shim for backward compat */
+    modInstances.push({
+        name: interfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: { interfaceName: interfaceName, useCases: useCase, $name: inst.$name + "_legacy" },
+    });
+
+    /* SYSTEM/CLOCKING interface (name varies by SoC) for external MCASP clock pins.
+     * Internal clock: no pinmux child. External via SYSTEM/CLOCKING pad: child created
+     * with only the needed clock pin(s) forced $used.
+     * External via non-SYSTEM source (AM275x: MLB_IO_CLK, ATCLKn, CPSW_CPTS_GENFn): no child. */
+    let systemIfaceName = soc.getSystemPinmux([]).name;
+    let extClkPins      = soc.getExtClkPins();
+
+    let systemForcedPins = [];
+    if (inst.txHclkSource === EXTERNAL_CLOCK) {
+        let pin = extClkPins[inst.txHclkSourceMux];
+        if (pin && !systemForcedPins.includes(pin)) systemForcedPins.push(pin);
+    }
+    if (inst.rxHclkSource === EXTERNAL_CLOCK) {
+        let pin = extClkPins[inst.rxHclkSourceMux];
+        if (pin && !systemForcedPins.includes(pin)) systemForcedPins.push(pin);
+    }
+
+    /* External HCLK is an input - enable the pad receiver */
+    let systemPinDefaults = JSON.stringify(Object.fromEntries(systemForcedPins.map((p) => [p, { rx: true }])));
+
+    if (systemForcedPins.length > 0) {
+        let allSystemPins     = Object.keys(
+            system.deviceData.interfaces[systemIfaceName]?.interfacePins ?? {}
+        );
+        let systemRemovedPins = allSystemPins.filter(p => !systemForcedPins.includes(p));
+
+        modInstances.push({
+            name: systemIfaceName + "_pinmux",
+            displayName: systemIfaceName + " Pinmux",
+            moduleName: `/drivers/pinmux/wrappers/${systemIfaceName}`,
+            collapsed: true,
+            args: {
+                $name: inst.$name + "_system_pinmux",
+                removedPins:    JSON.stringify(systemRemovedPins),
+                forcedUsedPins: JSON.stringify(systemForcedPins),
+                shareTag:       systemIfaceName,
+                canSharePins:   JSON.stringify(systemForcedPins),
+                pinDefaults:    systemPinDefaults,
+            },
+        });
+    }
+
+    modInstances.push({
+        name: systemIfaceName,
+        moduleName: "/drivers/pinmux/peripheral",
+        collapsed: true,
+        args: { interfaceName: systemIfaceName, pinDefaults: systemPinDefaults, $name: inst.$name + "_system_legacy" },
+    });
+
+    return (modInstances);
 }
 
 /* Concat AUX Clk source select option */

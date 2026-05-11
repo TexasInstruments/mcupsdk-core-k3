@@ -2,7 +2,9 @@ const Common = system.getScript("/ti/peripherals/Common");
 const ifaceName = "CLOCKING";
 exports = {
   displayName: ifaceName,
-  maxInstances: system.deviceData.interfaces.CLOCKING.peripherals.length,
+  maxInstances: system.deviceData.interfaces.MCASP
+    ? system.deviceData.interfaces.MCASP.peripherals.length
+    : system.deviceData.interfaces.CLOCKING.peripherals.length,
   defaultInstanceName: "My" + ifaceName,
   config: Common.config(ifaceName),
   pinmuxRequirements: (inst) => Common.pinmuxRequirements(ifaceName, inst),

@@ -34,6 +34,7 @@
  * Auto generated file
  */
 % let common = system.getScript("/common");
+% let pinmuxCommon = system.getScript("/drivers/pinmux/soc/pinmux_common");
 #include "ti_drivers_config.h"
 #include <drivers/pinmux.h>
 
@@ -62,7 +63,7 @@ static Pinmux_PerCfg_t gPinMuxMcuDomainCfg[] = {
  */
 void Pinmux_init(void)
 {
-% if(["am62x", "am62ax", "am62dx", "am62px"].includes(common.getSocName())) {
+% if(pinmuxCommon.needsFastDriveStrengthFix()) {
     SOC_fixFastDriveStrength();
 % }
     Pinmux_config(gPinMuxMainDomainCfg, PINMUX_DOMAIN_ID_MAIN);

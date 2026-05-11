@@ -5,12 +5,45 @@
         return interfaceName === "GPIO" || interfaceName === "MCU_GPIO";
     }
 
+    /*
+     * Returns the peripheral binding for (instance, interfaceName).
+     *
+     * Routing order:
+     *   1. peripheral_wrapper  — instance[iface+"_pinmux"].peripheral
+     *      Used by: OSPI, SPI, MCU_SPI, MMC, GPMC, ADC, DSS, McASP, SYSTEM, CLOCKING
+     *   2. Thin wrapper pin    — instance[iface+"_pinmux"][iface]  (only if $solution set)
+     *      Used by: GPIO, MCU_GPIO (new-pattern, SysConfig >= 1.27)
+     *   3. Legacy shim         — instance[iface]
+     *      Used by: GPIO/MCU_GPIO (SysConfig 1.26.x where thin wrapper is unsolved),
+     *               unported old-pattern drivers
+     *   4. ENET fallback       — instance.pinmux[0][iface]
+     *      Used by: ENET_CPSW (array-shaped pinmux sub-module)
+     */
     function getBinding(instance, interfaceName) {
+        let wrapperChild = instance[interfaceName + "_pinmux"];
+        if (wrapperChild) {
+            if (wrapperChild.peripheral)
+                return wrapperChild.peripheral;
+            let pinBinding = wrapperChild[interfaceName];
+            if (pinBinding?.$solution)
+                return pinBinding;
+            /* thin wrapper unsolved (e.g. MCU_GPIO on SysConfig 1.26.x): fall through to legacy shim */
+        }
         if (Array.isArray(instance.pinmux))
             return instance.pinmux[0][interfaceName];
         return instance[interfaceName];
     }
 
+    /*
+     * Returns the list of solved pin objects for a binding.
+     *
+     * GPIO: getBinding always returns a pin-level binding (peripheralPinName set).
+     * Return [binding] directly — no pin-name loop needed.
+     *
+     * All other peripherals: discover pins via getPeripheralPinNames() if present
+     * (old-pattern drivers), otherwise via Object.keys() (new-pattern drivers that
+     * dropped getPeripheralPinNames).
+     */
     function getPins(binding, interfaceName, instance) {
         if (!binding) return [];
         if (isGpioInterface(interfaceName) && ["am275x", "am62dx", "am62lx"].includes(socName))
@@ -25,6 +58,15 @@
             .filter(p => p?.$solution?.peripheralPinName);
     }
 
+    /*
+     * Returns "mcu" or "main" domain for a name.
+     *
+     * am275x physical pin names: domain derived from the pad name itself
+     * (MCU/WKUP/PMIC/EMU prefix → mcu). Used by emitPin to classify individual
+     * pins whose pads can straddle domains within the same interface.
+     *
+     * All other SoCs: domain derived from the interface name prefix (MCU_/WKUP_).
+     */
     function getDomain(nameToCheck, isPhysicalPin = false) {
         if (socName === "am275x" && isPhysicalPin) {
             let x = nameToCheck.toUpperCase();
@@ -43,6 +85,10 @@
             generatedOut.push("/* " + name + " pin config */");
     }
 
+    /*
+     * On am275x, domain is per-pin (physical pad name), not per-interface.
+     * Fall back to interfaceName if devicePinName is absent (unsolved pin).
+     */
     function emitPin(pin, interfaceName, instance) {
         let isAm275x = socName === "am275x";
         let domainName = isAm275x ? (pin.$solution?.devicePinName ?? interfaceName) : interfaceName;
@@ -65,8 +111,11 @@
         if (module.getInterfaceName) {
             let interfaceName = module.getInterfaceName(instance);
             let peripheral = getBinding(instance, interfaceName);
-            emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName, ["am275x"]);
+            emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName);
 
+            /* Some drivers (e.g. pre-McASP split) expose a SYSTEM sub-peripheral
+             * alongside the primary interface. Emit its pins under the primary
+             * interface's domain classification. */
             let peripheralList = [peripheral];
             let systemPeripheral = getBinding(instance, "SYSTEM");
             if (systemPeripheral) peripheralList.push(systemPeripheral);
@@ -75,6 +124,8 @@
                 emitBindingPins(periph, interfaceName, instance);
         }
         if (module.getInterfaceNameList) {
+            /* Drivers with multiple independent interfaces (e.g. McASP: MCASP/SYSTEM/CLOCKING,
+             * ENET_CPSW). Each interface is classified and emitted independently. */
             let interfaceNameList = module.getInterfaceNameList(instance);
             for (let interfaceName of interfaceNameList) {
                 let peripheral = getBinding(instance, interfaceName);
@@ -83,7 +134,8 @@
             }
         }
         if (module.getPinName) {
-            /* This generates pinmux for modules which only have peripheral pins */
+            /* Modules that expose a single named peripheral pin directly on the instance
+             * (no peripheral binding wrapper). */
             let interfaceName = module.getInterfaceName ? module.getInterfaceName(instance) : "";
             let pinName = module.getPinName(instance);
             let effectiveDomain = (getDomain(pinName) === "mcu" || getDomain(interfaceName) === "mcu") ? "mcu" : "main";

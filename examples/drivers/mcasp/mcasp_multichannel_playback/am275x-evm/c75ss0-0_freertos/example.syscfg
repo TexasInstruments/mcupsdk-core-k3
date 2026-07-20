@@ -3,7 +3,7 @@
  * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
  * @cliArgs --device "AM275x" --part "AM2754" --package "ANJ" --context "c75ss0-0" --product "MCU_PLUS_SDK@07.03.01"
  * @v2CliArgs --device "AM2754" --package "FCCSP (ANJ)" --context "c75ss0-0" --product "MCU_PLUS_SDK@07.03.01"
- * @versions {"tool":"1.24.0+4150"}
+ * @versions {"tool":"1.26.2+4477"}
  */
 
 /**
@@ -57,7 +57,6 @@ mcasp1.rxCallbackFxn                           = "mcasp_rxcb";
 mcasp1.TxMode                                  = "TDM";
 mcasp1.NumTxSlots                              = 8;
 mcasp1.txFsWidth                               = 0;
-mcasp1.txFsPolarity                            = 0;
 mcasp1.RxMode                                  = "TDM";
 mcasp1.NumRxSlots                              = 8;
 mcasp1.rxFsWidth                               = 0;
@@ -68,7 +67,6 @@ mcasp1.txHclkSourceMux                         = 4;
 mcasp1.rxHclkSource                            = 0;
 mcasp1.rxHclkSourceMux                         = 4;
 mcasp1.rxFsPolarity                            = 0;
-mcasp1.rxBitClkPolarity                        = 0;
 mcasp1.txLoopjobBufLength                      = 2048;
 mcasp1.rxLoopjobBufLength                      = 2048;
 mcasp1.txLoopjobBufExtern                      = "uint8_t gMcaspAudioBufferTx[][]";
@@ -82,6 +80,8 @@ mcasp1.rxHclkDiv                               = 1;
 mcasp1.rxClkDiv                                = 2;
 mcasp1.rxBclkCalculated                        = 12288000;
 mcasp1.rxClkApplyAlert                         = false;
+mcasp1.txFsPolarity                            = 0;
+mcasp1.txBitClkPolarity                        = 0;
 mcasp1.MCASP.$assignAllowConflicts             = "MCASP1";
 mcasp1.mcaspSer.create(2);
 mcasp1.mcaspSer[0].$name                       = "CONFIG_MCASP_SER1";

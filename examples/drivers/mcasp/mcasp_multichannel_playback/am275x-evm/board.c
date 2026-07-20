@@ -72,7 +72,7 @@ Adc_RegCfg gPcm6240RegInst0[] =
     /* Disable sleep */
     {0x02, 0x09},
     /* High impedance for unused cycles */
-    {0x07, 0x31},
+    {0x07, 0x33},
     /* 1 BCLK delay between FSYNC and data */
     {0x08, 0x01},
     /* CH1 at slot 0 */
@@ -110,7 +110,7 @@ Adc_RegCfg gPcm6240RegInst1[] =
     /* Disable sleep */
     {0x02, 0x09},
     /* High impedance for unused cycles */
-    {0x07, 0x31},
+    {0x07, 0x33},
     /* 1 BCLK delay between FSYNC and data */
     {0x08, 0x01},
     /* CH1 at slot 2 */
@@ -146,7 +146,7 @@ Dac_RegCfg gTad5212RegInst0[] =
     /* TDM, 32b mode */
     {0x1A, 0x30},
     /* 1b delay between FSYNC and data */
-    {0x26, 0x01},
+    {0x26, 0x81},
     /* PASI CH1 is TDM slot 0 */
     {0x28, 0x20},
     /* PASI CH2 is TDM slot 4 */
@@ -180,7 +180,7 @@ Dac_RegCfg gTad5212RegInst1[] =
     /* TDM, 32b mode */
     {0x1A, 0x30},
     /* 1b delay between FSYNC and data */
-    {0x26, 0x01},
+    {0x26, 0x81},
     /* PASI CH1 is TDM slot 1 */
     {0x28, 0x21},
     /* PASI CH2 is TDM slot 5 */
@@ -214,7 +214,7 @@ Dac_RegCfg gTad5212RegInst2[] =
     /* TDM, 32b mode */
     {0x1A, 0x30},
     /* 1b delay between FSYNC and data */
-    {0x26, 0x01},
+    {0x26, 0x81},
     /* PASI CH1 is TDM slot 2 */
     {0x28, 0x22},
     /* PASI CH1 is TDM slot 6 */
@@ -248,7 +248,7 @@ Dac_RegCfg gTad5212RegInst3[] =
     /* TDM, 32b mode */
     {0x1A, 0x30},
     /* 1b delay between FSYNC and data */
-    {0x26, 0x01},
+    {0x26, 0x81},
     /* PASI CH1 is TDM slot 3 */
     {0x28, 0x23},
     /* PASI CH1 is TDM slot 7 */

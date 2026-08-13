@@ -47,6 +47,7 @@ SECTIONS
         .text.mpu: palign(16)
         .text.boot: palign(16)
         .text:abort: palign(16) /* this helps in loading symbols when using XIP mode */
+        .text.main: palign(16) /*  this helps ccs to put breakpoint at main */
     } > R5F_TCMA
 
     /* LOADABLE SECTIONS */
@@ -66,7 +67,7 @@ SECTIONS
         .ARM.exidx:  {} palign(16)   /* Needed for C++ exception handling */
         .init_array: {} palign(16)   /* Contains function pointers called before main */
         .fini_array: {} palign(16)   /* Contains function pointers called after main */
-    } > FLASH
+    } > R50_0_OCRAM
 
 
     /* NON-LOADABLE SECTIONS */

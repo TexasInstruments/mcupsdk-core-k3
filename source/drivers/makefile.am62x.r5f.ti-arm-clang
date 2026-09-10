@@ -83,6 +83,7 @@ FILES_common := \
     rtc_soc.c \
     soc.c \
     spinlock.c \
+    spinlock_soc.c \
     udma_rmcfg.c \
     udma_soc.c \
     elm_v0.c \
@@ -150,6 +151,7 @@ FILES_PATH_common = \
     rtc/v0/soc/am62x \
     soc/am62x \
     spinlock/v0 \
+    spinlock/v0/soc/am62x \
     elm/v0 \
     gpmc/v0 \
     gpmc/v0/dma \

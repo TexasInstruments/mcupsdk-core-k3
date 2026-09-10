@@ -83,6 +83,7 @@ FILES_common := \
     rtc_soc.c \
     soc.c \
     spinlock.c \
+    spinlock_soc.c \
     udma_rmcfg.c \
     udma_soc.c \
     elm_v0.c \
@@ -150,6 +151,7 @@ FILES_PATH_common = \
     ${MCU_PLUS_SDK_PATH}/source/drivers/rtc/v0/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/spinlock/v0 \
+    ${MCU_PLUS_SDK_PATH}/source/drivers/spinlock/v0/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/elm/v0 \
     ${MCU_PLUS_SDK_PATH}/source/drivers/gpmc/v0 \
     ${MCU_PLUS_SDK_PATH}/source/drivers/gpmc/v0/dma \

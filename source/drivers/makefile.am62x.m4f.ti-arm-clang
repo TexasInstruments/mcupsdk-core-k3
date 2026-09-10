@@ -103,6 +103,7 @@ FILES_PATH_common = \
     rtc/v0/soc/am62x \
     soc/am62x \
     spinlock/v0 \
+    spinlock/v0/soc/am62x \
     elm/v0 \
     gpmc/v0 \
     gpmc/v0/dma \

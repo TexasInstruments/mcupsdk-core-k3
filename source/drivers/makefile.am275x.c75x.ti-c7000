@@ -64,6 +64,7 @@ FILES_common := \
     sciclient_fmwSecureProxyMap.c \
     sciclient_soc_priv.c \
     spinlock.c \
+    spinlock_soc.c \
     soc.c \
     uart_v0.c \
     uart_dma.c \
@@ -110,6 +111,7 @@ FILES_PATH_common = \
     sciclient \
     sciclient/soc/am275x \
     spinlock/v0 \
+    spinlock/v0/soc/am275x \
     soc/am275x \
     uart/v0 \
     uart/v0/dma \

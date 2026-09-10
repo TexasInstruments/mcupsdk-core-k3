@@ -85,6 +85,7 @@ FILES_common := \
     sciclient_soc_priv.c \
     soc.c \
     spinlock.c \
+    spinlock_soc.c \
     uart_v0.c \
     uart_dma.c \
     uart_dma_udma.c \
@@ -155,6 +156,7 @@ FILES_PATH_common = \
     ${MCU_PLUS_SDK_PATH}/source/drivers/sciclient/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/spinlock/v0 \
+    ${MCU_PLUS_SDK_PATH}/source/drivers/spinlock/v0/soc/am62x \
     ${MCU_PLUS_SDK_PATH}/source/drivers/uart/v0 \
     ${MCU_PLUS_SDK_PATH}/source/drivers/uart/v0/dma \
     ${MCU_PLUS_SDK_PATH}/source/drivers/uart/v0/dma/udma \

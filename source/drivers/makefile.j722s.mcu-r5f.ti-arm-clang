@@ -55,6 +55,7 @@ FILES_common := \
     sciclient_soc_priv.c \
     soc.c \
     spinlock.c \
+    spinlock_soc.c \
     uart_dma.c \
     uart_dma_udma.c \
     uart_v0.c \
@@ -99,6 +100,7 @@ FILES_PATH_common = \
     sciclient/soc/j722s \
     soc/j722s \
     spinlock/v0 \
+    spinlock/v0/soc/j722s \
     uart/v0 \
     uart/v0/dma \
     uart/v0/dma/udma \

@@ -85,6 +85,7 @@ FILES_common := \
     sciclient_soc_priv.c \
     soc.c \
     spinlock.c \
+    spinlock_soc.c \
     uart_v0.c \
     uart_dma.c \
     uart_dma_udma.c \
@@ -155,6 +156,7 @@ FILES_PATH_common = \
     sciclient/soc/am62x \
     soc/am62x \
     spinlock/v0 \
+    spinlock/v0/soc/am62x \
     uart/v0 \
     uart/v0/dma \
     uart/v0/dma/udma \

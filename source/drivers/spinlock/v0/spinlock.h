@@ -60,6 +60,7 @@ extern "C" {
 #include <stdint.h>
 #include <kernel/dpl/SystemP.h>
 #include <drivers/hw_include/cslr_spinlock.h>
+#include <drivers/spinlock/v0/soc/spinlock_soc.h>
 
 /* ========================================================================== */
 /*                             Macros & Typedefs                              */
@@ -69,6 +70,8 @@ extern "C" {
 #define SPINLOCK_LOCK_STATUS_FREE       (0U)
 /** \brief Flag to indicate spinlock is in use */
 #define SPINLOCK_LOCK_STATUS_INUSE      (1U)
+/** \brief Macro to indicate zero locks count */
+#define SPINLOCK_NUM_LOCKS_ZERO         (0U)
 
 /* ========================================================================== */
 /*                         Structures and Enums                               */

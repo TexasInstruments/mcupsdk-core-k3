@@ -78,48 +78,60 @@
 
 uint32_t Spinlock_getNumLocks(uint32_t baseAddr)
 {
-    uint32_t         numLocks;
-    CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
+    uint32_t numLocks = SPINLOCK_NUM_LOCKS_ZERO;
 
-    numLocks = CSL_REG32_FEXT(&pSpinlockRegs->SYSTATUS, SPINLOCK_SYSTATUS_NUMLOCKS);
-    numLocks <<= 5U;        /* # numlock is 32 * field value read */
+    if(Spinlock_validateBaseAddr(baseAddr) == SystemP_SUCCESS)
+    {
+        CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
 
-    return (numLocks);
+        numLocks = CSL_REG32_FEXT(&pSpinlockRegs->SYSTATUS, SPINLOCK_SYSTATUS_NUMLOCKS);
+        numLocks <<= 5U;        /* # numlock is 32 * field value read */
+    }
+
+    return(numLocks);
 }
 
 int32_t Spinlock_lock(uint32_t baseAddr, uint32_t lockNumber)
 {
-    int32_t         lockStatus = SystemP_FAILURE;
-    CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
+    int32_t lockStatus = SystemP_FAILURE;
 
-    if(lockNumber < Spinlock_getNumLocks(baseAddr))
+    if(Spinlock_validateBaseAddr(baseAddr) == SystemP_SUCCESS)
     {
-        lockStatus = CSL_REG32_RD(&pSpinlockRegs->LOCK_REG[lockNumber]);
+        CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
+
+        if(lockNumber < Spinlock_getNumLocks(baseAddr))
+        {
+            lockStatus = CSL_REG32_RD(&pSpinlockRegs->LOCK_REG[lockNumber]);
+        }
     }
 
-    return (lockStatus);
+    return(lockStatus);
 }
 
 void Spinlock_unlock(uint32_t baseAddr, uint32_t lockNumber)
 {
-    CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
-
-    if(lockNumber < Spinlock_getNumLocks(baseAddr))
+    if(Spinlock_validateBaseAddr(baseAddr) == SystemP_SUCCESS)
     {
-        CSL_REG32_WR(&pSpinlockRegs->LOCK_REG[lockNumber], CSL_SPINLOCK_LOCK_REG_TAKEN_FREE);
-    }
+        CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
 
-    return;
+        if(lockNumber < Spinlock_getNumLocks(baseAddr))
+        {
+            CSL_REG32_WR(&pSpinlockRegs->LOCK_REG[lockNumber], CSL_SPINLOCK_LOCK_REG_TAKEN_FREE);
+        }
+    }
 }
 
 void Spinlock_moduleReset(uint32_t baseAddr)
 {
-    CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
-    /*
-     * Set the SOFTRESET bit in System Configuration register.
-     * Doing so would reset the Spinlock module.
-     */
-    CSL_REG32_FINS(&pSpinlockRegs->SYSCONFIG,
-        SPINLOCK_SYSCONFIG_SOFTRESET,
-        CSL_SPINLOCK_SYSCONFIG_SOFTRESET_DORESET);
+    if(Spinlock_validateBaseAddr(baseAddr) == SystemP_SUCCESS)
+    {
+        CSL_spinlockRegs *pSpinlockRegs = (CSL_spinlockRegs *)((uintptr_t)baseAddr);
+        /*
+         * Set the SOFTRESET bit in System Configuration register.
+         * Doing so would reset the Spinlock module.
+         */
+        CSL_REG32_FINS(&pSpinlockRegs->SYSCONFIG,
+            SPINLOCK_SYSCONFIG_SOFTRESET,
+            CSL_SPINLOCK_SYSCONFIG_SOFTRESET_DORESET);
+    }
 }

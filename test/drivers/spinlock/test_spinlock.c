@@ -146,9 +146,7 @@ static void TestSpinlock_multipleLocksSimultaneous(void *args);
 static void TestSpinlock_acquireInUseLock(void *args);
 static void TestSpinlock_outOfRangeLockNumber(void *args);
 static void TestSpinlock_unlockFreeLock(void *args);
-#if defined(SOC_AM62DX) || defined(SOC_AM62AX) || defined(SOC_AM275X)
 static void TestSpinlock_nullBaseAddress(void *args);
-#endif
 static void TestSpinlock_maxValidLockNumber(void *args);
 static void TestSpinlock_uint32MaxLockNumber(void *args);
 static void TestSpinlock_allLocksAcquired(void *args);
@@ -209,9 +207,7 @@ void test_spinlock_main(void *args)
     RUN_TEST(TestSpinlock_acquireInUseLock, 10810, NULL);
     RUN_TEST(TestSpinlock_outOfRangeLockNumber, 10811, NULL);
     RUN_TEST(TestSpinlock_unlockFreeLock, 10812, NULL);
-#if defined(SOC_AM62DX) || defined(SOC_AM62AX) || defined(SOC_AM275X)
     RUN_TEST(TestSpinlock_nullBaseAddress, 10813, NULL);
-#endif
     RUN_TEST(TestSpinlock_maxValidLockNumber, 10814, NULL);
     RUN_TEST(TestSpinlock_uint32MaxLockNumber, 10815, NULL);
     RUN_TEST(TestSpinlock_allLocksAcquired, 10809, NULL);
@@ -876,7 +872,6 @@ static void TestSpinlock_unlockFreeLock(void *args)
     Spinlock_unlock(CSL_SPINLOCK0_BASE, lockNumber);
 }
 
-#if defined(SOC_AM62DX) || defined(SOC_AM62AX) || defined(SOC_AM275X)
 /**
  * \brief Test to verify that API calls with a NULL base address are handled correctly without system crashes.
  *
@@ -918,7 +913,6 @@ static void TestSpinlock_nullBaseAddress(void *args)
     /* If we reach here, the API handled NULL base address gracefully */
     /* No assertion needed - lack of crash is the success criteria */
 }
-#endif
 
 /**
  * \brief Test to verify that the maximum valid lock number (numLocks - 1) is functional.

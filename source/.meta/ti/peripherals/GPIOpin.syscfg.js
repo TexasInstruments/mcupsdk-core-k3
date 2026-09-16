@@ -675,7 +675,7 @@ exports = {
     st_en,
     WKUP_EN,
     WK_LVL,
-    getGPIOVirt(), //PATCH_ID1_VGPIO_SEL
+    ...(system.deviceData.device === "AM62Lx" ? [getGPIOVirt()] : []),
   ],
   pinmuxRequirements: (inst) => {
     let gpio_pin = {

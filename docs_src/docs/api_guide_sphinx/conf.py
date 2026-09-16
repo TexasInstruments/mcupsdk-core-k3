@@ -246,6 +246,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
         "examples/signal_processing/sigchain_top.md",
+        "examples/signal_processing/edge_ai_add_new_model.md",
         "examples/signal_processing/swasrc_multichannel_playback.md",
         "getting_started/getting_started_smart_placement.md",
     ],
@@ -289,6 +290,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
         "examples/signal_processing/sigchain_top.md",
+        "examples/signal_processing/edge_ai_add_new_model.md",
         "examples/signal_processing/swasrc_multichannel_playback.md",
         "getting_started/getting_started_smart_placement.md",
     ],
@@ -405,6 +407,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
         "examples/signal_processing/sigchain_top.md",
+        "examples/signal_processing/edge_ai_add_new_model.md",
         "examples/signal_processing/swasrc_multichannel_playback.md",
     ],
     "am275x": [
@@ -456,6 +459,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
         "examples/signal_processing/sigchain_top.md",
+        "examples/signal_processing/edge_ai_add_new_model.md",
         "examples/signal_processing/swasrc_multichannel_playback.md",
     ],
     "am62x": [
@@ -493,6 +497,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
         "examples/signal_processing/sigchain_top.md",
+        "examples/signal_processing/edge_ai_add_new_model.md",
         "examples/signal_processing/swasrc_multichannel_playback.md",
     ],
 }

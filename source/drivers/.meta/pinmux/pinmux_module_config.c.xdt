@@ -110,7 +110,7 @@
             let interfaceName = module.getInterfaceName(instance);
             let peripheral = getBinding(instance, interfaceName);
             if (!peripheral) continue;
-            emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName);
+            emitComment(instance.$name ?? "", interfaceName);
 
             /* Some drivers (e.g. pre-McASP split) expose a SYSTEM sub-peripheral
              * alongside the primary interface. Emit its pins under the primary
@@ -128,7 +128,7 @@
             let interfaceNameList = module.getInterfaceNameList(instance);
             for (let interfaceName of interfaceNameList) {
                 let peripheral = getBinding(instance, interfaceName);
-                emitComment(peripheral.$solution?.peripheralName ?? "", interfaceName);
+                emitComment(instance.$name ?? "", interfaceName);
                 emitBindingPins(peripheral, interfaceName, instance);
             }
         }

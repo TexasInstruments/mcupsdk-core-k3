@@ -1892,13 +1892,22 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
 
             if(SystemP_SUCCESS == status)
             {
-                if((obj->isManualTuning == FALSE) && (trans->isTuning == TRUE))
+                if(obj->xferInProgress == TRUE)
                 {
-                    status = MMCSD_xferStatusPollingFxnCMD19Timeout(handle, timeoutMilliSec);
+                    if((obj->isManualTuning == FALSE) && (trans->isTuning == TRUE))
+                    {
+                        status = MMCSD_xferStatusPollingFxnCMD19Timeout(handle, timeoutMilliSec);
+                    }
+                    else
+                    {
+                        status = MMCSD_xferStatusPollingFxnTimeout(handle, trans, timeoutMilliSec);
+                    }
                 }
                 else
                 {
-                    status = MMCSD_xferStatusPollingFxnTimeout(handle, trans, timeoutMilliSec);
+                    /* Command phase failed to complete; data transfer was not started.
+                     * Poll transfer status once non-blocking to catch any concurrent hardware data errors. */
+                    MMCSD_xferStatusPollingFxn(handle, trans);
                 }
             }
 
@@ -2615,20 +2624,17 @@ static int32_t MMCSD_transErrCmdDatReset(MMCSD_Handle handle, MMCSD_Transaction 
         }
     }
 
-    if(trans->status != MMCSD_TRANS_IRRECOVERABLE)
+    if(obj->dataCRCError || obj->dataTimeoutError || obj->dataEBError
+        || obj->admaError)
     {
-        if(obj->dataCRCError || obj->dataTimeoutError || obj->dataEBError
-            || obj->admaError)
+        status |= MMCSD_halLinesResetDat(attrs->ctrlBaseAddr);
+        if(status != SystemP_SUCCESS)
         {
-            status |= MMCSD_halLinesResetDat(attrs->ctrlBaseAddr);
-            if(status != SystemP_SUCCESS)
-            {
-                trans->status = MMCSD_TRANS_IRRECOVERABLE;
-            }
-            else
-            {
-                trans->status = MMCSD_TRANS_FAILURE;
-            }
+            trans->status = MMCSD_TRANS_IRRECOVERABLE;
+        }
+        else
+        {
+            trans->status = MMCSD_TRANS_FAILURE;
         }
     }
 
@@ -2890,7 +2896,10 @@ static void MMCSD_cmdStatusPollingFxn(MMCSD_Handle handle)
     }
 
     /* Check for errors */
-    if(errorIntrStatus)
+    if(errorIntrStatus & (CSL_MMC_CTLCFG_ERROR_INTR_STS_CMD_TIMEOUT_MASK |
+                          CSL_MMC_CTLCFG_ERROR_INTR_STS_CMD_CRC_MASK |
+                          CSL_MMC_CTLCFG_ERROR_INTR_STS_CMD_INDEX_MASK |
+                          CSL_MMC_CTLCFG_ERROR_INTR_STS_CMD_ENDBIT_MASK))
     {
         obj->cmdError = TRUE;
 
@@ -2924,11 +2933,11 @@ static int32_t MMCSD_xferStatusPollingFxnTimeout(MMCSD_Handle handle, MMCSD_Tran
     if(handle != NULL)
     {
         MMCSD_Object *obj = ((MMCSD_Config *)handle)->object;
+
 #if defined(__C7504__) || defined(__C7524__)
         uint32_t timeout = 0xFFFFU;
 
-        while(((obj->cmdError == FALSE) &&
-            (obj->xferComp == FALSE) &&
+        while(((obj->xferComp == FALSE) &&
             (obj->xferTimeout == FALSE) &&
             (obj->dataCRCError == FALSE) &&
             (obj->dataEBError == FALSE) &&
@@ -2946,8 +2955,7 @@ static int32_t MMCSD_xferStatusPollingFxnTimeout(MMCSD_Handle handle, MMCSD_Tran
 #else
         uint64_t curTime = ClockP_getTimeUsec();
 
-        while((obj->cmdError == FALSE) &&
-            (obj->xferComp == FALSE) &&
+        while((obj->xferComp == FALSE) &&
             (obj->xferTimeout == FALSE) &&
             (obj->dataCRCError == FALSE) &&
             (obj->dataEBError == FALSE) &&
@@ -3065,51 +3073,34 @@ static void MMCSD_xferStatusPollingFxn(MMCSD_Handle handle, MMCSD_Transaction *t
         }
     }
 
-    /* Check for errors */
-    if(errorIntrStatus)
-    {
-        obj->cmdError = TRUE;
-    }
-
+    /* Check for data errors */
     if(errorIntrStatus & CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_CRC_MASK)
     {
-        if(obj->xferInProgress == TRUE)
-        {
-            MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_CRC_MASK);
-            obj->dataCRCError = TRUE;
-            obj->xferInProgress = FALSE;
-        }
+        MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_CRC_MASK);
+        obj->dataCRCError = TRUE;
+        obj->xferInProgress = FALSE;
     }
 
     if(errorIntrStatus & CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_ENDBIT_MASK)
     {
-        if(obj->xferInProgress == TRUE)
-        {
-            MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_ENDBIT_MASK);
-            obj->dataEBError = TRUE;
-            obj->xferInProgress = FALSE;
-        }
+        MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_ENDBIT_MASK);
+        obj->dataEBError = TRUE;
+        obj->xferInProgress = FALSE;
     }
 
     if((errorIntrStatus & CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_TIMEOUT_MASK) &&
         !(normalIntrStatus & CSL_MMC_CTLCFG_NORMAL_INTR_STS_XFER_COMPLETE_MASK))
     {
-        if(obj->xferInProgress == TRUE)
-        {
-            MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_TIMEOUT_MASK);
-            obj->dataTimeoutError = TRUE;
-            obj->xferInProgress = FALSE;
-        }
+        MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_DATA_TIMEOUT_MASK);
+        obj->dataTimeoutError = TRUE;
+        obj->xferInProgress = FALSE;
     }
 
     if(errorIntrStatus & CSL_MMC_CTLCFG_ERROR_INTR_STS_ADMA_MASK)
     {
-         if(obj->xferInProgress == TRUE)
-        {
-            MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_ADMA_MASK);
-            obj->admaError = TRUE;
-            obj->xferInProgress = FALSE;
-        }
+        MMCSD_halErrorIntrStatusClear(attrs->ctrlBaseAddr, CSL_MMC_CTLCFG_ERROR_INTR_STS_ADMA_MASK);
+        obj->admaError = TRUE;
+        obj->xferInProgress = FALSE;
     }
 }
 

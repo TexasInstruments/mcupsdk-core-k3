@@ -44,7 +44,7 @@
 #define TASK_PRI_MAIN_THREAD  (configMAX_PRIORITIES-1)
 
 
-#define TASK_SIZE (16384U/sizeof(configSTACK_DEPTH_TYPE))
+#define TASK_SIZE (131072U/sizeof(configSTACK_DEPTH_TYPE))
 
 /* Stack size allocated for the sciserver task */
 #define SCISERVER_TASK_STACK_SIZE                   (2U*1024U)

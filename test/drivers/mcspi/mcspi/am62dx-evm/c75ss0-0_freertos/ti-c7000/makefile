@@ -67,6 +67,7 @@ DEFINES_common := \
 	-DSOC_AM62DX \
 	-DC75_CORE \
 	-DBUILD_C7X \
+	-DENABLE_C75_MT_TESTS \
 
 CFLAGS_common := \
 	-mv7504 \

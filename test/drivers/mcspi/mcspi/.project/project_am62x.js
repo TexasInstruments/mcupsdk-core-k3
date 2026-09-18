@@ -284,6 +284,7 @@ const templates_freertos_r5f =
         output: "../main.c",
         options: {
             entryFunction: "test_main",
+            stackSize: 0x20000,
         },
     },
 ];
@@ -409,7 +410,8 @@ const robot_template = {
                      " SITSW-2911 SITSW-2912 SITSW-2914 SITSW-2915 SITSW-2916 SITSW-2917 SITSW-2918 SITSW-2919 SITSW-2920 SITSW-2921" +
                      " SITSW-2922 SITSW-2923 SITSW-2924 SITSW-2925 SITSW-2926 SITSW-2927 SITSW-2928 SITSW-2929 SITSW-2930 SITSW-2931" +
                      " SITSW-2932 SITSW-2933 SITSW-2934 SITSW-4003 SITSW-4004 SITSW-4025 SITSW-4026 SITSW-4027 SITSW-4029 SITSW-6864" +
-                     " SITSW-8055 SITSW-8056 SITSW-8057 SITSW-10724",
+                     " SITSW-8055 SITSW-8056 SITSW-8057 SITSW-10724" +
+                     " SITSW-13296 SITSW-13297 SITSW-13298 SITSW-13299 SITSW-13300 SITSW-13301 SITSW-13302 SITSW-13303 SITSW-13304 SITSW-13305",
         timeout: 2400,
         expectTimeout: 500,
     },

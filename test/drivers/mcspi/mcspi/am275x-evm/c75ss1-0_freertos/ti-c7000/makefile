@@ -64,6 +64,7 @@ DEFINES_common := \
 	-DSOC_AM275X \
 	-DC75_CORE \
 	-DSOC_AM275X \
+	-DENABLE_C75_MT_TESTS \
 
 CFLAGS_common := \
 	-mv7524 \

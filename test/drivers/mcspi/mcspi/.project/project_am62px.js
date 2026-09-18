@@ -196,6 +196,18 @@ const buildOptionCombos = [
     { device: device, cpu: "wkup-r5fss0-0", cgt: "ti-arm-clang", board: "am62px-sk", os: "freertos"},
 ];
 
+const robot_template = {
+    input: ".project/templates/am62px/astra/tests.robot.xdt",
+    output: "../tests.robot",
+    options: {
+        componentName: "MCSPI,UDMA",
+        testCaseName: "MCSPI Test Application",
+        testCaseIds: "SITSW-13296 SITSW-13297 SITSW-13298 SITSW-13299 SITSW-13300 SITSW-13301 SITSW-13302 SITSW-13303 SITSW-13304 SITSW-13305 ",
+        expectTimeout: 2400,
+        timeout: 1800,
+    },
+};
+
 function getComponentProperty() {
     let property = {};
 
@@ -246,6 +258,7 @@ function getComponentBuildProperty(buildOption) {
         build_property.cflags = cflags_free_rtos;
     }
 
+    build_property.templates = [...(build_property.templates || []), robot_template];
     return build_property;
 }
 

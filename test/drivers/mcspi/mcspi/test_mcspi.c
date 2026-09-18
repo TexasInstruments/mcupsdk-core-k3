@@ -60,7 +60,7 @@
 #include "ti_drivers_open_close.h"
 #include "ti_board_open_close.h"
 #include <unity.h>
-#if ENABLE_MT_TESTS
+#if ENABLE_MT_TESTS || defined(ENABLE_C75_MT_TESTS)
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
@@ -74,7 +74,13 @@
 
 /* Task Macros */
 #define MCSPI_TASK_PRIORITY   (8U)
+#if defined(BUILD_C7X)
+#define MCSPI_TASK_STACK_SIZE (32U * 1024U)
+#define MCSPI_TASK_STACK_ALIGNMENT (8U * 1024U)
+#else
 #define MCSPI_TASK_STACK_SIZE (8U * 1024U)
+#define MCSPI_TASK_STACK_ALIGNMENT (32U)
+#endif
 
 /* Number of Word count */
 #define APP_MCSPI_MSGSIZE                   (100U)
@@ -361,6 +367,37 @@ uint64_t interrupt;
 uint64_t dma;
 } mcspiUtPref;
 
+#if ENABLE_MT_TESTS || defined(ENABLE_C75_MT_TESTS)
+/**
+ * @brief Context structure for concurrent MCSPI transfer and cancellation tests.
+ */
+typedef struct {
+    uint32_t            instance;
+    uint32_t            operMode;
+    uint32_t            transferMode;
+    uint32_t            transferLength;
+    uint32_t            dataSize;
+    MCSPI_Handle        mcspiHandle;
+    void               *txBuf;
+    void               *rxBuf;
+    SemaphoreP_Object   transferStartedSem;
+    SemaphoreP_Object   transferDoneSem;
+    int32_t             transfer1Result;
+    int32_t             transfer1Status;
+    uint32_t            transfer1Count;
+    int32_t             dataMismatch1;
+    int32_t             transferredWordsMatch;
+    int32_t             remainingNotTransferred;
+    int32_t             cancelResult;
+    int32_t             transfer2Result;
+    int32_t             transfer2Status;
+    uint32_t            transfer2Count;
+    int32_t             dataMatch;
+} TestMcspi_MtCancelContext;
+
+static TestMcspi_MtCancelContext TestMcspi_MtCancelCtx;
+#endif
+
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
@@ -395,15 +432,17 @@ static uint32_t   gClkDividerTestListRampDown[] =
 #if ENABLE_MT_TESTS  && !defined(BUILD_C7X)
 /* Semaphore for transfer cancel test completion */
 static SemaphoreP_Object Test_Mcspi_TransferDoneSemCancel;
+#endif
 
+#if (ENABLE_MT_TESTS && !defined(BUILD_C7X)) || defined(ENABLE_C75_MT_TESTS)
 /* Semaphore to track end of rx_task and tx_task */
 SemaphoreP_Object gMcspiTransferTaskDoneSemaphoreObj;
 SemaphoreP_Object gMcspiTransferCancelTaskDoneSemaphoreObj;
 
-uint8_t gMcspiTransferTaskStack[MCSPI_TASK_STACK_SIZE] __attribute__((aligned(32)));
+uint8_t gMcspiTransferTaskStack[MCSPI_TASK_STACK_SIZE] __attribute__((aligned(MCSPI_TASK_STACK_ALIGNMENT)));
 TaskP_Object gMcspiTransferTaskObject;
 
-uint8_t gMcspiTransferCancelTaskStack[MCSPI_TASK_STACK_SIZE] __attribute__((aligned(32)));
+uint8_t gMcspiTransferCancelTaskStack[MCSPI_TASK_STACK_SIZE] __attribute__((aligned(MCSPI_TASK_STACK_ALIGNMENT)));
 TaskP_Object gMcspiTransferCancelTaskObject;
 #endif
 
@@ -422,6 +461,16 @@ uint32_t     gMcspiRxBufferDma[APP_MCSPI_MSGSIZE] __attribute__((aligned(CacheP_
 uint32_t     gMcspiTxBufferDma_1[APP_MCSPI_MSGSIZE_1] __attribute__((aligned(CacheP_CACHELINE_ALIGNMENT)));
 uint32_t     gMcspiRxBufferDma_1[APP_MCSPI_MSGSIZE_1] __attribute__((aligned(CacheP_CACHELINE_ALIGNMENT)));
 
+#endif
+
+static volatile uint32_t TestMcspi_CancelCbCount = 0U;
+static volatile uint32_t TestMcspi_CancelCbStatus = 0xFFFFFFFFU;
+static volatile uint32_t TestMcspi_CancelBkCbCount = 0U;
+static volatile uint32_t TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+static volatile uint32_t TestMcspi_CancelBkCbWords = 0xFFFFFFFFU;
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U) && !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+static volatile uint32_t TestMcspi_CancelDmaCbCount = 0U;
+static volatile uint32_t TestMcspi_CancelDmaCbStatus = 0xFFFFFFFFU;
 #endif
 
 /* ========================================================================== */
@@ -522,6 +571,26 @@ static void TestMcspi_dmaStop(void *args);
 static void TestMcspi_callbackDmaCancel(MCSPI_Handle handle, MCSPI_Transaction *trans);
 static void TestMcspi_transferCancelCoverage(void *args);
 static void TestMcspi_transferCancelNULL(void *args);
+#endif
+static void TestMcspi_transferCancelInputValidation(void *args);
+static void TestMcspi_transferCancelInterruptMode(void *args);
+static void TestMcspi_transferCancelTransactionBookkeeping(void *args);
+static void TestMcspi_transferCancelBackToBack(void *args);
+static void TestMcspi_transferCancelRaceCompletion(void *args);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+#if !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+static void TestMcspi_transferCancelDmaMode(void *args);
+#endif
+#endif
+#if ENABLE_MT_TESTS || defined(ENABLE_C75_MT_TESTS)
+static void TestMcspi_transferCancelConcurrentInterruptBlocking(void *args);
+static void TestMcspi_transferCancelConcurrentInterruptCallback(void *args);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+#if !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+static void TestMcspi_transferCancelConcurrentDmaBlocking(void *args);
+static void TestMcspi_transferCancelConcurrentDmaCallback(void *args);
+#endif
+#endif
 #endif
 
 /* ========================================================================== */
@@ -855,7 +924,36 @@ void test_main(void *args)
     test_mcspi_set_params(&testParams, 6864);
     RUN_TEST(test_mcspi_dma_open_close,  6864, (void*)&testParams);
 #endif
-
+    test_mcspi_set_params(&testParams, 13296);
+    RUN_TEST(TestMcspi_transferCancelInputValidation, 13296, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13297);
+    RUN_TEST(TestMcspi_transferCancelInterruptMode, 13297, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13298);
+    RUN_TEST(TestMcspi_transferCancelTransactionBookkeeping, 13298, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13299);
+    RUN_TEST(TestMcspi_transferCancelBackToBack, 13299, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13300);
+    RUN_TEST(TestMcspi_transferCancelRaceCompletion, 13300, (void*)&testParams);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+#if !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+    test_mcspi_set_params(&testParams, 13301);
+    RUN_TEST(TestMcspi_transferCancelDmaMode, 13301, (void*)&testParams);
+#endif
+#endif
+#if ENABLE_MT_TESTS || defined(ENABLE_C75_MT_TESTS)
+    test_mcspi_set_params(&testParams, 13302);
+    RUN_TEST(TestMcspi_transferCancelConcurrentInterruptBlocking, 13302, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13303);
+    RUN_TEST(TestMcspi_transferCancelConcurrentInterruptCallback, 13303, (void*)&testParams);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+#if !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+    test_mcspi_set_params(&testParams, 13304);
+    RUN_TEST(TestMcspi_transferCancelConcurrentDmaBlocking, 13304, (void*)&testParams);
+    test_mcspi_set_params(&testParams, 13305);
+    RUN_TEST(TestMcspi_transferCancelConcurrentDmaCallback, 13305, (void*)&testParams);
+#endif
+#endif
+#endif
     UNITY_END();
 
     return;
@@ -5449,6 +5547,14 @@ static void test_mcspi_set_params(MCSPI_TestParams *testParams, uint32_t tcId)
             attrParams->operMode         = MCSPI_OPER_MODE_POLLED;
             break;
         case 2895:
+        case 13296:
+        case 13297:
+        case 13298:
+        case 13299:
+        case 13300:
+        case 13301:
+        case 13302:
+        case 13303:
             openParams->transferMode = MCSPI_TRANSFER_MODE_CALLBACK;
             openParams->transferCallbackFxn    = test_mcspi_callback;
             break;
@@ -5769,6 +5875,8 @@ static void test_mcspi_set_params(MCSPI_TestParams *testParams, uint32_t tcId)
             chConfigParams->dpe1               = MCSPI_DPE_ENABLE;
             break;
         case 4027:
+        case 13304:
+        case 13305:
             attrParams->baseAddr               = MCSPI3_BASE_ADDRESS;
             testParams->dataSize               = 8;
             attrParams->operMode               = MCSPI_OPER_MODE_DMA;
@@ -5840,3 +5948,2096 @@ void test_mcspi_dma_open_close(void *args)
     TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
 }
 #endif
+
+/**
+ * \brief MCSPI transfer cancel input and state validation test.
+ *
+ * Test Category: Functional
+ *
+ * Validates MCSPI_transferCancel behavior against invalid inputs and idle states:
+ * 1. handle == NULL returns SystemP_FAILURE with no hardware touched.
+ * 2. Valid handle with obj->currTransaction == NULL returns SystemP_FAILURE without side effects.
+ * 3. Verifies no side effects by completing a valid loopback transfer on the open handle.
+ * 4. Verifies that calling MCSPI_transferCancel after transfer completion returns SystemP_FAILURE.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput MCSPI_transferCancel returns SystemP_FAILURE for invalid handle or idle state; transfer completes with full data integrity.
+ */
+static void TestMcspi_transferCancelInputValidation(void *args)
+{
+    int32_t             status = SystemP_SUCCESS;
+    uint32_t            i;
+    int32_t             transferOK;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    uint8_t            *tempRxPtr8 = NULL, *tempTxPtr8 = NULL;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_ChConfig     *mcspiChConfigParams = &(testParams->mcspiChConfigParams);
+    MCSPI_Config       *config = &gMcspiConfig[CONFIG_MCSPI0];
+    MCSPI_Attrs        *attrs = (MCSPI_Attrs *)config->attrs;
+
+    attrs->operMode                      = MCSPI_OPER_MODE_INTERRUPT;
+    attrs->chMode                        = MCSPI_CH_MODE_SINGLE;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = test_mcspi_callback;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+    mcspiChConfigParams->chNum           = MCSPI_CHANNEL_0;
+    mcspiChConfigParams->bitRate         = 50000;
+    testParams->dataSize                 = 8;
+    testParams->transferLength           = APP_MCSPI_MSGSIZE;
+
+    /* --- Part 1: handle == NULL validation --- */
+    /* Calling cancel with NULL handle must return failure without any side effects or crash */
+    transferOK = MCSPI_transferCancel(NULL);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    /* --- Part 2: Valid handle, but obj->transaction == NULL validation --- */
+    /* Memset Buffers */
+    memset(&gMcspiTxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+    gMcspiHandle[CONFIG_MCSPI0] = mcspiHandle;
+
+    status = MCSPI_chConfig(
+                 gMcspiHandle[CONFIG_MCSPI0],
+                 mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    if(mcspiOpenParams->transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+        TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    }
+
+    /* Calling with NULL when a valid handle is open must return failure and leave handle untouched */
+    transferOK = MCSPI_transferCancel(NULL);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    /* Valid handle is open, but no transfer has been initiated (obj->currTransaction == NULL).
+     * Calling cancel must return failure without any side effects. */
+    transferOK = MCSPI_transferCancel(gMcspiHandle[CONFIG_MCSPI0]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    /* --- Part 3: Verify no side effects by performing a valid transfer --- */
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        *tempTxPtr8++ = (uint8_t) (i & 0xFFU);
+        *tempRxPtr8++ = 0U;
+    }
+
+    spiTransaction.channel   = mcspiChConfigParams->chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+
+    transferOK = MCSPI_transfer(gMcspiHandle[CONFIG_MCSPI0], &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    if(mcspiOpenParams->transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        /* Wait for transfer completion */
+        status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+        TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    }
+
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+
+    /* Verify 100% data integrity */
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        if (*tempTxPtr8++ != *tempRxPtr8++)
+        {
+            status = SystemP_FAILURE;
+            break;
+        }
+    }
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* --- Part 4: Transfer completed, obj->currTransaction is NULL again --- */
+    /* Calling cancel must again return failure cleanly */
+    transferOK = MCSPI_transferCancel(gMcspiHandle[CONFIG_MCSPI0]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    if(mcspiOpenParams->transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    }
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    return;
+}
+
+static void TestMcspi_callbackCancelInterrupt(MCSPI_Handle handle, MCSPI_Transaction *trans)
+{
+    TestMcspi_CancelCbCount++;
+    if (trans != NULL)
+    {
+        TestMcspi_CancelCbStatus = trans->status;
+        if (trans->status == MCSPI_TRANSFER_COMPLETED)
+        {
+            SemaphoreP_post(&gMcspiTransferDoneSem);
+        }
+    }
+}
+
+/**
+ * \brief MCSPI transfer cancel in interrupt mode test.
+ *
+ * Test Category: Negative
+ *
+ * Initiates an interrupt-driven callback transfer and cancels it mid-flight. Validates that
+ * transaction status is set to MCSPI_TRANSFER_CANCELLED, callback is invoked once, words
+ * transferred before cancel match TX data while remaining words are not transferred, and driver
+ * cleanly executes a subsequent transfer with 100% data integrity.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput In-flight cancel succeeds; callback invoked with MCSPI_TRANSFER_CANCELLED; transferred words match while remaining words not transferred; subsequent transfer passes data match.
+ */
+static void TestMcspi_transferCancelInterruptMode(void *args)
+{
+    int32_t             status = SystemP_SUCCESS;
+    uint32_t            i;
+    int32_t             transferOK;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    uint8_t            *tempRxPtr8 = NULL, *tempTxPtr8 = NULL;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_ChConfig     *mcspiChConfigParams = &(testParams->mcspiChConfigParams);
+    MCSPI_Config       *config = &gMcspiConfig[CONFIG_MCSPI0];
+    MCSPI_Attrs        *attrs = (MCSPI_Attrs *)config->attrs;
+    MCSPI_Object       *obj;
+    uint32_t            chNum;
+
+    /* Ensure interrupt mode, single-CS, master configuration with a steady 50 kHz bitrate
+     * so that a 100-byte transfer takes ~16 ms, giving ample time for live in-flight cancel */
+    attrs->operMode                      = MCSPI_OPER_MODE_INTERRUPT;
+    attrs->chMode                        = MCSPI_CH_MODE_SINGLE;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = TestMcspi_callbackCancelInterrupt;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+    mcspiChConfigParams->chNum           = MCSPI_CHANNEL_0;
+    mcspiChConfigParams->bitRate         = 50000;
+    testParams->dataSize                 = 8;
+    testParams->transferLength           = APP_MCSPI_MSGSIZE;
+    chNum = mcspiChConfigParams->chNum;
+
+    TestMcspi_CancelCbCount = 0U;
+    TestMcspi_CancelCbStatus = 0xFFFFFFFFU;
+
+    /* Clear buffers */
+    memset(&gMcspiTxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+    gMcspiHandle[CONFIG_MCSPI0] = mcspiHandle;
+
+    status = MCSPI_chConfig(gMcspiHandle[CONFIG_MCSPI0], mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+
+    /* Initialize TX buffer with known non-zero test pattern and clear RX buffer */
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        *tempTxPtr8++ = (uint8_t) (((i % 250U) + 1U) & 0xFFU);
+        *tempRxPtr8++ = 0U;
+    }
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    /* Initiate live asynchronous interrupt transfer over SPI bus (interrupts active) */
+    transferOK = MCSPI_transfer(gMcspiHandle[CONFIG_MCSPI0], &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* Allow transfer to run in background: at 50 kHz, 100 bytes takes 16 ms.
+     * Sleeping 5 ms lets the ISR process at least 1 FIFO buffer,
+     * ensuring partial data is transferred before cancel */
+    ClockP_usleep(5000);
+
+    /* Cancel the live in-flight interrupt transfer */
+    transferOK = MCSPI_transferCancel(gMcspiHandle[CONFIG_MCSPI0]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* --- Functional Validation of Cancellation --- */
+    /* Verify transaction status was updated to CANCELLED */
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+
+    /* Verify transfer was cancelled before completing all words */
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* Verify driver object transaction pointer was cleared */
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Verify callback was executed with CANCELLED status */
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelCbStatus);
+
+    /* Verify that the words transferred before cancel were correctly received */
+    tempTxPtr8 = (uint8_t *)&gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *)&gMcspiRxBuffer[0U];
+    for (i = 0U; i < spiTransaction.count; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(tempTxPtr8[i], tempRxPtr8[i]);
+    }
+
+    /* Verify that the remaining words were NOT transferred (remain initial value 0) */
+    for (i = spiTransaction.count; i < testParams->transferLength; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr8[i]);
+    }
+
+    /* --- Functional Recovery Validation: Re-open driver to cleanly reset hardware FIFOs after abrupt cancel --- */
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+    gMcspiHandle[CONFIG_MCSPI0] = mcspiHandle;
+
+    status = MCSPI_chConfig(gMcspiHandle[CONFIG_MCSPI0], mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Prepare fresh TX data and re-zero RX buffer */
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        *tempTxPtr8++ = (uint8_t) ((0x5AU + i) & 0xFFU);
+        *tempRxPtr8++ = 0U;
+    }
+
+    /* Crucial: Re-arm transaction with full transfer length */
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(gMcspiHandle[CONFIG_MCSPI0], &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelCbStatus);
+
+    /* Verify 100% data integrity on recovery transfer */
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        if (*tempTxPtr8++ != *tempRxPtr8++)
+        {
+            status = SystemP_FAILURE;
+            break;
+        }
+    }
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    return;
+}
+
+static void TestMcspi_callbackCancelBookkeeping(MCSPI_Handle handle, MCSPI_Transaction *trans)
+{
+    TestMcspi_CancelBkCbCount++;
+    if (trans != NULL)
+    {
+        TestMcspi_CancelBkCbStatus = trans->status;
+        TestMcspi_CancelBkCbWords  = trans->count;
+        if (trans->status == MCSPI_TRANSFER_COMPLETED)
+        {
+            SemaphoreP_post(&gMcspiTransferDoneSem);
+        }
+    }
+}
+
+/**
+ * \brief MCSPI transaction bookkeeping and partial count validation test.
+ *
+ * Test Category: Functional
+ *
+ * Validates transaction bookkeeping across TX_RX, TX_ONLY, and RX_ONLY transfer modes during cancel:
+ * verifies that transaction count reflects actual words transferred, status ends in
+ * MCSPI_TRANSFER_CANCELLED, currTransaction is cleared to NULL, and a subsequent transfer
+ * succeeds immediately without reopen.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput Cancel completes; transaction count matches partial transfer count; subsequent transfer completes with full data integrity.
+ */
+static void TestMcspi_transferCancelTransactionBookkeeping(void *args)
+{
+    int32_t             status = SystemP_SUCCESS;
+    uint32_t            i;
+    int32_t             transferOK;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    uint8_t            *tempRxPtr8 = NULL, *tempTxPtr8 = NULL;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_ChConfig     *mcspiChConfigParams = &(testParams->mcspiChConfigParams);
+    MCSPI_Config       *config = &gMcspiConfig[CONFIG_MCSPI0];
+    MCSPI_Attrs        *attrs = (MCSPI_Attrs *)config->attrs;
+    MCSPI_Object       *obj;
+    MCSPI_ChObject     *chObj;
+    uint32_t            chNum;
+
+    /* Base configuration: Interrupt mode, single-CS, master, 50 kHz bitrate */
+    attrs->operMode                      = MCSPI_OPER_MODE_INTERRUPT;
+    attrs->chMode                        = MCSPI_CH_MODE_SINGLE;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = TestMcspi_callbackCancelBookkeeping;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+    mcspiChConfigParams->chNum           = MCSPI_CHANNEL_0;
+    mcspiChConfigParams->bitRate         = 50000;
+    testParams->dataSize                 = 8;
+    testParams->transferLength           = APP_MCSPI_MSGSIZE;
+    chNum = mcspiChConfigParams->chNum;
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+    chObj = &obj->chObj[chNum];
+
+    status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* SUBTEST 1: Full-Duplex Mode (MCSPI_TR_MODE_TX_RX)  */
+
+    mcspiChConfigParams->trMode = MCSPI_TR_MODE_TX_RX;
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    memset(&gMcspiTxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *) &gMcspiRxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        *tempTxPtr8++ = (uint8_t) ((0x10U + i) & 0xFFU);
+        *tempRxPtr8++ = 0U;
+    }
+
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+    TestMcspi_CancelBkCbWords  = 0xFFFFFFFFU;
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    /* Start live transfer asynchronously */
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* Allow partial transfer in-flight */
+    ClockP_usleep(5000);
+
+    /* Cancel live in-flight transfer */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* 1. Verify transaction status */
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelBkCbStatus);
+
+    /* 2. Verify count is correctly picked from curRxWords */
+    TEST_ASSERT_EQUAL_UINT32(chObj->curRxWords, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(spiTransaction.count, TestMcspi_CancelBkCbWords);
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* Verify words transferred before cancel match TX buffer */
+    tempTxPtr8 = (uint8_t *)&gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *)&gMcspiRxBuffer[0U];
+    for (i = 0U; i < spiTransaction.count; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(tempTxPtr8[i], tempRxPtr8[i]);
+    }
+
+    /* Verify remaining words were NOT transferred (remain initial value 0) */
+    for (i = spiTransaction.count; i < testParams->transferLength; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr8[i]);
+    }
+
+    /* 3. Verify driver object currTransaction is NULL after cancel */
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 4. Verify immediate subsequent transfer succeeds immediately on same handle */
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelBkCbStatus);
+
+    /* SUBTEST 2: Transmit-Only Mode (MCSPI_TR_MODE_TX_ONLY)  */
+
+    mcspiChConfigParams->trMode = MCSPI_TR_MODE_TX_ONLY;
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    memset(&gMcspiTxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    tempTxPtr8 = (uint8_t *) &gMcspiTxBuffer[0U];
+    for (i = 0U; i < testParams->transferLength; i++)
+    {
+        *tempTxPtr8++ = (uint8_t) ((0x20U + i) & 0xFFU);
+    }
+
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+    TestMcspi_CancelBkCbWords  = 0xFFFFFFFFU;
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = NULL;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    ClockP_usleep(5000);
+
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* 1. Verify transaction status */
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelBkCbStatus);
+
+    /* 2. Verify count is correctly picked from curTxWords (curRxWords must be 0) */
+    TEST_ASSERT_EQUAL_UINT32(0U, chObj->curRxWords);
+    TEST_ASSERT_EQUAL_UINT32(chObj->curTxWords, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(spiTransaction.count, TestMcspi_CancelBkCbWords);
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* 3. Verify driver object currTransaction is NULL after cancel */
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 4. Verify immediate subsequent transfer succeeds immediately on same handle */
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = NULL;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelBkCbStatus);
+
+    /* SUBTEST 3: Receive-Only Mode (MCSPI_TR_MODE_RX_ONLY) */
+
+    mcspiChConfigParams->trMode = MCSPI_TR_MODE_RX_ONLY;
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+    TestMcspi_CancelBkCbWords  = 0xFFFFFFFFU;
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    ClockP_usleep(5000);
+
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* 1. Verify transaction status */
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelBkCbStatus);
+
+    /* 2. Verify count is correctly picked from curRxWords */
+    TEST_ASSERT_EQUAL_UINT32(chObj->curRxWords, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(spiTransaction.count, TestMcspi_CancelBkCbWords);
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* Verify remaining words were NOT transferred (remain initial value 0) */
+    tempRxPtr8 = (uint8_t *)&gMcspiRxBuffer[0U];
+    for (i = spiTransaction.count; i < testParams->transferLength; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr8[i]);
+    }
+
+    /* 3. Verify driver object currTransaction is NULL after cancel */
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 4. Verify immediate subsequent transfer succeeds immediately on same handle */
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelBkCbStatus);
+
+    SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    MCSPI_close(mcspiHandle);
+
+    return;
+}
+
+/**
+ * \brief MCSPI back-to-back transfer cancel test.
+ *
+ * Test Category: Functional
+ *
+ * Tests repeated MCSPI_transferCancel calls under idle, active, and post-cancel states.
+ * Validates that an active in-flight transfer is cancelled successfully on the first call,
+ * a second immediate cancel call returns SystemP_FAILURE safely, and subsequent transfers
+ * execute with full data integrity on the same handle without reopening.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput First cancel succeeds (SystemP_SUCCESS); second back-to-back cancel returns SystemP_FAILURE; subsequent transfer succeeds.
+ */
+static void TestMcspi_transferCancelBackToBack(void *args)
+{
+    int32_t             status = SystemP_SUCCESS;
+    int32_t             transferOK;
+    uint32_t            i;
+    uint8_t            *tempRxPtr8 = NULL, *tempTxPtr8 = NULL;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_ChConfig     *mcspiChConfigParams = &(testParams->mcspiChConfigParams);
+    MCSPI_Config       *config = &gMcspiConfig[CONFIG_MCSPI0];
+    MCSPI_Attrs        *attrs = (MCSPI_Attrs *)config->attrs;
+    MCSPI_Object       *obj;
+    uint32_t            chNum;
+
+    attrs->operMode                      = MCSPI_OPER_MODE_INTERRUPT;
+    attrs->chMode                        = MCSPI_CH_MODE_SINGLE;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = TestMcspi_callbackCancelBookkeeping;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+    mcspiChConfigParams->chNum           = MCSPI_CHANNEL_0;
+    mcspiChConfigParams->bitRate         = 50000;
+    mcspiChConfigParams->trMode          = MCSPI_TR_MODE_TX_RX;
+    testParams->dataSize                 = 8;
+    testParams->transferLength           = APP_MCSPI_MSGSIZE;
+    chNum = mcspiChConfigParams->chNum;
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* 1. Calling cancel when idle (no transaction in-flight) must cleanly return SystemP_FAILURE */
+    TEST_ASSERT_NULL(obj->currTransaction);
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    /* 2. Start an active transaction */
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+
+    memset(&gMcspiTxBuffer[0U], 0xA5, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    ClockP_usleep(5000);
+
+    /* 3. First cancel call cancels active transaction */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelBkCbStatus);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Verify transfer was cancelled before completing all words */
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* Verify that the words transferred before cancel match the TX buffer */
+    tempTxPtr8 = (uint8_t *)&gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *)&gMcspiRxBuffer[0U];
+    for (i = 0U; i < spiTransaction.count; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(tempTxPtr8[i], tempRxPtr8[i]);
+    }
+
+    /* Verify that the remaining words were NOT transferred (remain initial value 0) */
+    for (i = spiTransaction.count; i < testParams->transferLength; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr8[i]);
+    }
+
+    /* 4. Second cancel call immediately following cleanly reports "no transaction" failure */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 5. Third cancel call also cleanly reports failure */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Callback count must remain 1 (no spurious callback calls from failed cancels) */
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+
+    /* 6. Verify subsequent transfer succeeds immediately on same handle */
+    spiTransaction.count  = testParams->transferLength;
+    spiTransaction.status = MCSPI_TRANSFER_STARTED;
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelBkCbStatus);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    MCSPI_close(mcspiHandle);
+}
+
+/**
+ * \brief MCSPI transfer cancel race with transfer completion test.
+ *
+ * Test Category: Functional
+ *
+ * Validates race conditions when cancel coincides with or closely follows natural transfer completion.
+ * Ensures callback is not double-invoked, completion semaphore is not double-posted, driver object
+ * currTransaction is cleanly cleared to NULL without corruption, and subsequent transfer succeeds.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput No double callback invocation or double semaphore post; cancel returns failure if transfer already completed; subsequent transfer succeeds.
+ */
+static void TestMcspi_transferCancelRaceCompletion(void *args)
+{
+    int32_t             status = SystemP_SUCCESS;
+    int32_t             transferOK;
+    uint32_t            i;
+    uint8_t            *tempRxPtr8 = NULL, *tempTxPtr8 = NULL;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_ChConfig     *mcspiChConfigParams = &(testParams->mcspiChConfigParams);
+    MCSPI_Config       *config = &gMcspiConfig[CONFIG_MCSPI0];
+    MCSPI_Attrs        *attrs = (MCSPI_Attrs *)config->attrs;
+    MCSPI_Object       *obj;
+    uint32_t            chNum;
+
+    attrs->operMode                      = MCSPI_OPER_MODE_INTERRUPT;
+    attrs->chMode                        = MCSPI_CH_MODE_SINGLE;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = TestMcspi_callbackCancelBookkeeping;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+    mcspiChConfigParams->chNum           = MCSPI_CHANNEL_0;
+    mcspiChConfigParams->bitRate         = 1000000;
+    mcspiChConfigParams->trMode          = MCSPI_TR_MODE_TX_RX;
+    testParams->dataSize                 = 8;
+    testParams->transferLength           = 4;
+    chNum = mcspiChConfigParams->chNum;
+
+    MCSPI_close(gMcspiHandle[CONFIG_MCSPI0]);
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* SUBTEST 1: Natural completion fires right before cancel is called  */
+
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = testParams->transferLength;
+    spiTransaction.dataSize  = testParams->dataSize;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBuffer;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBuffer;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    /* Start transfer and let natural completion occur */
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Cancel called right as/after completion fired */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, transferOK);
+
+    /* Verify no double callback invocation and no currTransaction corruption */
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* SUBTEST 2: Cancel completes first -> verify late completion events do  */
+    /* not double-invoke callback or corrupt obj->currTransaction             */
+
+    mcspiChConfigParams->bitRate = 50000;
+    testParams->transferLength   = APP_MCSPI_MSGSIZE;
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Initialize TX buffer with known non-zero pattern and RX buffer with 0 */
+    memset(&gMcspiTxBuffer[0U], 0xA5, APP_MCSPI_MSGSIZE * sizeof(gMcspiTxBuffer[0U]));
+    memset(&gMcspiRxBuffer[0U], 0, APP_MCSPI_MSGSIZE * sizeof(gMcspiRxBuffer[0U]));
+
+    TestMcspi_CancelBkCbCount = 0U;
+    TestMcspi_CancelBkCbStatus = 0xFFFFFFFFU;
+
+    spiTransaction.count  = testParams->transferLength;
+    spiTransaction.status = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    ClockP_usleep(5000);
+
+    /* Cancel active in-flight transfer */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Verify transfer was cancelled before completing all words */
+    TEST_ASSERT_TRUE(spiTransaction.count > 0U);
+    TEST_ASSERT_TRUE(spiTransaction.count < testParams->transferLength);
+
+    /* Verify that the words transferred before cancel match the TX buffer */
+    tempTxPtr8 = (uint8_t *)&gMcspiTxBuffer[0U];
+    tempRxPtr8 = (uint8_t *)&gMcspiRxBuffer[0U];
+    for (i = 0U; i < spiTransaction.count; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(tempTxPtr8[i], tempRxPtr8[i]);
+    }
+
+    /* Verify that the remaining words were NOT transferred (remain initial value 0) */
+    for (i = spiTransaction.count; i < testParams->transferLength; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr8[i]);
+    }
+
+    /* Allow any pipeline interrupt events to settle */
+    ClockP_usleep(1000);
+
+    /* Callback count must remain 1 and currTransaction must remain NULL */
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelBkCbCount);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Subsequent transfer succeeds immediately on same handle */
+    spiTransaction.count  = testParams->transferLength;
+    spiTransaction.status = MCSPI_TRANSFER_STARTED;
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(2U, TestMcspi_CancelBkCbCount);
+
+    SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    MCSPI_close(mcspiHandle);
+
+    /* SUBTEST 3: Blocking Mode Race -> verify NO double semaphore post       */
+
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_BLOCKING;
+    mcspiOpenParams->transferCallbackFxn = NULL;
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI0, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+
+    mcspiChConfigParams->trMode = MCSPI_TR_MODE_TX_RX;
+    status = MCSPI_chConfig(mcspiHandle, mcspiChConfigParams);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Simulate in-flight transaction */
+    spiTransaction.count  = testParams->transferLength;
+    spiTransaction.status = MCSPI_TRANSFER_STARTED;
+    obj->currTransaction  = &spiTransaction;
+
+    /* Cancel active transaction */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 1. Semaphore must be posted exactly ONCE by cancel */
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, SemaphoreP_pend(&obj->transferSemObj, SystemP_NO_WAIT));
+
+    /* 2. Second pend must immediately TIMEOUT (proves NO double semaphore post) */
+    TEST_ASSERT_EQUAL_INT32(SystemP_TIMEOUT, SemaphoreP_pend(&obj->transferSemObj, SystemP_NO_WAIT));
+
+    /* 3. Subsequent transfer completes cleanly */
+    spiTransaction.count  = testParams->transferLength;
+    spiTransaction.status = MCSPI_TRANSFER_STARTED;
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(testParams->transferLength, spiTransaction.count);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    MCSPI_close(mcspiHandle);
+}
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U) && !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+static void TestMcspi_callbackDmaCancelVerify(MCSPI_Handle handle, MCSPI_Transaction *trans)
+{
+    TestMcspi_CancelDmaCbCount++;
+    if (trans != NULL)
+    {
+        TestMcspi_CancelDmaCbStatus = trans->status;
+        SemaphoreP_post(&gMcspiTransferDoneSem);
+    }
+}
+#endif
+
+/**
+ * \brief MCSPI transfer cancel in DMA mode test.
+ *
+ * Test Category: Functional
+ *
+ * Initiates a DMA-based transfer and cancels it in-flight using MCSPI_transferCancel.
+ * Validates that cancellation transitions status to MCSPI_TRANSFER_CANCELLED, remaining
+ * words are not transferred, stale completion interrupts are prevented, and clean recovery
+ * is verified for subsequent DMA transfers with 100% data integrity.
+ * \param args Pointer to test arguments (MCSPI_TestParams).
+ * \return None.
+ * \expectedOutput MCSPI_transferCancel returns SystemP_SUCCESS; remaining words not transferred; DMA channels stop cleanly without stale events; subsequent DMA transfer succeeds.
+ */
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+#if !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+static void TestMcspi_transferCancelDmaMode(void *args)
+{
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    int32_t             status = SystemP_SUCCESS;
+    int32_t             transferOK;
+    uint32_t            i, chNum;
+    MCSPI_Transaction   spiTransaction;
+    MCSPI_TestParams   *testParams = (MCSPI_TestParams *)args;
+    MCSPI_OpenParams   *mcspiOpenParams = &(testParams->mcspiOpenParams);
+    MCSPI_Config       *config;
+    MCSPI_Attrs        *attrParams;
+    MCSPI_Handle        mcspiHandle;
+    MCSPI_Object       *obj;
+    MCSPI_ChObject     *chObj;
+    uint8_t            *tempTxPtr, *tempRxPtr;
+    uint8_t txEnStatus = 0U, rxEnStatus = 0U;
+    int32_t txOpen = 0, rxOpen = 0;
+    uint32_t transferredBytes = 0U;
+
+    config = &gMcspiConfig[CONFIG_MCSPI3];
+    obj = (MCSPI_Object *)config->object;
+    attrParams = (MCSPI_Attrs *)config->attrs;
+
+    /* Close previous handle if open */
+    if (obj->isOpen)
+    {
+        MCSPI_close((MCSPI_Handle)config);
+    }
+    gMcspiHandle[CONFIG_MCSPI3] = (MCSPI_Handle)config;
+
+    /* Clear any stale transaction pointer left in the driver object by previous test runs/failures */
+    obj->currTransaction = NULL;
+
+    /* Restore channel parameters to standard loopback configuration in case prior tests modified them */
+    gConfigMcspi3ChCfg[0U].txFifoTrigLvl = 16U;
+    gConfigMcspi3ChCfg[0U].rxFifoTrigLvl = 16U;
+    gConfigMcspi3ChCfg[0U].inputSelect   = MCSPI_IS_D0;
+    gConfigMcspi3ChCfg[0U].dpe0          = MCSPI_DPE_ENABLE;
+    gConfigMcspi3ChCfg[0U].dpe1          = MCSPI_DPE_DISABLE;
+
+    attrParams->operMode                 = MCSPI_OPER_MODE_DMA;
+    attrParams->chMode                   = MCSPI_CH_MODE_SINGLE;
+    testParams->dataSize                 = 8;
+    mcspiOpenParams->transferMode        = MCSPI_TRANSFER_MODE_CALLBACK;
+    mcspiOpenParams->transferCallbackFxn = TestMcspi_callbackDmaCancelVerify;
+    mcspiOpenParams->mcspiDmaIndex       = 0;
+    mcspiOpenParams->msMode              = MCSPI_MS_MODE_MASTER;
+
+    mcspiHandle = MCSPI_open(CONFIG_MCSPI3, mcspiOpenParams);
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+    gMcspiHandle[CONFIG_MCSPI3] = mcspiHandle;
+
+    obj = (MCSPI_Object *)config->object;
+    TEST_ASSERT_NOT_NULL(obj);
+    /* Ensure driver object is in an idle state with no dangling transaction */
+    obj->currTransaction = NULL;
+    chNum = gConfigMcspi3ChCfg[0U].chNum;
+    chObj = &obj->chObj[chNum];
+
+    status = SemaphoreP_constructBinary(&gMcspiTransferDoneSem, 0);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+#if defined(CONFIG_UDMA_NUM_INSTANCES) && (CONFIG_UDMA_NUM_INSTANCES > 0U)
+    /* Defensively release leaked UDMA channel(s) if an earlier test closed McSPI handle without dmaClose */
+    {
+        txOpen = (Udma_chGetChanEnStatus((Udma_ChHandle)gConfigMcspi3DmaChCfg[0U].txChHandle, &txEnStatus) == UDMA_SOK);
+        rxOpen = (Udma_chGetChanEnStatus((Udma_ChHandle)gConfigMcspi3DmaChCfg[0U].rxChHandle, &rxEnStatus) == UDMA_SOK);
+
+        if (txOpen || rxOpen)
+        {
+            MCSPI_ChObject *dmaCleanupChObj = &obj->chObj[gConfigMcspi3ChCfg[0U].chNum];
+            memcpy(&dmaCleanupChObj->dmaChCfg, &gConfigMcspi3DmaChCfg[0U], sizeof(MCSPI_DmaChConfig));
+            memcpy(&dmaCleanupChObj->chCfg, &gConfigMcspi3ChCfg[0U], sizeof(MCSPI_ChConfig));
+            if (txOpen && rxOpen)
+            {
+                dmaCleanupChObj->chCfg.trMode = MCSPI_TR_MODE_TX_RX;
+            }
+            else if (txOpen)
+            {
+                dmaCleanupChObj->chCfg.trMode = MCSPI_TR_MODE_TX_ONLY;
+            }
+            else
+            {
+                dmaCleanupChObj->chCfg.trMode = MCSPI_TR_MODE_RX_ONLY;
+            }
+            dmaCleanupChObj->dmaChCfg.isOpen = TRUE;
+            MCSPI_dmaClose(mcspiHandle, &dmaCleanupChObj->chCfg);
+        }
+    }
+#endif
+
+    /*  MCSPI_TR_MODE_TX_RX Cancel & Hardware Register Verification   */
+
+    gConfigMcspi3ChCfg[0U].trMode = MCSPI_TR_MODE_TX_RX;
+    status = MCSPI_chConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = MCSPI_dmaChConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Prepare buffers for large DMA transfer with non-zero pattern */
+    tempTxPtr = (uint8_t *)&gMcspiTxBufferDma_1[0U];
+    tempRxPtr = (uint8_t *)&gMcspiRxBufferDma_1[0U];
+    for (i = 0U; i < APP_MCSPI_MSGSIZE_1; i++)
+    {
+        tempTxPtr[i] = (uint8_t)(((i % 250U) + 1U) & 0xFFU);
+        tempRxPtr[i] = 0U;
+    }
+    CacheP_wb(&gMcspiTxBufferDma_1[0U], sizeof(gMcspiTxBufferDma_1), CacheP_TYPE_ALLD);
+    CacheP_wb(&gMcspiRxBufferDma_1[0U], sizeof(gMcspiRxBufferDma_1), CacheP_TYPE_ALLD);
+
+    TestMcspi_CancelDmaCbCount = 0U;
+    TestMcspi_CancelDmaCbStatus = 0xFFFFFFFFU;
+
+    MCSPI_Transaction_init(&spiTransaction);
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = APP_MCSPI_MSGSIZE_1;
+    spiTransaction.dataSize  = 8;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBufferDma_1;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBufferDma_1;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    /* Allow partial DMA transfer in-flight */
+    ClockP_usleep(2000);
+
+    /* Cancel active in-flight DMA transfer */
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* Callback post wait */
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelDmaCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_CancelDmaCbStatus);
+
+    /* Invalidate cache so CPU sees data written by UDMA */
+    CacheP_inv(&gMcspiRxBufferDma_1[0U], sizeof(gMcspiRxBufferDma_1), CacheP_TYPE_ALLD);
+    tempTxPtr = (uint8_t *)&gMcspiTxBufferDma_1[0U];
+    tempRxPtr = (uint8_t *)&gMcspiRxBufferDma_1[0U];
+
+    /* Find the boundary of words transferred by DMA before cancel */
+    transferredBytes = 0U;
+    while ((transferredBytes < APP_MCSPI_MSGSIZE_1) &&
+           (tempTxPtr[transferredBytes] == tempRxPtr[transferredBytes]))
+    {
+        transferredBytes++;
+    }
+
+    /* Verify partial transfer occurred: some words transferred, remaining not transferred */
+    TEST_ASSERT_TRUE(transferredBytes > 0U);
+    TEST_ASSERT_TRUE(transferredBytes < APP_MCSPI_MSGSIZE_1);
+
+    /* Verify that all words transferred before cancel match TX data */
+    for (i = 0U; i < transferredBytes; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(tempTxPtr[i], tempRxPtr[i]);
+    }
+
+    /* Verify that all remaining words were NOT transferred (remain initial value 0) */
+    for (i = transferredBytes; i < APP_MCSPI_MSGSIZE_1; i++)
+    {
+        TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr[i]);
+    }
+
+    ClockP_usleep(2000);
+    status = MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /*   MCSPI_TR_MODE_TX_ONLY Cancel & DMAW Disabling Verification  */
+
+    gConfigMcspi3ChCfg[0U].trMode = MCSPI_TR_MODE_TX_ONLY;
+    status = MCSPI_chConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = MCSPI_dmaChConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TestMcspi_CancelDmaCbCount = 0U;
+    TestMcspi_CancelDmaCbStatus = 0xFFFFFFFFU;
+
+    MCSPI_Transaction_init(&spiTransaction);
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = APP_MCSPI_MSGSIZE_1;
+    spiTransaction.dataSize  = 8;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBufferDma_1;
+    spiTransaction.rxBuf     = NULL;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelDmaCbCount);
+
+    /* Transferred count picked from curTxWords in TX_ONLY mode */
+    TEST_ASSERT_EQUAL_UINT32(chObj->curTxWords, spiTransaction.count);
+
+    ClockP_usleep(2000);
+    status = MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /*  MCSPI_TR_MODE_RX_ONLY Cancel & DMAR Disabling Verification   */
+
+    gConfigMcspi3ChCfg[0U].trMode = MCSPI_TR_MODE_RX_ONLY;
+    status = MCSPI_chConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = MCSPI_dmaChConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    TestMcspi_CancelDmaCbCount = 0U;
+    TestMcspi_CancelDmaCbStatus = 0xFFFFFFFFU;
+
+    MCSPI_Transaction_init(&spiTransaction);
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = APP_MCSPI_MSGSIZE_1;
+    spiTransaction.dataSize  = 8;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = NULL;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBufferDma_1;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    transferOK = MCSPI_transferCancel(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, spiTransaction.status);
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelDmaCbCount);
+
+    /* Transferred count picked from curRxWords in RX_ONLY mode */
+    TEST_ASSERT_EQUAL_UINT32(chObj->curRxWords, spiTransaction.count);
+
+    /* Verify remaining words at end of buffer were NOT transferred (remain initial value 0) */
+    CacheP_inv(&gMcspiRxBufferDma_1[0U], sizeof(gMcspiRxBufferDma_1), CacheP_TYPE_ALLD);
+    tempRxPtr = (uint8_t *)&gMcspiRxBufferDma_1[0U];
+    TEST_ASSERT_EQUAL_UINT8(0U, tempRxPtr[APP_MCSPI_MSGSIZE_1 - 1U]);
+
+    ClockP_usleep(2000);
+    status = MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /*  Verify No Stale DMA Completion & Subsequent Transfer Integrity  */
+
+    /* Allow any pipeline HW teardown / DMA events to settle */
+    ClockP_usleep(2000);
+
+    /* Confirm callback count remained 1 (no rogue DMA completion event fired) */
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelDmaCbCount);
+
+    /* Re-arm for subsequent full-duplex DMA transfer */
+    gConfigMcspi3ChCfg[0U].trMode = MCSPI_TR_MODE_TX_RX;
+    status = MCSPI_chConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    status = MCSPI_dmaChConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Fill buffers with fresh distinctive pattern */
+    tempTxPtr = (uint8_t *)&gMcspiTxBufferDma_1[0U];
+    tempRxPtr = (uint8_t *)&gMcspiRxBufferDma_1[0U];
+    for (i = 0U; i < APP_MCSPI_MSGSIZE; i++)
+    {
+        tempTxPtr[i] = (uint8_t)((0x5A + i) & 0xFFU);
+        tempRxPtr[i] = 0U;
+    }
+    CacheP_wb(&gMcspiTxBufferDma_1[0U], sizeof(gMcspiTxBufferDma_1), CacheP_TYPE_ALLD);
+    CacheP_wb(&gMcspiRxBufferDma_1[0U], sizeof(gMcspiRxBufferDma_1), CacheP_TYPE_ALLD);
+
+    TestMcspi_CancelDmaCbCount = 0U;
+    TestMcspi_CancelDmaCbStatus = 0xFFFFFFFFU;
+
+    MCSPI_Transaction_init(&spiTransaction);
+    spiTransaction.channel   = chNum;
+    spiTransaction.count     = APP_MCSPI_MSGSIZE;
+    spiTransaction.dataSize  = 8;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = (void *)gMcspiTxBufferDma_1;
+    spiTransaction.rxBuf     = (void *)gMcspiRxBufferDma_1;
+    spiTransaction.args      = NULL;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(mcspiHandle, &spiTransaction);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, transferOK);
+
+    status = SemaphoreP_pend(&gMcspiTransferDoneSem, SystemP_WAIT_FOREVER);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, spiTransaction.status);
+    TEST_ASSERT_EQUAL_UINT32(APP_MCSPI_MSGSIZE, spiTransaction.count);
+    TEST_ASSERT_EQUAL_UINT32(1U, TestMcspi_CancelDmaCbCount);
+    TEST_ASSERT_EQUAL_UINT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_CancelDmaCbStatus);
+
+    /* Invalidate cache and verify 100% data integrity */
+    CacheP_inv(&gMcspiRxBufferDma_1[0U], sizeof(gMcspiRxBufferDma_1), CacheP_TYPE_ALLD);
+    tempTxPtr = (uint8_t *)&gMcspiTxBufferDma_1[0U];
+    tempRxPtr = (uint8_t *)&gMcspiRxBufferDma_1[0U];
+    for (i = 0U; i < APP_MCSPI_MSGSIZE; i++)
+    {
+        if (tempTxPtr[i] != tempRxPtr[i])
+        {
+            status = SystemP_FAILURE;
+            break;
+        }
+    }
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    /* Clean teardown */
+    ClockP_usleep(2000);
+    status = MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, status);
+
+    SemaphoreP_destruct(&gMcspiTransferDoneSem);
+    MCSPI_close(mcspiHandle);
+    obj->currTransaction = NULL;
+    gMcspiHandle[CONFIG_MCSPI3] = (MCSPI_Handle)config;
+#endif
+}
+#endif /* !(defined(SOC_AM62DX) && defined(BUILD_C7X)) */
+#endif /* (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U) */
+
+#if ENABLE_MT_TESTS || defined(ENABLE_C75_MT_TESTS)
+
+/**
+ * @brief Callback function used during multi-threaded concurrent cancellation tests.
+ */
+static void TestMcspi_mtCancelCallback(MCSPI_Handle handle, MCSPI_Transaction *trans)
+{
+    if ((trans != NULL) && (trans->args != NULL))
+    {
+        TestMcspi_MtCancelContext *ctx = (TestMcspi_MtCancelContext *)trans->args;
+        SemaphoreP_post(&ctx->transferDoneSem);
+    }
+}
+
+/**
+ * @brief Task A (Transfer Worker): initiates in-flight transfer, unblocks on cancel,
+ *        and then executes subsequent recovery transfer to verify driver/channel health.
+ */
+static void TestMcspi_mtCancelTransferWorker(void *args)
+{
+    TestMcspi_MtCancelContext *ctx = (TestMcspi_MtCancelContext *)args;
+    MCSPI_Transaction spiTransaction;
+    uint32_t i, dataWidthIdx;
+    uint32_t fifoBitMask, tempTxData;
+    uint32_t compareBytes;
+    uint8_t *txBytes, *rxBytes;
+    int32_t transferOK;
+    uint8_t *tx8, *rx8;
+    uint32_t bytesPerWord, transferredBytes;
+
+    fifoBitMask = 0x0U;
+    for (dataWidthIdx = 0U; dataWidthIdx < ctx->dataSize; dataWidthIdx++)
+    {
+        fifoBitMask |= (1U << dataWidthIdx);
+    }
+    tempTxData = 0xDEADBABE & fifoBitMask;
+
+    /* 1. Initialize buffers for 1st transfer with standard repeating pattern */
+    if (ctx->dataSize < 9U)
+    {
+        tx8 = (uint8_t *)ctx->txBuf;
+        rx8 = (uint8_t *)ctx->rxBuf;
+        for (i = 0U; i < ctx->transferLength; i++)
+        {
+            tx8[i] = (uint8_t)tempTxData;
+            rx8[i] = 0U;
+        }
+    }
+    else if (ctx->dataSize < 17U)
+    {
+        uint16_t *tx16 = (uint16_t *)ctx->txBuf;
+        uint16_t *rx16 = (uint16_t *)ctx->rxBuf;
+        for (i = 0U; i < ctx->transferLength; i++)
+        {
+            tx16[i] = (uint16_t)tempTxData;
+            rx16[i] = 0U;
+        }
+    }
+    else
+    {
+        uint32_t *tx32 = (uint32_t *)ctx->txBuf;
+        uint32_t *rx32 = (uint32_t *)ctx->rxBuf;
+        for (i = 0U; i < ctx->transferLength; i++)
+        {
+            tx32[i] = (uint32_t)tempTxData;
+            rx32[i] = 0U;
+        }
+    }
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        CacheP_wb(ctx->txBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+        CacheP_wb(ctx->rxBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+    }
+#endif
+
+    /* 2. Configure 1st transaction */
+    MCSPI_Transaction_init(&spiTransaction);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    spiTransaction.channel   = (ctx->operMode == MCSPI_OPER_MODE_DMA) ?
+                               gConfigMcspi3ChCfg[0U].chNum : MCSPI_CHANNEL_0;
+#else
+    spiTransaction.channel   = MCSPI_CHANNEL_0;
+#endif
+    spiTransaction.dataSize  = ctx->dataSize;
+    spiTransaction.count     = ctx->transferLength;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = ctx->txBuf;
+    spiTransaction.rxBuf     = ctx->rxBuf;
+    spiTransaction.args      = ctx;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    /* Signal Task B that transfer is about to be initiated */
+    SemaphoreP_post(&ctx->transferStartedSem);
+
+    /* 3. Issue 1st transfer: in blocking mode blocks here; in callback mode starts transfer */
+    transferOK = MCSPI_transfer(ctx->mcspiHandle, &spiTransaction);
+    ctx->transfer1Result = transferOK;
+
+    if (ctx->transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        /* Wait for callback posted when Task B cancels the transfer */
+        SemaphoreP_pend(&ctx->transferDoneSem, SystemP_WAIT_FOREVER);
+    }
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        /* Give hardware time to finish teardown and complete CQ events */
+        ClockP_usleep(2000);
+        CacheP_inv(ctx->rxBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+    }
+#endif
+
+    ctx->transfer1Status = spiTransaction.status;
+    ctx->transfer1Count  = spiTransaction.count;
+
+    /* Verify data on cancelled transfer: words transferred before cancel match TX,
+     * remaining words were NOT transferred (remain 0), causing data mismatch */
+    compareBytes = (ctx->dataSize < 9U) ? ctx->transferLength :
+                   ((ctx->dataSize < 17U) ? (ctx->transferLength * 2U) : (ctx->transferLength * 4U));
+    txBytes = (uint8_t *)ctx->txBuf;
+    rxBytes = (uint8_t *)ctx->rxBuf;
+    ctx->dataMismatch1 = 0;
+    ctx->transferredWordsMatch = 1;
+    ctx->remainingNotTransferred = 1;
+    for (i = 0U; i < compareBytes; i++)
+    {
+        if (txBytes[i] != rxBytes[i])
+        {
+            ctx->dataMismatch1 = 1;
+            break;
+        }
+    }
+
+    if (ctx->operMode == MCSPI_OPER_MODE_INTERRUPT)
+    {
+        bytesPerWord = (ctx->dataSize < 9U) ? 1U : ((ctx->dataSize < 17U) ? 2U : 4U);
+        transferredBytes = spiTransaction.count * bytesPerWord;
+
+        for (i = 0U; i < transferredBytes; i++)
+        {
+            if (txBytes[i] != rxBytes[i])
+            {
+                ctx->transferredWordsMatch = 0;
+                break;
+            }
+        }
+        for (i = transferredBytes; i < compareBytes; i++)
+        {
+            if (rxBytes[i] != 0U)
+            {
+                ctx->remainingNotTransferred = 0;
+                break;
+            }
+        }
+    }
+    else
+    {
+        /* In DMA mode, find how many bytes were transferred before cancel stopped the transfer */
+        uint32_t dmaTransferredBytes = 0U;
+
+        while ((dmaTransferredBytes < compareBytes) && (rxBytes[dmaTransferredBytes] == txBytes[dmaTransferredBytes]))
+        {
+            dmaTransferredBytes++;
+        }
+
+        /* Verify that some data was transferred and transfer was cut off mid-way */
+        if ((dmaTransferredBytes > 0U) && (dmaTransferredBytes < compareBytes))
+        {
+            ctx->transferredWordsMatch = 1;
+        }
+        else
+        {
+            ctx->transferredWordsMatch = 0;
+        }
+
+        /* Verify all remaining bytes after cancel were NOT transferred (remain 0) */
+        for (i = dmaTransferredBytes; i < compareBytes; i++)
+        {
+            if (rxBytes[i] != 0U)
+            {
+                ctx->remainingNotTransferred = 0;
+                break;
+            }
+        }
+    }
+
+    /* 4. Subsequent recovery transfer: verify driver recovers immediately on the same handle */
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        /* Re-init DMA channel after cancel to cleanly clear pending UDMA rings */
+        MCSPI_dmaClose(ctx->mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+        MCSPI_dmaChConfig(ctx->mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+    }
+#endif
+
+    /* Re-zero RX buffer */
+    memset(ctx->rxBuf, 0, compareBytes);
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        CacheP_wb(ctx->txBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+        CacheP_wb(ctx->rxBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+    }
+#endif
+
+    MCSPI_Transaction_init(&spiTransaction);
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    spiTransaction.channel   = (ctx->operMode == MCSPI_OPER_MODE_DMA) ?
+                               gConfigMcspi3ChCfg[0U].chNum : MCSPI_CHANNEL_0;
+#else
+    spiTransaction.channel   = MCSPI_CHANNEL_0;
+#endif
+    spiTransaction.dataSize  = ctx->dataSize;
+    spiTransaction.count     = ctx->transferLength;
+    spiTransaction.csDisable = TRUE;
+    spiTransaction.txBuf     = ctx->txBuf;
+    spiTransaction.rxBuf     = ctx->rxBuf;
+    spiTransaction.args      = ctx;
+    spiTransaction.status    = MCSPI_TRANSFER_STARTED;
+
+    transferOK = MCSPI_transfer(ctx->mcspiHandle, &spiTransaction);
+    ctx->transfer2Result = transferOK;
+
+    if (ctx->transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        SemaphoreP_pend(&ctx->transferDoneSem, SystemP_WAIT_FOREVER);
+    }
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        CacheP_inv(ctx->rxBuf, ctx->transferLength * sizeof(uint32_t), CacheP_TYPE_ALLD);
+    }
+#endif
+
+    ctx->transfer2Status = spiTransaction.status;
+    ctx->transfer2Count  = spiTransaction.count;
+
+    /* Compare recovery transfer data */
+    ctx->dataMatch = 1;
+    txBytes = (uint8_t *)ctx->txBuf;
+    rxBytes = (uint8_t *)ctx->rxBuf;
+    for (i = 0U; i < compareBytes; i++)
+    {
+        if (txBytes[i] != rxBytes[i])
+        {
+            ctx->dataMatch = 0;
+            break;
+        }
+    }
+
+    SemaphoreP_post(&gMcspiTransferTaskDoneSemaphoreObj);
+    TaskP_exit();
+}
+
+/**
+ * @brief Task B (Cancel Worker): waits for Task A to start transfer, sleeps briefly to let
+ *        transfer become actively in-flight, and concurrently executes MCSPI_transferCancel().
+ */
+static void TestMcspi_mtCancelCancelWorker(void *args)
+{
+    TestMcspi_MtCancelContext *ctx = (TestMcspi_MtCancelContext *)args;
+    int32_t transferOK;
+
+    /* Wait for Task A to initiate transfer */
+    SemaphoreP_pend(&ctx->transferStartedSem, SystemP_WAIT_FOREVER);
+
+    /* Allow transfer to run in background and be actively in-flight:
+     * Sleeping yields the CPU on uniprocessor cores to allow Task A to enter
+     * MCSPI_transfer() and initiate peripheral bus activity. At 1 MHz bitrate:
+     * - DMA: 2000 words = 64 ms (32-bit words). Sleeping 4 ms allows UDMA to transfer
+     *   partial data into rxBuf before cancel.
+     * - Interrupt: 400 words = 3.2 ms. Sleeping 1 ms lands well within the
+     *   active in-flight window. */
+    if (ctx->operMode == MCSPI_OPER_MODE_DMA)
+    {
+        ClockP_usleep(4000);
+    }
+    else
+    {
+        ClockP_usleep(1000);
+    }
+
+    /* Concurrently cancel the live in-flight transfer */
+    transferOK = MCSPI_transferCancel(ctx->mcspiHandle);
+    ctx->cancelResult = transferOK;
+
+    SemaphoreP_post(&gMcspiTransferCancelTaskDoneSemaphoreObj);
+    TaskP_exit();
+}
+
+/**
+ * @brief Core harness for concurrent transfer and cancellation across Interrupt/DMA and Blocking/Callback modes.
+ */
+static void TestMcspi_runTransferCancelConcurrent(uint32_t instance,
+                                                  uint32_t operMode,
+                                                  uint32_t transferMode)
+{
+    int32_t status = SystemP_SUCCESS;
+    int32_t setupStatus = SystemP_SUCCESS;
+    MCSPI_Handle mcspiHandle = NULL;
+    MCSPI_Config *config = &gMcspiConfig[instance];
+    MCSPI_Attrs *attrs = (MCSPI_Attrs *)config->attrs;
+    MCSPI_Object *obj = (MCSPI_Object *)config->object;
+    MCSPI_OpenParams openParams;
+    MCSPI_ChConfig chConfig;
+    TaskP_Params taskParamsTransfer, taskParamsCancel;
+    uint32_t transferLength = 0U;
+    uint32_t semStartedCreated = 0U;
+    uint32_t semDoneCreated = 0U;
+    uint32_t semTaskDoneCreated = 0U;
+    uint32_t semCancelDoneCreated = 0U;
+    uint32_t taskTransferCreated = 0U;
+    uint32_t taskCancelCreated = 0U;
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+    uint32_t dmaConfigured = 0U;
+#endif
+
+    TEST_ASSERT_NOT_NULL(config);
+    TEST_ASSERT_NOT_NULL(attrs);
+    TEST_ASSERT_NOT_NULL(obj);
+
+    /* Close previous handle if open */
+    if (obj->isOpen)
+    {
+        MCSPI_close((MCSPI_Handle)config);
+    }
+    if (gMcspiHandle[instance] != NULL)
+    {
+        MCSPI_Config *hConfig = (MCSPI_Config *)gMcspiHandle[instance];
+        if (hConfig->object->isOpen)
+        {
+            MCSPI_close(gMcspiHandle[instance]);
+        }
+    }
+
+    /* clear any dangling pointer in obj->currTransaction */
+    obj->currTransaction = NULL;
+
+    /* Initialize open parameters */
+    MCSPI_OpenParams_init(&openParams);
+    openParams.transferMode = transferMode;
+    openParams.msMode       = MCSPI_MS_MODE_MASTER;
+    if (transferMode == MCSPI_TRANSFER_MODE_CALLBACK)
+    {
+        openParams.transferCallbackFxn = TestMcspi_mtCancelCallback;
+    }
+    else
+    {
+        openParams.transferCallbackFxn = NULL;
+    }
+
+    attrs->operMode = operMode;
+    attrs->chMode   = MCSPI_CH_MODE_SINGLE;
+    if (instance == CONFIG_MCSPI0)
+    {
+        attrs->baseAddr = MCSPI0_BASE_ADDRESS;
+    }
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2)
+    else if (instance == CONFIG_MCSPI3)
+    {
+        attrs->baseAddr = MCSPI3_BASE_ADDRESS;
+    }
+#endif
+    else
+    {
+        /* Do Nothing */
+    }
+
+    if (operMode == MCSPI_OPER_MODE_DMA)
+    {
+        openParams.mcspiDmaIndex = 0;
+        transferLength = APP_MCSPI_MSGSIZE_1;
+    }
+    else
+    {
+        openParams.mcspiDmaIndex = -1;
+        transferLength = APP_MCSPI_MSGSIZE * 4;
+    }
+
+    mcspiHandle = MCSPI_open(instance, &openParams);
+    if (mcspiHandle == NULL)
+    {
+        setupStatus = SystemP_FAILURE;
+    }
+    else
+    {
+        gMcspiHandle[instance] = mcspiHandle;
+        obj->currTransaction = NULL;
+    }
+
+    /* Channel configuration */
+    if (setupStatus == SystemP_SUCCESS)
+    {
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+        if (operMode == MCSPI_OPER_MODE_DMA)
+        {
+            /* Defensively release leaked UDMA channel if earlier test closed handle without dmaClose */
+            uint8_t enStatus = 0U;
+            if (Udma_chGetChanEnStatus((Udma_ChHandle)gConfigMcspi3DmaChCfg[0U].txChHandle, &enStatus) == UDMA_SOK)
+            {
+                MCSPI_ChObject *chObj = &obj->chObj[gConfigMcspi3ChCfg[0U].chNum];
+                memcpy(&chObj->dmaChCfg, &gConfigMcspi3DmaChCfg[0U], sizeof(MCSPI_DmaChConfig));
+                memcpy(&chObj->chCfg, &gConfigMcspi3ChCfg[0U], sizeof(MCSPI_ChConfig));
+                chObj->dmaChCfg.isOpen = TRUE;
+                MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+            }
+
+            gConfigMcspi3ChCfg[0U].txFifoTrigLvl = 16U;
+            gConfigMcspi3ChCfg[0U].rxFifoTrigLvl = 16U;
+            gConfigMcspi3ChCfg[0U].bitRate       = 1000000;
+            gConfigMcspi3ChCfg[0U].inputSelect   = MCSPI_IS_D0;
+            gConfigMcspi3ChCfg[0U].dpe0          = MCSPI_DPE_ENABLE;
+            gConfigMcspi3ChCfg[0U].dpe1          = MCSPI_DPE_DISABLE;
+            gConfigMcspi3ChCfg[0U].trMode        = MCSPI_TR_MODE_TX_RX;
+
+            status = MCSPI_chConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+            if (status != SystemP_SUCCESS)
+            {
+                setupStatus = status;
+            }
+            else
+            {
+                status = MCSPI_dmaChConfig(mcspiHandle, &gConfigMcspi3ChCfg[0U], &gConfigMcspi3DmaChCfg[0U]);
+                if (status != SystemP_SUCCESS)
+                {
+                    setupStatus = status;
+                }
+                else
+                {
+                    dmaConfigured = 1U;
+                }
+            }
+        }
+        else
+#endif
+        {
+            MCSPI_ChConfig_init(&chConfig);
+            chConfig.chNum         = MCSPI_CHANNEL_0;
+            chConfig.frameFormat   = MCSPI_FF_POL0_PHA0;
+            chConfig.bitRate       = 1000000;
+            chConfig.csPolarity    = MCSPI_CS_POL_LOW;
+            chConfig.trMode        = MCSPI_TR_MODE_TX_RX;
+            chConfig.inputSelect   = MCSPI_IS_D0;
+            chConfig.dpe0          = MCSPI_DPE_ENABLE;
+            chConfig.dpe1          = MCSPI_DPE_DISABLE;
+            chConfig.slvCsSelect   = MCSPI_SLV_CS_SELECT_0;
+            chConfig.csIdleTime    = MCSPI_TCS0_0_CLK;
+            chConfig.txFifoTrigLvl = 16U;
+            chConfig.rxFifoTrigLvl = 16U;
+
+            status = MCSPI_chConfig(mcspiHandle, &chConfig);
+            if (status != SystemP_SUCCESS)
+            {
+                setupStatus = status;
+            }
+        }
+    }
+
+    /* Initialize context */
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        memset(&TestMcspi_MtCancelCtx, 0, sizeof(TestMcspi_MtCancelCtx));
+        TestMcspi_MtCancelCtx.instance       = instance;
+        TestMcspi_MtCancelCtx.operMode       = operMode;
+        TestMcspi_MtCancelCtx.transferMode   = transferMode;
+        TestMcspi_MtCancelCtx.transferLength = transferLength;
+        TestMcspi_MtCancelCtx.dataSize       = (operMode == MCSPI_OPER_MODE_DMA) ? 32U : 8U;
+        TestMcspi_MtCancelCtx.mcspiHandle    = mcspiHandle;
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+        if (operMode == MCSPI_OPER_MODE_DMA)
+        {
+            TestMcspi_MtCancelCtx.txBuf = (void *)gMcspiTxBufferDma_1;
+            TestMcspi_MtCancelCtx.rxBuf = (void *)gMcspiRxBufferDma_1;
+        }
+        else
+#endif
+        {
+            TestMcspi_MtCancelCtx.txBuf = (void *)gMcspiTxBuffer;
+            TestMcspi_MtCancelCtx.rxBuf = (void *)gMcspiRxBuffer;
+        }
+
+        /* Construct semaphores */
+        status = SemaphoreP_constructBinary(&TestMcspi_MtCancelCtx.transferStartedSem, 0);
+        if (status == SystemP_SUCCESS)
+        {
+            semStartedCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        status = SemaphoreP_constructBinary(&TestMcspi_MtCancelCtx.transferDoneSem, 0);
+        if (status == SystemP_SUCCESS)
+        {
+            semDoneCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        status = SemaphoreP_constructBinary(&gMcspiTransferTaskDoneSemaphoreObj, 0);
+        if (status == SystemP_SUCCESS)
+        {
+            semTaskDoneCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        status = SemaphoreP_constructBinary(&gMcspiTransferCancelTaskDoneSemaphoreObj, 0);
+        if (status == SystemP_SUCCESS)
+        {
+            semCancelDoneCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    /* Construct tasks */
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        /* Construct Task A (Transfer Task) */
+        TaskP_Params_init(&taskParamsTransfer);
+        taskParamsTransfer.name      = "MCSPI Transfer Task";
+        taskParamsTransfer.stackSize = MCSPI_TASK_STACK_SIZE;
+        taskParamsTransfer.stack     = gMcspiTransferTaskStack;
+        taskParamsTransfer.priority  = MCSPI_TASK_PRIORITY;
+        taskParamsTransfer.args      = &TestMcspi_MtCancelCtx;
+        taskParamsTransfer.taskMain  = TestMcspi_mtCancelTransferWorker;
+        status = TaskP_construct(&gMcspiTransferTaskObject, &taskParamsTransfer);
+        if (status == SystemP_SUCCESS)
+        {
+            taskTransferCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    if (setupStatus == SystemP_SUCCESS)
+    {
+        /* Construct Task B (Cancel Task) */
+        TaskP_Params_init(&taskParamsCancel);
+        taskParamsCancel.name      = "MCSPI Transfer Cancel Task";
+        taskParamsCancel.stackSize = MCSPI_TASK_STACK_SIZE;
+        taskParamsCancel.stack     = gMcspiTransferCancelTaskStack;
+        taskParamsCancel.priority  = MCSPI_TASK_PRIORITY;
+        taskParamsCancel.args      = &TestMcspi_MtCancelCtx;
+        taskParamsCancel.taskMain  = TestMcspi_mtCancelCancelWorker;
+        status = TaskP_construct(&gMcspiTransferCancelTaskObject, &taskParamsCancel);
+        if (status == SystemP_SUCCESS)
+        {
+            taskCancelCreated = 1U;
+        }
+        else
+        {
+            setupStatus = status;
+        }
+    }
+
+    /* Wait for constructed tasks to complete */
+    if (taskTransferCreated != 0U)
+    {
+        SemaphoreP_pend(&gMcspiTransferTaskDoneSemaphoreObj, SystemP_WAIT_FOREVER);
+    }
+    if (taskCancelCreated != 0U)
+    {
+        SemaphoreP_pend(&gMcspiTransferCancelTaskDoneSemaphoreObj, SystemP_WAIT_FOREVER);
+    }
+
+    /* Cleanup Tasks & Semaphores */
+    if (taskTransferCreated != 0U)
+    {
+        TaskP_destruct(&gMcspiTransferTaskObject);
+    }
+    if (taskCancelCreated != 0U)
+    {
+        TaskP_destruct(&gMcspiTransferCancelTaskObject);
+    }
+    if (semCancelDoneCreated != 0U)
+    {
+        SemaphoreP_destruct(&gMcspiTransferCancelTaskDoneSemaphoreObj);
+    }
+    if (semTaskDoneCreated != 0U)
+    {
+        SemaphoreP_destruct(&gMcspiTransferTaskDoneSemaphoreObj);
+    }
+    if (semDoneCreated != 0U)
+    {
+        SemaphoreP_destruct(&TestMcspi_MtCancelCtx.transferDoneSem);
+    }
+    if (semStartedCreated != 0U)
+    {
+        SemaphoreP_destruct(&TestMcspi_MtCancelCtx.transferStartedSem);
+    }
+
+    /* Cleanup DMA and Close Handle */
+    if (mcspiHandle != NULL)
+    {
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U)
+        if ((operMode == MCSPI_OPER_MODE_DMA) && (dmaConfigured != 0U))
+        {
+            ClockP_usleep(2000);
+            MCSPI_dmaClose(mcspiHandle, &gConfigMcspi3ChCfg[0U]);
+        }
+#endif
+        MCSPI_close(mcspiHandle);
+        gMcspiHandle[instance] = (MCSPI_Handle)config;
+    }
+
+    /* --- Validation Assertions --- */
+    /* Assert setup succeeded */
+    TEST_ASSERT_NOT_NULL(mcspiHandle);
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, setupStatus);
+
+    /* 1. Concurrent cancel call by Task B returned SystemP_SUCCESS */
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, TestMcspi_MtCancelCtx.cancelResult);
+
+    /* 2. Task A's MCSPI_transfer returned SystemP_SUCCESS */
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, TestMcspi_MtCancelCtx.transfer1Result);
+
+    /* 3. Transaction status transitioned to MCSPI_TRANSFER_CANCELLED */
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_CANCELLED, TestMcspi_MtCancelCtx.transfer1Status);
+
+    /* 4. Words transferred before cancel is strictly less than full length */
+    TEST_ASSERT_TRUE(TestMcspi_MtCancelCtx.transfer1Count < transferLength);
+
+    /* 5. Cancel mid-flight: transferred words match, remaining were NOT transferred */
+    TEST_ASSERT_EQUAL_INT32(1, TestMcspi_MtCancelCtx.transferredWordsMatch);
+    TEST_ASSERT_EQUAL_INT32(1, TestMcspi_MtCancelCtx.remainingNotTransferred);
+    TEST_ASSERT_EQUAL_INT32(1, TestMcspi_MtCancelCtx.dataMismatch1);
+
+    /* 6. Driver currTransaction was cleanly cleared to NULL */
+    TEST_ASSERT_NULL(obj->currTransaction);
+
+    /* 7. Subsequent recovery transfer succeeded immediately on same handle */
+    TEST_ASSERT_EQUAL_INT32(SystemP_SUCCESS, TestMcspi_MtCancelCtx.transfer2Result);
+    TEST_ASSERT_EQUAL_INT32(MCSPI_TRANSFER_COMPLETED, TestMcspi_MtCancelCtx.transfer2Status);
+    TEST_ASSERT_EQUAL_UINT32(transferLength, TestMcspi_MtCancelCtx.transfer2Count);
+    TEST_ASSERT_EQUAL_INT32(1, TestMcspi_MtCancelCtx.dataMatch);
+}
+
+/**
+ * \brief Multi-threaded concurrent transfer cancel test in interrupt blocking mode.
+ *
+ * Test Category: Multi-threading
+ *
+ * Spawns concurrent tasks where Task A executes a blocking interrupt-mode transfer
+ * while Task B invokes MCSPI_transferCancel mid-flight. Validates that cancellation
+ * unblocks the transfer with MCSPI_TRANSFER_CANCELLED status and that a subsequent
+ * recovery transfer succeeds with full data integrity.
+ * \param args Pointer to test arguments (unused).
+ * \return None.
+ * \expectedOutput Concurrent cancel succeeds (SystemP_SUCCESS); blocking transfer unblocks with MCSPI_TRANSFER_CANCELLED; subsequent transfer passes data match.
+ */
+static void TestMcspi_transferCancelConcurrentInterruptBlocking(void *args)
+{
+    TestMcspi_runTransferCancelConcurrent(CONFIG_MCSPI0,
+                                          MCSPI_OPER_MODE_INTERRUPT,
+                                          MCSPI_TRANSFER_MODE_BLOCKING);
+}
+
+/**
+ * \brief Multi-threaded concurrent transfer cancel test in interrupt callback mode.
+ *
+ * Test Category: Multi-threading
+ *
+ * Spawns concurrent tasks where Task A executes an interrupt-mode callback transfer
+ * while Task B invokes MCSPI_transferCancel mid-flight. Validates that cancellation
+ * triggers callback with MCSPI_TRANSFER_CANCELLED status and that a subsequent
+ * recovery transfer succeeds with full data integrity.
+ * \param args Pointer to test arguments (unused).
+ * \return None.
+ * \expectedOutput Concurrent cancel succeeds; callback receives MCSPI_TRANSFER_CANCELLED; subsequent recovery transfer succeeds with data match.
+ */
+static void TestMcspi_transferCancelConcurrentInterruptCallback(void *args)
+{
+    TestMcspi_runTransferCancelConcurrent(CONFIG_MCSPI0,
+                                          MCSPI_OPER_MODE_INTERRUPT,
+                                          MCSPI_TRANSFER_MODE_CALLBACK);
+}
+
+#if (CONFIG_MCSPI_NUM_INSTANCES > 2) && (CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U) && !(defined(SOC_AM62DX) && defined(BUILD_C7X))
+/**
+ * \brief Multi-threaded concurrent transfer cancel test in DMA blocking mode.
+ *
+ * Test Category: Multi-threading
+ *
+ * Spawns concurrent tasks where Task A executes a DMA blocking-mode transfer
+ * while Task B invokes MCSPI_transferCancel mid-flight. Validates that cancellation
+ * stops DMA channels, unblocks the transfer with MCSPI_TRANSFER_CANCELLED status,
+ * and allows a subsequent DMA recovery transfer to succeed with full data integrity.
+ * \param args Pointer to test arguments (unused).
+ * \return None.
+ * \expectedOutput Concurrent cancel succeeds (SystemP_SUCCESS); DMA blocking transfer exits with MCSPI_TRANSFER_CANCELLED; subsequent recovery transfer succeeds.
+ */
+static void TestMcspi_transferCancelConcurrentDmaBlocking(void *args)
+{
+    TestMcspi_runTransferCancelConcurrent(CONFIG_MCSPI3,
+                                          MCSPI_OPER_MODE_DMA,
+                                          MCSPI_TRANSFER_MODE_BLOCKING);
+}
+
+/**
+ * \brief Multi-threaded concurrent transfer cancel test in DMA callback mode.
+ *
+ * Test Category: Multi-threading
+ *
+ * Spawns concurrent tasks where Task A executes a DMA callback-mode transfer
+ * while Task B invokes MCSPI_transferCancel mid-flight. Validates that cancellation
+ * stops DMA channels without stale interrupts, callback receives MCSPI_TRANSFER_CANCELLED
+ * status, and a subsequent DMA recovery transfer succeeds with full data integrity.
+ * \param args Pointer to test arguments (unused).
+ * \return None.
+ * \expectedOutput Concurrent cancel succeeds; callback receives MCSPI_TRANSFER_CANCELLED; subsequent DMA recovery transfer succeeds with data match.
+ */
+static void TestMcspi_transferCancelConcurrentDmaCallback(void *args)
+{
+    TestMcspi_runTransferCancelConcurrent(CONFIG_MCSPI3,
+                                          MCSPI_OPER_MODE_DMA,
+                                          MCSPI_TRANSFER_MODE_CALLBACK);
+}
+#endif /* CONFIG_MCSPI_NUM_INSTANCES > 2 && CONFIG_MCSPI_NUM_DMA_INSTANCES > 0U && !(defined(SOC_AM62DX) && defined(BUILD_C7X)) */
+
+#endif /* ENABLE_MT_TESTS || ENABLE_C75_MT_TESTS */
+
+
+
+
+
+
+

@@ -1868,6 +1868,14 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
                 }
                 else
                 {
+#ifdef ENABLE_MMCSD_FAULT_INJECTION
+                    if(trans->isTuning == TRUE)
+                    {
+                        TestMmcsd_tuningFaultInjectInProgress((uint32_t)TRUE);
+                        TestMmcsd_faultInjectStubHandler(1, (uint16_t *)&status);
+                        TestMmcsd_tuningFaultInjectInProgress((uint32_t)FALSE);
+                    }
+#endif
                     status = MMCSD_cmdStatusPollingFxnTimeout(handle, timeoutMilliSec);
                 }
             }

@@ -69,6 +69,7 @@ typedef enum
     TEST_MMCSD_EMMC_WARM_RST_ERROR,
     TEST_MMCSD_EMMC_DSR_ERROR,
     TEST_MMCSD_EMMC_TUNING_ERROR,
+    TEST_MMCSD_EMMC_TUNING_DELAY_ERROR,
     TEST_MMCSD_ERROR_MAX
 } TestMmcsd_errorType;
 
@@ -130,6 +131,7 @@ void TestMmcsd_emmcDsrFaultInjection(void *args);
 #if !defined (SOC_AM275X)
 void TestMmcsd_emmcTuningFaultInjection(void *args);
 #endif
+void TestMmcsd_emmcTuningDelayFaultInjection(void *args);
 
 /* ========================================================================== */
 /*                           Function Definitions                             */
@@ -190,6 +192,7 @@ void test_main(void *args)
 #if !defined (SOC_AM275X)
     RUN_TEST(TestMmcsd_emmcTuningFaultInjection, 11606, NULL);
 #endif
+    RUN_TEST(TestMmcsd_emmcTuningDelayFaultInjection, 13254, NULL);
     RUN_TEST(TestMmcsd_emmcCIDMonthFaultInjection, 8320, NULL);
     RUN_TEST(TestMmcsd_emmcCIDYearFaultInjection, 8307, NULL);
     RUN_TEST(TestMmcsd_emmcECSDSdRevFaultInjection, 9246, NULL);
@@ -364,12 +367,17 @@ void TestMmcsd_faultInjectStubHandler(uint32_t numArgs, ...)
         normalVal = va_arg(args, uint16_t*);
         errVal = va_arg(args, uint16_t*);
     }
-    else
+    else if(numArgs == 1)
     {
         /* Fill the errval with dummy pointer for tests
          * which does not use it.
          */
         normalVal = va_arg(args, uint16_t*);
+        errVal = &dummyVal;
+    }
+    else
+    {
+        normalVal = &dummyVal;
         errVal = &dummyVal;
     }
 
@@ -517,6 +525,13 @@ void TestMmcsd_faultInjectStubHandler(uint32_t numArgs, ...)
                 DebugP_log("Injecting MMCSD EMMC tuning error\n");
                 *normalVal = 0;
                 TestMMCSD_currFaultType = TEST_MMCSD_DATA_NONE_ERROR;
+            }
+            break;
+
+        case TEST_MMCSD_EMMC_TUNING_DELAY_ERROR:
+            if(TestMmcsd_isTuningFaultInjectInProgress() == 1)
+            {
+                ClockP_usleep(1000000U);
             }
             break;
 
@@ -1063,6 +1078,38 @@ void TestMmcsd_emmcTuningFaultInjection(void *args)
     gMmcsdAttrs[CONFIG_MMCSD_EMMC].tuningType = MMCSD_PHY_TUNING_TYPE_MANUAL;
 }
 #endif
+/**
+ * \brief Test to inject delay during EMMC tuning procedure
+ *
+ * Test Category: Fault injection test.
+ *
+ * This function verifies that the MMCSD driver correctly
+ * handles data CRC errors and line resets during manual tuning
+ * even when a 1 second delay occurs before checking command status.
+ *
+ * \param args Pointer to test-specific configuration or
+ * runtime parameters (unused in this function).
+ *
+ * \return None.
+ */
+void TestMmcsd_emmcTuningDelayFaultInjection(void *args)
+{
+    MMCSD_Handle handle;
+
+    /* cleanup as previous test case fails/closes without full cleanup */
+    Drivers_mmcsdClose();
+
+    /* Set the fault flag */
+    TestMMCSD_currFaultType = TEST_MMCSD_EMMC_TUNING_DELAY_ERROR;
+    gMmcsdAttrs[CONFIG_MMCSD_EMMC].supportedModes = TestMMCSD_modes[2];
+    gMmcsdAttrs[CONFIG_MMCSD_EMMC].tuningType = MMCSD_PHY_TUNING_TYPE_MANUAL;
+    handle = MMCSD_open(0, &gMmcsdParams[0]);
+    TEST_ASSERT_NOT_NULL(handle);
+
+    /* cleanup */
+    MMCSD_close(handle);
+    TestMMCSD_currFaultType = TEST_MMCSD_DATA_NONE_ERROR;
+}
 
 /**
  * \brief Test to create CSD version error

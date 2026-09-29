@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Guards against SITSW-8020: blocks pushing tracked files that match a
+# .gitignore pattern before they ever leave the local machine.
+# Enable with: git config core.hooksPath githooks
+
+conflicts=$(git ls-files -i -c --exclude-per-directory=.gitignore)
+if [ -n "$conflicts" ]; then
+  echo "error: push blocked - tracked files match .gitignore patterns. Either untrack the file(s) below, or add a '!' negation rule in .gitignore documenting that they are intentionally tracked:" >&2
+  echo "$conflicts" >&2
+  exit 1
+fi
+exit 0

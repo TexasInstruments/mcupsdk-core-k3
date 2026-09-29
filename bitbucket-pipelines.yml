@@ -1,0 +1,49 @@
+# Guards against SITSW-8020: tracked files that match a .gitignore pattern.
+# Such files are either committed by mistake, or intentionally tracked but
+# missing a "!" exception rule documenting that in .gitignore.
+#
+# Bitbucket-native equivalent of .github/workflows/gitignore-check.yml
+# (this repo's origin is Bitbucket, which does not execute .github/workflows).
+
+image: alpine:latest
+
+definitions:
+  steps:
+    - step: &gitignore-check
+        name: Gitignore Consistency Check
+        script:
+          - apk add --no-cache git
+          - |
+            conflicts=$(git ls-files -i -c --exclude-per-directory=.gitignore)
+            if [ -n "$conflicts" ]; then
+              echo "Tracked files match .gitignore patterns. Either untrack the file(s) below, or add a '!' negation rule in .gitignore documenting that they are intentionally tracked:"
+              echo "$conflicts"
+              exit 1
+            fi
+            echo "No tracked files match .gitignore patterns."
+
+pipelines:
+  default:
+    - step: *gitignore-check
+  pull-requests:
+    '**':
+      - step:
+          <<: *gitignore-check
+          script:
+            - |
+              case "$BITBUCKET_PR_DESTINATION_BRANCH" in
+                k3_next|k3_next_stage|k3_main) ;;
+                *)
+                  echo "Skipping: PR destination branch '$BITBUCKET_PR_DESTINATION_BRANCH' is not one of k3_next, k3_next_stage, k3_main."
+                  exit 0
+                  ;;
+              esac
+            - apk add --no-cache git
+            - |
+              conflicts=$(git ls-files -i -c --exclude-per-directory=.gitignore)
+              if [ -n "$conflicts" ]; then
+                echo "Tracked files match .gitignore patterns. Either untrack the file(s) below, or add a '!' negation rule in .gitignore documenting that they are intentionally tracked:"
+                echo "$conflicts"
+                exit 1
+              fi
+              echo "No tracked files match .gitignore patterns."

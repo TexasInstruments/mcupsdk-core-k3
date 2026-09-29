@@ -1,0 +1,26 @@
+name: Gitignore Consistency Check
+
+# Guards against SITSW-8020: tracked files that match a .gitignore pattern.
+# Such files are either committed by mistake, or intentionally tracked but
+# missing a "!" exception rule documenting that in .gitignore.
+on:
+  push:
+  pull_request:
+    branches: [ "k3_next", "k3_next_stage", "k3_main" ]
+  workflow_dispatch:
+
+jobs:
+  check-tracked-ignored-files:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for tracked files matching .gitignore patterns
+        run: |
+          conflicts=$(git ls-files -i -c --exclude-per-directory=.gitignore)
+          if [ -n "$conflicts" ]; then
+            echo "::error::Tracked files match .gitignore patterns. Either untrack the file(s) below, or add a '!' negation rule in .gitignore documenting that they are intentionally tracked:"
+            echo "$conflicts"
+            exit 1
+          fi
+          echo "No tracked files match .gitignore patterns."

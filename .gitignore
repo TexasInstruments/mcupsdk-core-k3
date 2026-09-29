@@ -55,8 +55,10 @@ docs/datasheet*
 *.mcelf.hs_fs
 *-fw
 *.img
-*.vscode/
 !.vscode/
+*.vscode/
+!.vscode/c_cpp_properties.json
+!.vscode/settings.json
 *.lnkxml
 *.ossr
 temp_stdout_*.txt

@@ -83,19 +83,17 @@ typedef struct
 /* 					         Global Variables			             */
 /*===================================================================*/
 
-#if !defined(CPU_C7X)
+#if !(defined(CPU_C7X) || defined(CPU_C75_0) || defined(CPU_C75_1))
 /* Stack for UART test thread 1 */
 static uint8_t TestUart_threadStack1[8192] __attribute__ ((aligned(32)));
 /* Stack for UART test thread 2 */
 static uint8_t TestUart_threadStack2[8192] __attribute__ ((aligned(32)));
 #else
-#if defined(SOC_AM62AX) || defined(SOC_AM62DX) || defined(SOC_AM62PX) || defined(SOC_AM62X)
 /* Stack for UART test thread 1 */
 static uint8_t TestUart_threadStack1[65536] __attribute__ ((aligned(32)));
 /* Stack for UART test thread 2 */
 static uint8_t TestUart_threadStack2[65536] __attribute__ ((aligned(32)));
-#endif /* defined(SOC_AM62AX) */
-#endif /* !defined(CPU_C7X) */
+#endif
 
 /* Status variable */
 volatile uint32_t TestUart_finalStatus = 0;
@@ -3473,14 +3471,13 @@ static void TestUart_cancelReadTask(void *arg)
 /**
  * @brief Test UART_readCancel posts the read transfer semaphore in blocking mode.
  *
- * Opens CONFIG_UART2 in interrupt mode with blocking reads, enables internal loopback,
- * and spawns a helper task that cancels a pending blocking UART_read. The test validates
- * that UART_readCancel properly posts the internal readTransferSemObj semaphore, allowing
- * the blocking read to return with UART_TRANSFER_STATUS_CANCELLED. Verifies proper cleanup
- * and asserts final status.
+ * Opens the target UART instance (CONFIG_UART0 for M4F, CONFIG_UART2 for others) in interrupt mode with blocking reads,
+ * enables internal loopback, and spawns a helper task that cancels a pending blocking UART_read. The test validates
+ * that UART_readCancel properly posts the internal readTransferSemObj semaphore, allowing the blocking read to return
+ * with UART_TRANSFER_STATUS_CANCELLED. Verifies proper cleanup and asserts final status.
  *
  * Test Steps:
- * 1. Open CONFIG_UART2 in interrupt mode with blocking read mode.
+ * 1. Open target UART instance (CONFIG_UART0 for M4F, CONFIG_UART2 for others) in interrupt mode with blocking read mode.
  * 2. Enable internal loopback mode.
  * 3. Prepare a read transaction requesting 8 bytes with infinite timeout (blocking).
  * 4. Spawn helper task (TestUart_cancelReadTask) to cancel the read after a short delay.
@@ -3500,7 +3497,11 @@ static void TestUart_cancelReadTask(void *arg)
 static void TestUart_uartReadCancelPostsSem(void *args)
 {
     UART_Params uartParams;
+#if defined(CPU_M4F)
+    uint16_t instId = CONFIG_UART0; /*Interrupt mode is not supported in UART2 for am62x m4f core*/
+#else
     uint16_t instId = CONFIG_UART2;
+#endif
 
     UART_Handle      handle  = NULL;
     UART_Transaction trans   = {0};
@@ -3544,6 +3545,8 @@ static void TestUart_uartReadCancelPostsSem(void *args)
 #elif defined(SOC_AM62X)
 #if defined(CPU_R5F0) || defined(CPU_WKUP_R5F)
     uartParams.intrNum = CSLR_WKUP_R5FSS0_CORE0_INTR_UART1_USART_IRQ_0;
+#elif defined(CPU_M4F)
+    uartParams.intrNum = CSLR_MCU_M4FSS0_CORE0_NVIC_MCU_UART0_USART_IRQ_0 + 16;
 #else
     uartParams.intrNum = CSLR_GICSS0_COMMON_0_SPI_UART1_USART_IRQ_0;
 #endif

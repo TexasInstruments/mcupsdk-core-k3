@@ -28,13 +28,13 @@ docs/datasheet*
 *.appimage.signed
 *.appimage.hs
 *.appimage.hs_fs
-!test/drivers/boot/sbl_sw_version_test/*/test_hsm.appimage.hs
-!test/drivers/boot/sbl_sw_version_test/*/test_hsm.appimage.hs_fs
 !test/drivers/boot/sbl_test_ddr_copy/*/test_ddr_copy.release.appimage.hs
 !test/drivers/boot/sbl_test_ddr_copy/*/test_ddr_copy.release.appimage.hs_fs
 *.bin
 *.bin.hs_fs
 *.bin.hs
+!test/drivers/boot/sbl_sw_version_test/*/test_hsm.bin.hs
+!test/drivers/boot/sbl_sw_version_test/*/test_hsm.bin.hs_fs
 !source/drivers/sciclient/sciclient_default_boardcfg/*/boardcfg_blob.bin
 !source/drivers/sciclient/sciclient_default_boardcfg/*/boardcfg_sbldata_blob.bin
 !source/drivers/sciclient/soc/*/sysfw*.bin
@@ -58,7 +58,7 @@ docs/datasheet*
 *-fw
 *.img
 !.vscode/
-*.vscode/*
+.vscode/*
 !.vscode/c_cpp_properties.json
 !.vscode/settings.json
 *.lnkxml
@@ -125,5 +125,6 @@ examples/benchmarks/coremark_pro_benchmark/coremark-pro
 .kwps
 .serena
 *.robot
+!test/drivers/mcasp/mcasp_clk_nudge/am275x-evm/c75ss0-0_freertos/tests.robot
 docs_src/docs/api_guide_sphinx/doxygen_xml
 docs_src/docs/api_guide_sphinx/images

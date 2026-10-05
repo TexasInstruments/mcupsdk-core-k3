@@ -73,7 +73,7 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 /* AM62DX */
 
 /* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10360, 10372, 10376, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10360, 10372, 10376)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10360, 10372)
@@ -87,7 +87,7 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10360, 10372)
 /* AM62AX */
 
 /* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10360, 10372)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10360, 10372)
@@ -96,34 +96,34 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10360, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10360, 10372)
 
 /* R5 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10360, 10372)
 
 /* AM275 */
 
 /* R5F0-0, R5F0-1, R5F1-0, R5F1-1 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10360, 10372)
 
 /* C7x-0*/
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10360, 10372)
 
 /* Wkp-R5*/
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10360, 10372)
 
 /* AM62PX */
 
 /* mcu-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10360, 10372)
 
 /* wkup-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10360, 10372)
 
 /* AM62X*/
 
 /* R5F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10360, 10365, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10360, 10365, 10372)
 
 /* M4F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10360, 10372, 10377)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10360, 10372)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_a53_skip, 10360, 10372)
@@ -802,7 +802,7 @@ static void TestDplTimer_overflow_isr(void *args)
 {
     uint32_t baseAddr = (uint32_t)(uintptr_t)args;
 
-    if (TimerP_isOverflowed(baseAddr) != 0U)
+    if (TimerP_isOverflowed(baseAddr) == 1U)
     {
         TestDplTimer_overflowCount++;
     }
@@ -1122,7 +1122,7 @@ static void TestDplTimer_clear_only_isr(void *args)
 
     baseAddr = (uint32_t)(uintptr_t)args;
 
-    if (TimerP_isOverflowed(baseAddr) != 0U)
+    if (TimerP_isOverflowed(baseAddr) == 1U)
     {
         /* Clear only, do not stop. One-shot auto-stop should be handled by HW/TimerP when enabled. */
         TimerP_clearOverflowInt(baseAddr);
@@ -2154,8 +2154,8 @@ static void TestDplTimer_clearoverflow_invalid_base(void *args)
  * Ensures `TimerP_isOverflowed()` handles invalid base address.
  *
  * Test Steps:
- * 1. Call `TimerP_isOverflowed(0)`; expect assert or defined return (e.g., 0).
- * 2. If available, call with a known invalid `baseAddr`; verify safe behavior.
+ * 1. Call `TimerP_isOverflowed(0)`; expect `SystemP_FAILURE` (0xFFFFFFFF).
+ * 2. Verify the result is not mistaken for an overflow (`== 1U`).
  *
  * @param[in] args Optional user argument (unused).
  *
@@ -2169,8 +2169,7 @@ static void TestDplTimer_isoverflowed_invalid_base(void *args)
     baseAddr = 0U;
     DebugP_logInfo("Expect assert: TimerP_isOverflowed with baseAddr=0");
     ovf = TimerP_isOverflowed(baseAddr);
-    /* No strict assert on return; call exists to exercise API path */
-    TEST_ASSERT_TRUE((ovf == 0U) || (ovf == 1U));
+    TEST_ASSERT_TRUE(ovf == (uint32_t)SystemP_FAILURE);
 }
 
 /* ISR used across tests: clears overflow and signals */
@@ -2182,7 +2181,7 @@ static void TestDplTimer_st_overflow_isr(void *args)
     baseAddr = (uint32_t)(uintptr_t)args;
     ovf = TimerP_isOverflowed(baseAddr);
 
-    if (ovf != 0U)
+    if (ovf == 1U)
     {
         TimerP_clearOverflowInt(baseAddr);
         TestDplTimer_stIsrCount++;
@@ -2428,7 +2427,7 @@ static void TestDplTimer_multithread_isr_vs_poll(void *args)
     while (i < loops)
     {
         ovf = TimerP_isOverflowed(baseAddr);
-        if (ovf != 0U)
+        if (ovf == 1U)
         {
             pollSeen++;
         }

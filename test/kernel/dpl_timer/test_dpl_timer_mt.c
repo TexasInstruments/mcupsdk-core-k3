@@ -99,7 +99,7 @@ static void TestDplTimer_mt_overflow_isr(void *args)
     baseAddr = (uint32_t)(uintptr_t)args;
     ovf = TimerP_isOverflowed(baseAddr);
 
-    if (ovf != 0U)
+    if (ovf == 1U)
     {
         TimerP_clearOverflowInt(baseAddr);
         TestDplTimer_mtIsrCount++;

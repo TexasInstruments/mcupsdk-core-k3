@@ -354,7 +354,7 @@ int32_t TimerP_clearOverflowInt(uint32_t baseAddr)
     uint32_t value = (0x1U << TIMER_OVF_INT_SHIFT);
     int32_t status = SystemP_SUCCESS;
 
-    if(baseAddr == 0U)
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
     {
         DebugP_logError("TimerP_clearOverflowInt: invalid baseAddr\r\n");
         status = SystemP_FAILURE;
@@ -391,8 +391,18 @@ uint32_t TimerP_isOverflowed(uint32_t baseAddr)
 {
     uint32_t val;
 
-    /* get status for overflow interrupt */
-    val = *(volatile uint32_t *)(baseAddr + TIMER_IRQ_STATUS_RAW);
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
+    {
+        DebugP_logError("TimerP_isOverflowed: invalid baseAddr\r\n");
+        val = (uint32_t)SystemP_FAILURE;
+    }
+    else
+    {
+        /* get status for overflow interrupt */
+        val = *(volatile uint32_t *)(baseAddr + TIMER_IRQ_STATUS_RAW);
+        val = ((val >> TIMER_OVF_INT_SHIFT) & 0x1U);
+    }
 
-    return ((val >> TIMER_OVF_INT_SHIFT) & 0x1U);
+    return val;
 }
+

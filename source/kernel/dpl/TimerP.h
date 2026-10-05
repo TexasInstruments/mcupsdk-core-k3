@@ -180,9 +180,10 @@ uint32_t TimerP_getReloadCount(uint32_t baseAddr);
  * \brief Clear timer overflow interrupt
  *
  * \param baseAddr [in] HW timer base addresss
+ *
+ * \return SystemP_SUCCESS on success, SystemP_FAILURE if baseAddr is invalid
  */
 int32_t TimerP_clearOverflowInt(uint32_t baseAddr);
-
 
 /**
  * \brief Check if timer is overflowed
@@ -190,6 +191,9 @@ int32_t TimerP_clearOverflowInt(uint32_t baseAddr);
  * \note make sure to clear overflow status \ref TimerP_clearOverflowInt
  *
  * \param baseAddr [in] HW timer base addresss
+ *
+ * \return 1 if overflowed, 0 if not overflowed,
+ *         SystemP_FAILURE (0xFFFFFFFF) if baseAddr is invalid
  */
 uint32_t TimerP_isOverflowed(uint32_t baseAddr);
 

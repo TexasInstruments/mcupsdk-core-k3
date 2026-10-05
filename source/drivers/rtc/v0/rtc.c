@@ -63,6 +63,13 @@
 #define RTC_EPOCH_YEAR                        (1970U)
 #define RTC_EPOCH_MONTH                       (1U)
 #define RTC_TIMEOUT                           (1000U * 120U)
+/* year that fits within the 48-bit hardware seconds counter
+ * (32-bit LSW: CSL_RTC_S_CNT_LSW_VAL_MASK=0xFFFFFFFF,
+ *  16-bit MSW: CSL_RTC_S_CNT_MSW_VAL_MASK=0x0000FFFF).
+ * Max seconds = 0x0000FFFFFFFFFFFF = 281474976710655.
+ * Max year = 1970 + floor(281474976710655 / 31536000) = 8923526.
+ * Years above this overflow the register and corrupt the stored time. */
+#define RTC_YEAR_MAX     (8923526U)
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */
@@ -119,6 +126,7 @@ static bool RTC_isLeapYear(uint32_t year);
 static uint32_t RTC_getDaysInMonth(uint32_t year, uint32_t month);
 static uint64_t RTC_convertTimeToSeconds(const RTC_Time *rtc_time);
 static void RTC_convertSecondsToTime(uint64_t seconds, RTC_Time *rtc_time);
+static int32_t RTC_validateTime(const RTC_Time *rtc_time);
 
 /* HWI Function */
 static void RTC_hwiFxn(void *arg);
@@ -403,20 +411,25 @@ int32_t RTC_setTime(RTC_Handle handle, const RTC_Time *rtc_time)
 
     if((handle != NULL) && (rtc_time != NULL))
     {
-        object = (RTC_Object*)handle->object;
-        hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
+        /* Validate all calendar fields before conversion */
+        status = RTC_validateTime(rtc_time);
+        if(status == SystemP_SUCCESS)
+        {
+            object = (RTC_Object*)handle->object;
+            hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
 
-        /* Acquire the lock for this particular RTC handle */
-        (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
+            /* Acquire the lock for this particular RTC handle */
+            (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
 
-        uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
+            uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
 
-        RTC_updateSecondCount(hwAttrs->baseAddr, time_in_seconds);
+            RTC_updateSecondCount(hwAttrs->baseAddr, time_in_seconds);
 
-        status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
+            status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
 
-        /* Release the lock for this particular RTC handle */
-        (void)SemaphoreP_post(&object->mutex);
+            /* Release the lock for this particular RTC handle */
+            (void)SemaphoreP_post(&object->mutex);
+        }
     }
     else
     {
@@ -453,28 +466,33 @@ int32_t RTC_setOff_OnTimerEvent(RTC_Handle handle, const RTC_Time *rtc_time)
 
     if((handle != NULL) && (rtc_time != NULL))
     {
-        object = (RTC_Object*)handle->object;
-        hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
-
-        /* Acquire the lock for this particular RTC handle */
-        (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
-
-        uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
-
-        RTC_updateOff_OnCount(hwAttrs->baseAddr, time_in_seconds);
-
-        status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
-
+        /* Validate all calendar fields before conversion */
+        status = RTC_validateTime(rtc_time);
         if(status == SystemP_SUCCESS)
         {
-            /* Enable Interrupt */
-            RTC_setIRQStatusEnable(hwAttrs->baseAddr, (RTC_TMR_INT_INT1_SET_FLAG));
+            object = (RTC_Object*)handle->object;
+            hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
+
+            /* Acquire the lock for this particular RTC handle */
+            (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
+
+            uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
+
+            RTC_updateOff_OnCount(hwAttrs->baseAddr, time_in_seconds);
 
             status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
-        }
 
-        /* Release the lock for this particular RTC handle */
-        (void)SemaphoreP_post(&object->mutex);
+            if(status == SystemP_SUCCESS)
+            {
+                /* Enable Interrupt */
+                RTC_setIRQStatusEnable(hwAttrs->baseAddr, (RTC_TMR_INT_INT1_SET_FLAG));
+
+                status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
+            }
+
+            /* Release the lock for this particular RTC handle */
+            (void)SemaphoreP_post(&object->mutex);
+        }
     }
     else
     {
@@ -491,28 +509,33 @@ int32_t RTC_setOn_OffTimerEvent(RTC_Handle handle, const RTC_Time *rtc_time)
 
     if((handle != NULL) && (rtc_time != NULL))
     {
-        object = (RTC_Object*)handle->object;
-        hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
-
-        /* Acquire the lock for this particular RTC handle */
-        (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
-
-        uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
-
-        RTC_updateOn_OffCount(hwAttrs->baseAddr, time_in_seconds);
-
-        status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
-
+        /* Validate all calendar fields before conversion */
+        status = RTC_validateTime(rtc_time);
         if(status == SystemP_SUCCESS)
         {
-            /* Enable interrupt */
-            RTC_setIRQStatusEnable(hwAttrs->baseAddr, (RTC_TMR_INT_INT0_SET_FLAG));
+            object = (RTC_Object*)handle->object;
+            hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
+
+            /* Acquire the lock for this particular RTC handle */
+            (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
+
+            uint64_t time_in_seconds = RTC_convertTimeToSeconds(rtc_time);
+
+            RTC_updateOn_OffCount(hwAttrs->baseAddr, time_in_seconds);
 
             status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
-        }
 
-        /* Release the lock for this particular RTC handle */
-        (void)SemaphoreP_post(&object->mutex);
+            if(status == SystemP_SUCCESS)
+            {
+                /* Enable interrupt */
+                RTC_setIRQStatusEnable(hwAttrs->baseAddr, (RTC_TMR_INT_INT0_SET_FLAG));
+
+                status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
+            }
+
+            /* Release the lock for this particular RTC handle */
+            (void)SemaphoreP_post(&object->mutex);
+        }
     }
     else
     {
@@ -1054,6 +1077,66 @@ static int32_t RTC_checkObsStatus(uint32_t baseAddr, uint32_t flag)
 static bool RTC_isLeapYear(uint32_t year)
 {
     return (((year % 4U) == 0U) && (((year % 100U) != 0U) || ((year % 400U) == 0U)));
+}
+
+/**
+ * \brief Validate all fields of an RTC_Time structure.
+ *
+ * Checks:
+ *  - year  in [RTC_EPOCH_YEAR (1970), RTC_YEAR_MAX (8923526)]
+ *  - month in [1, 12]
+ *  - day   in [1, days-in-month] (leap-year aware)
+ *  - hour  in [0, 23]
+ *  - minute in [0, 59]
+ *  - second in [0, 59]
+ *
+ * \param rtc_time Pointer to the RTC_Time structure to validate.
+ * \return SystemP_SUCCESS if all fields are valid, SystemP_FAILURE otherwise.
+ */
+static int32_t RTC_validateTime(const RTC_Time *rtc_time)
+{
+    int32_t status = SystemP_SUCCESS;
+
+    /* Year must be within [RTC_EPOCH_YEAR, RTC_YEAR_MAX]. */
+    if((rtc_time->year < RTC_EPOCH_YEAR) || (rtc_time->year > RTC_YEAR_MAX))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Month must be in calendar range [1, 12] */
+    if((status == SystemP_SUCCESS) &&
+       ((rtc_time->month < 1U) || (rtc_time->month > RTC_MONTHS_IN_YEAR)))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Day must be in [1, days-in-month] */
+    if((status == SystemP_SUCCESS) &&
+       ((rtc_time->day < 1U) || (rtc_time->day > RTC_getDaysInMonth(rtc_time->year, rtc_time->month))))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Hour must be in [0, 23] */
+    if((status == SystemP_SUCCESS) && (rtc_time->hour >= RTC_HOURS_IN_A_DAY))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Minute must be in [0, 59] */
+    if((status == SystemP_SUCCESS) && (rtc_time->minute >= RTC_MINUTES_IN_HOUR))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Second must be in [0, 59] */
+    if((status == SystemP_SUCCESS) &&
+       (rtc_time->second >= (uint32_t)RTC_SECONDS_IN_A_MINUTE))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    return status;
 }
 
 static uint32_t RTC_getDaysInMonth(uint32_t year, uint32_t month)

@@ -69,6 +69,9 @@ extern "C" {
 /** \brief 32.768 kHz Crystal Oscillator Frequency*/
 #define OSCILLATOR_FREQ_HZ              ((uint32_t) 32768U)
 
+/** \brief Number of RTC scratch registers */
+#define RTC_NUM_SCRATCH_REGISTERS       ((uint32_t) 8U)
+
 /** \brief Enable Freeze Mode*/
 #define RTC_FREEZE_MODE             ((uint32_t) 0x02000000U)
 

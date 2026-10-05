@@ -527,7 +527,7 @@ uint32_t RTC_readScratchRegister(RTC_Handle handle, uint32_t scratchIndex)
 
     uint32_t scratchRegVal = 0U;
 
-    if(handle != NULL)
+    if((handle != NULL) && (scratchIndex < RTC_NUM_SCRATCH_REGISTERS))
     {
         hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
 
@@ -543,7 +543,7 @@ int32_t RTC_writeScratchRegister(RTC_Handle handle, uint32_t scratchIndex, uint3
     RTC_HwAttrs const   *hwAttrs = NULL;
     int32_t status = SystemP_SUCCESS;
 
-    if((handle != NULL))
+    if((handle != NULL) && (scratchIndex < RTC_NUM_SCRATCH_REGISTERS))
     {
         object = (RTC_Object*)handle->object;
         hwAttrs = (RTC_HwAttrs const *)handle->hwAttrs;
@@ -552,6 +552,8 @@ int32_t RTC_writeScratchRegister(RTC_Handle handle, uint32_t scratchIndex, uint3
         (void)SemaphoreP_pend(&object->mutex, SystemP_WAIT_FOREVER);
 
         RTC_setScratchRegVal(hwAttrs->baseAddr, scratchIndex, value);
+
+        status = RTC_checkPendingStatus(hwAttrs->baseAddr, WR_PEND_MASK);
 
         /* Release the lock for this particular RTC handle */
         (void)SemaphoreP_post(&object->mutex);

@@ -46,6 +46,8 @@ docs/datasheet*
 !tools/boot/HSMMCELFImageGen/board/*/HSM_min_sample.bin
 !tools/boot/hsm_bin/*/hsm.bin
 !tools/boot/sbl_prebuilt/*/ospi_phy_tuning_fast_xspi.bin
+!test/drivers/boot/sbl_sw_version_test/*/test_hsm.bin.hs
+!test/drivers/boot/sbl_sw_version_test/*/test_hsm.bin.hs_fs
 *.tiimage
 *.tiimage.hs
 *.mcelf
@@ -56,7 +58,7 @@ docs/datasheet*
 *-fw
 *.img
 !.vscode/
-*.vscode/
+*.vscode/*
 !.vscode/c_cpp_properties.json
 !.vscode/settings.json
 *.lnkxml

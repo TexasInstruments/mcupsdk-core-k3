@@ -12,8 +12,10 @@
 --stack_size=16384
 /* This is the heap size for malloc() API in NORTOS and FreeRTOS
  * This is also the heap used by pvPortMalloc in FreeRTOS
+ * Reduced from the default 32768: this test does not use malloc() and
+ * M4F_DRAM is too small to fit .text+.rodata+heap at the default size.
  */
---heap_size=32768
+--heap_size=16384
 
 
 SECTIONS
@@ -41,6 +43,6 @@ MEMORY
 {
     M4F_VECS : ORIGIN = 0x00000000 , LENGTH = 0x00000200
     M4F_IRAM : ORIGIN = 0x00000200 , LENGTH = 0x0002FE00
-    M4F_DRAM : ORIGIN = 0x00030000 , LENGTH = 0x00010010
+    M4F_DRAM : ORIGIN = 0x00030000 , LENGTH = 0x00010000     /* matches CSL_MCU_M4FSS0_DRAM_SIZE */
 
 }

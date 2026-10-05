@@ -35,6 +35,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include <drivers/hw_include/cslr_soc.h>
+
 /* GP timer implementation for clock tick */
 
 #define TIMER_IRQ_EOI           (0x20u)
@@ -59,6 +61,58 @@
     /* Fault handler for injecting fault for DPL Timer */
     extern void TestDplTimer_faultInjectStubHandler(uint32_t *xsferStatus);
 #endif
+
+/* Valid timer peripheral base addresses for the SOC being built */
+static const uint32_t TimerP_validBaseAddr[] =
+{
+#if defined(SOC_AM275X)
+    CSL_TIMER0_CFG_BASE,  CSL_TIMER1_CFG_BASE,
+    CSL_TIMER2_CFG_BASE,  CSL_TIMER3_CFG_BASE,
+    CSL_TIMER4_CFG_BASE,  CSL_TIMER5_CFG_BASE,
+    CSL_TIMER6_CFG_BASE,  CSL_TIMER7_CFG_BASE,
+    CSL_TIMER8_CFG_BASE,  CSL_TIMER9_CFG_BASE,
+    CSL_TIMER10_CFG_BASE, CSL_TIMER11_CFG_BASE,
+    CSL_TIMER12_CFG_BASE, CSL_TIMER13_CFG_BASE,
+    CSL_TIMER14_CFG_BASE, CSL_TIMER15_CFG_BASE,
+    CSL_WKUP_TIMER0_CFG_BASE, CSL_WKUP_TIMER1_CFG_BASE,
+#elif defined(SOC_AM62AX) || defined(SOC_AM62DX) || defined(SOC_AM62PX) || \
+      defined(SOC_AM62X)  || defined(SOC_J722S)
+    CSL_TIMER0_CFG_BASE, CSL_TIMER1_CFG_BASE,
+    CSL_TIMER2_CFG_BASE, CSL_TIMER3_CFG_BASE,
+    CSL_TIMER4_CFG_BASE, CSL_TIMER5_CFG_BASE,
+    CSL_TIMER6_CFG_BASE, CSL_TIMER7_CFG_BASE,
+    CSL_MCU_TIMER0_CFG_BASE, CSL_MCU_TIMER1_CFG_BASE,
+    CSL_MCU_TIMER2_CFG_BASE, CSL_MCU_TIMER3_CFG_BASE,
+    CSL_WKUP_TIMER0_CFG_BASE, CSL_WKUP_TIMER1_CFG_BASE,
+#elif defined(SOC_AM62LX)
+    CSL_TIMER0_CFG_BASE, CSL_TIMER1_CFG_BASE,
+    CSL_TIMER2_CFG_BASE, CSL_TIMER3_CFG_BASE,
+    CSL_WKUP_TIMER0_CFG_BASE, CSL_WKUP_TIMER1_CFG_BASE,
+#else
+#error "TimerP: valid timer base addresses not defined for this SOC"
+#endif
+};
+
+static bool TimerP_isValidBaseAddr(uint32_t baseAddr)
+{
+    uint32_t instance;
+    uint32_t loopCount;
+    bool isValid = false;
+
+    loopCount = (sizeof(TimerP_validBaseAddr) /
+                 sizeof(TimerP_validBaseAddr[0]));
+
+    for(instance = 0U; instance < loopCount; instance++)
+    {
+        if(TimerP_validBaseAddr[instance] == baseAddr)
+        {
+            isValid = true;
+            break;
+        }
+    }
+
+    return isValid;
+}
 
 void TimerP_Params_init(TimerP_Params *params)
 {
@@ -86,7 +140,7 @@ int32_t TimerP_setup(uint32_t baseAddr, TimerP_Params *params)
     uint64_t timeInNsec, inputClkHz, timerCycles;
     int32_t  status = SystemP_SUCCESS;
 
-    if((baseAddr == 0U) || (params == NULL))
+    if((TimerP_isValidBaseAddr(baseAddr) == false) || (params == NULL))
     {
         DebugP_logError("TimerP_setup: invalid baseAddr or NULL params\r\n");
         status = SystemP_FAILURE;
@@ -207,7 +261,7 @@ int32_t TimerP_start(uint32_t baseAddr)
     volatile uint32_t *twps_addr;
     int32_t status = SystemP_SUCCESS;
 
-    if(baseAddr == 0U)
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
     {
         DebugP_logError("TimerP_start: invalid baseAddr\r\n");
         status = SystemP_FAILURE;
@@ -234,7 +288,7 @@ int32_t TimerP_stop(uint32_t baseAddr)
     volatile uint32_t *twps_addr;
     int32_t status = SystemP_SUCCESS;
 
-    if(baseAddr == 0U)
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
     {
         DebugP_logError("TimerP_stop: invalid baseAddr\r\n");
         status = SystemP_FAILURE;
@@ -258,16 +312,40 @@ int32_t TimerP_stop(uint32_t baseAddr)
 
 uint32_t TimerP_getCount(uint32_t baseAddr)
 {
-    volatile uint32_t *addr = (volatile uint32_t *)(baseAddr + TIMER_TCRR);
+    volatile uint32_t *addr;
+    uint32_t value;
 
-    return *addr;
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
+    {
+        DebugP_logError("TimerP_getCount: invalid baseAddr\r\n");
+        value = 0U;
+    }
+    else
+    {
+        addr = (volatile uint32_t *)(baseAddr + TIMER_TCRR);
+        value = *addr;
+    }
+
+    return value;
 }
 
 uint32_t TimerP_getReloadCount(uint32_t baseAddr)
 {
-    volatile uint32_t *addr = (volatile uint32_t *)(baseAddr + TIMER_TLDR);
+    volatile uint32_t *addr;
+    uint32_t value;
 
-    return *addr;
+    if(TimerP_isValidBaseAddr(baseAddr) == false)
+    {
+        DebugP_logError("TimerP_getReloadCount: invalid baseAddr\r\n");
+        value = 0U;
+    }
+    else
+    {
+        addr = (volatile uint32_t *)(baseAddr + TIMER_TLDR);
+        value = *addr;
+    }
+
+    return value;
 }
 
 int32_t TimerP_clearOverflowInt(uint32_t baseAddr)

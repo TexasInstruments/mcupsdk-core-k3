@@ -163,7 +163,7 @@ int32_t TimerP_stop(uint32_t baseAddr);
  *
  * \param baseAddr [in] HW timer base addresss
  *
- * \return current timer count value
+ * \return current timer count value, 0 if baseAddr is invalid
  */
 uint32_t TimerP_getCount(uint32_t baseAddr);
 
@@ -172,7 +172,7 @@ uint32_t TimerP_getCount(uint32_t baseAddr);
  *
  * \param baseAddr [in] HW timer base addresss
  *
- * \return reload count value
+ * \return reload count value, 0 if baseAddr is invalid
  */
 uint32_t TimerP_getReloadCount(uint32_t baseAddr);
 

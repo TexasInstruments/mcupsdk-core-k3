@@ -5,12 +5,21 @@
 :local:
 ```
 
+:::{only} SOC_AM62AX or SOC_AM62PX
 Majority of the initiator has a dedicated QoS block to provide the configurability of the transaction characteristic,
 such as orderID, priority/epriority, asel and etc. OrderID is a 4 bits value, which is associated with each transaction.
 By default, all the transactions have orderID value set to 0x0. The orderID is used as a mechanism to load balance the
 traffic to DDR through two parallel paths. The transactions with order ID 0-7 share one path, while transactions with 8-15
 share a separate path. The OrderID value can be changed through QoS block for the initiators or through BCDMA and pktDMA
 configuration.
+:::
+
+:::{only} SOC_AM62X or SOC_AM62L
+Majority of the initiator has a dedicated QoS block to provide the configurability of the transaction characteristic,
+such as orderID, priority/epriority, asel and etc. OrderID is a 4 bits value, which is associated with each transaction.
+By default, all the transactions have orderID value set to 0x0. The orderID is used as a mechanism to load balance the
+traffic to DDR. As this device have a single port DDR,orderID must be 0.
+:::
 
 Each transaction in the system carries 3 bits priority information. The priority information is used for cbass for
 arbitration decision, which implements typical priority based round robin. Priority value 0x0 is the highest priority,

@@ -74,7 +74,7 @@ SYSCFG_NODE = $(SYSCFG_PATH)/nodejs/node
 SYSCFG_NWJS = $(SYSCFG_PATH)/nw/nw
 SYSCFG_SDKPRODUCT=$(MCU_PLUS_SDK_PATH)/.metadata/product.json
 SYSCFG_GUI_SCRIPT=$(SYSCFG_PATH)/sysconfig_gui.$(SCRIPT_EXT)
-SYSCFG_TEST_FLAGS?=--excludeTests eslint
+SYSCFG_TEST_FLAGS?=--excludeTests eslint --severity 1
 
 ################################################################################
 # Configure SafeRTOS Package versions for SOC/ISA

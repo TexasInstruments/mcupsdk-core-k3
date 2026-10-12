@@ -8,7 +8,8 @@ function getStaticConfigArr() {
 function getInstanceConfig(moduleInstance) {
     let solution = moduleInstance[getInterfaceName(moduleInstance)+"_pinmux"].peripheral.$solution;
     let staticConfigArr = getStaticConfigArr();
-    let staticConfig = staticConfigArr.find( o => o.name === solution.peripheralName);
+    /* Pin-only useCases (e.g. shared SOC/TZn pins) leave staticConfig undefined. */
+    let staticConfig = solution ? staticConfigArr.find( o => o.name === solution.peripheralName) : undefined;
 
     return {
         ...staticConfig,
@@ -56,7 +57,7 @@ function getClockEnableIds(instance) {
 }
 
 function validate(instance, report) {
-    /* None. Verified by SYSCFG based on selected pin */
+    /* None. Verified by SYSCFG based on selected pin. */
 }
 
 let epwm_module_name = "/drivers/epwm/epwm";

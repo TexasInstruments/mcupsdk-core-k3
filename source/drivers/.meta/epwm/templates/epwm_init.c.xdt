@@ -15,8 +15,8 @@
     % else if((["am273x"].includes(common.getSocName())) || (["awr294x"].includes(common.getSocName()))){
 	   SOC_setEpwmTbClk(`i`,TRUE); 
     % }
-	% else {      
-       SOC_setEpwmTbClk(`parseInt(config.baseAddr.slice(8,9))`, TRUE);			 
-	% }	
+	% else if (config.baseAddr !== undefined) {
+       SOC_setEpwmTbClk(`parseInt(config.baseAddr.slice(8,9))`, TRUE);
+	% }
 % }
     }

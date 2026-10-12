@@ -16,7 +16,7 @@
     % if (["am263x"].includes(common.getSocName())) {
 #define `instance.$name`_BASE_ADDR (`config.baseAddr[instance.epwmGroup.slice(-1)]`)
     % }
-    % else {
+    % else if (config.baseAddr !== undefined) {
 #define `instance.$name.toUpperCase()`_BASE_ADDR (`config.baseAddr`)
 #define `instance.$name.toUpperCase()`_FCLK (`config.funcClk`)
 #define `instance.$name.toUpperCase()`_INTR (`config.intrNum`)

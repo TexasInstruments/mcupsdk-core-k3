@@ -16,6 +16,12 @@
                 "kind":"system"
             },
             {
+                "name": "LOG_SHM_MEM",
+                "origin": "0x72380000",
+                "length": "0x40000",
+                "kind":"local"
+            },
+            {
                 "name": "TCMA",
                 "origin": "0x0",
                 "length": "0x8000",

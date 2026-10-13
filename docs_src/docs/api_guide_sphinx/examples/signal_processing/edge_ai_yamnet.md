@@ -66,7 +66,7 @@ Feature embedding output
 
 ## Steps to Run
 
-This model shares a single firmware image with the other four edge-ai models -- see [Edge AI: TVM + DSP Multi-Model Signal Chain](edge_ai_top.md) for build steps. Select YAMNet at runtime by setting `selected_model = 4` in the `stft_istft_msg` IPC message.
+See [Steps to Run the Example](edge_ai_top.md#steps-to-run-the-example) for build and run instructions.
 
 ## See Also
 

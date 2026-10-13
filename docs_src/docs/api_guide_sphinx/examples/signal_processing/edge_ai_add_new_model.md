@@ -15,7 +15,9 @@ Throughout this page, `NEWMODEL`/`newmodel` is a placeholder for your model's na
 All models are compiled into one firmware image and selected at **runtime**, not build time, via three pieces that fit together:
 
 - `common/model_config.h` -- defines the `ModelId` enum (currently `MODEL_DCCRN=0` through `MODEL_YAMNET=4`, with `MODEL_COUNT` always one past the last entry) and the shared `stft_istft_msg.selected_model` IPC field that picks the active model.
+
 - `common/signal_chain_dispatch.h`/`.cpp` -- maps a `ModelId` to that model's `SignalChainOps` function-pointer table via a `switch` statement in `signal_chain_get_ops()`.
+
 - `common/models/<model>/stft_signal_chain_<model>.cpp` -- each model builds its own `SignalChainOps` table (in its own translation unit, so its static buffers/macros stay privately scoped) and exposes it through one `extern "C" const SignalChainOps *<model>_get_ops(void)` function.
 
 Adding a model means creating one of these per-model translation units and adding one line to the dispatcher's `switch`.
@@ -43,7 +45,9 @@ typedef enum {
 Create `examples/edge-ai/tvm/common/models/<model>/TISP_<model>_signal_chain_memory_map.hpp`. Use an existing model's header as a template -- pick a **reconstruction-style** model (DCCRN/GTCRN/GCRN: has an ISTFT synthesis stage) or an **analysis-only** model (VGGish/YAMNet: log-mel feature output, no synthesis) depending on what the new model needs. At minimum, define:
 
 - Core STFT parameters: `<MODEL>_FS_HZ`, `_NUM_CHANNELS`, `_FFT_SIZE`, `_HOP_SIZE`, `_WINDOW_LENGTH`, `_WINDOW_TYPE`, `_WINDOW_ALIGN`, `_WINDOW_PERIODIC`, `_ONESIDED`, `_IS_INTERLEAVED`, `_INPUT_SAMPLES`.
+
 - Derived sizes: `_NUM_BINS`, `_NUM_WINDOWS`, `_MODEL_ELEMS`, `_OUTPUT_SAMPLES`, `_STFT_SCRATCH_ELEMS` (and `_ISTFT_SCRATCH_ELEMS`/`_SPEC_ELEMS` for reconstruction-style models), `_STFT_STATE_BYTES` (and `_ISTFT_OLA_BYTES`).
+
 - For analysis-only (log-mel) models additionally: mel-bin count, `fmin`/`fmax`, mel scale, mel norm, a power/magnitude exponent, and a log epsilon. Naming isn't fully consistent between the two existing analysis-only models -- VGGish uses `VGGISH_power`/`VGGISH_log`, YAMNet uses `YAMNET_POWER`/`YAMNET_LOG_EPS` -- so follow whichever one you're using as your template rather than assuming one canonical macro name.
 
 :::{admonition} Caution
@@ -129,21 +133,28 @@ const SignalChainOps *signal_chain_get_ops(ModelId id)
 }
 ```
 
+**How it is called at runtime:** The Linux host sends a `stft_istft_msg` IPC message to RPMsg endpoint 13 with `selected_model = 5` (the new model's `ModelId`). On the DSP, `stft_analyze_handler()` in `stft_istft_handler.cpp` calls `select_active_model(req->selected_model)`, which calls `signal_chain_get_ops(MODEL_NEWMODEL)` — returning `&kNewmodelOps`. The handler then uses the ops table to call `create_pre_graph()`, `execute_pre_graph()`, and (for reconstruction-style models) `execute_post_graph()` on each audio frame.
+
 ### Step 6: Wire the new source into both build systems
 
 The CCS project and the command-line makefile are **independently maintained** -- both explicitly enumerate every model file, so both need editing (there is no wildcard/glob picking new files up automatically):
 
 - **CCS**: `examples/edge-ai/tvm/am62dx-evm/c75ss0-0_freertos/ti-c7000/example.projectspec` -- add `-I${MCU_PLUS_SDK_PATH}/examples/edge-ai/tvm/common/models/<model>` to `compilerBuildOptions`, and a `<file path="../../../common/models/<model>/stft_signal_chain_<model>.cpp" .../>` entry alongside the other models' entries.
-- **Makefile**: `examples/edge-ai/tvm/am62dx-evm/c75ss0-0_freertos/ti-c7000/makefile` -- add the model's directory to both the include-search list and the `-I` list, and add `stft_signal_chain_<model>.cpp` to the `FILES_cpp_common` list.
 
-### Step 7: Integrate the compiled TVM model artifact (out of scope here)
+- **Makefile**: `examples/edge-ai/tvm/am62dx-evm/c75ss0-0_freertos/ti-c7000/makefile` -- three variables need updating:
 
-The signal chain built above only prepares model input frames and reconstructs output -- it does not itself contain the model's trained weights or inference graph. Wiring in the actual TVM-compiled model (`tvm_model.c`/`model.cpp`, the TVM C7x runtime) is a separate integration step not covered by this guide; consult the TVM C7x runtime sources under `source/tvm-linux_x86_64/tvm/src/runtime/ti_dsp/` and the AI team's model-porting process before this step.
+1. `FILES_cpp_common` -- add `stft_signal_chain_<model>.cpp` alongside the other model `.cpp` entries.
+2. `FILES_PATH_cpp_common` -- add `$(MCU_PLUS_SDK_PATH)/examples/edge-ai/tvm/common/models/<model>` so the compiler can locate the `.cpp` file.
+3. `INCLUDES_common` -- add `-I${MCU_PLUS_SDK_PATH}/examples/edge-ai/tvm/common/models/<model>` so the compiler can resolve the model's header includes.
+
+### Step 7: Integrate the compiled TVM model artifact
+
+The signal chain built above only prepares model input frames and reconstructs output -- it does not itself contain the model's trained weights or inference graph. Wiring in the actual TVM-compiled model (`tvm_model.c`/`model.cpp`, the TVM C7x runtime) is a separate integration. See {doc}`TVM Inference Guide <edge_ai_tvm>` for details.
 
 ### Step 8: Build and validate
 
 ```bash
-make -s -C examples/edge-ai/tvm/am62dx-evm/system_freertos all PROFILE=release
+host# make -s -C examples/edge-ai/tvm/am62dx-evm/c75ss0-0_freertos/ all
 ```
 
 Confirm the new `.cpp` appears in the compile log and the build finishes with a linked `dsp_edgeai.release.out` and a packaged `dsp_edgeai_system.release.appimage`. Also update the `selected_model` value comment in `common/stft_istft_handler.h` (lists the valid `ModelId` range) so it stays accurate for the next person reading it.
@@ -160,7 +171,3 @@ Confirm the new `.cpp` appears in the compile log and the build finishes with a 
 | `am62dx-evm/c75ss0-0_freertos/ti-c7000/example.projectspec` | New `-I` path + `<file>` entry |
 | `am62dx-evm/c75ss0-0_freertos/ti-c7000/makefile` | New include path + `FILES_cpp_common` entry |
 | `common/stft_istft_handler.h` | Update `selected_model` range comment |
-
-## See Also
-
-[Edge AI: TVM + DSP Multi-Model Signal Chain](edge_ai_top.md)

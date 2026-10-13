@@ -76,6 +76,7 @@ SOC and Board Peripheral Drivers
    tisp/sigchain_dsp_rt/sigchain_top
    tisp/sigchain_dsp_rt/sigchain_biquad_cascade
    tisp/sigchain_dsp_rt/sigchain_biquad_linux_example
+   tisp/sigchain_dsp_rt/edge_ai_example
    drivers/uart_echo_dma
    drivers/udma_chaining
    drivers/udma_memcpy_interrupt
@@ -378,6 +379,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
       - :doc:`TISP Real-Time Signal Chain Examples <tisp/sigchain_dsp_rt/sigchain_top>`
       - :doc:`Cascade Biquad Parametric EQ <tisp/sigchain_dsp_rt/sigchain_biquad_cascade>`
       - :doc:`Cascade Biquad Parametric EQ (Linux) <tisp/sigchain_dsp_rt/sigchain_biquad_linux_example>`
+      - :doc:`DSP EdgeAI Signal Chain Example <tisp/sigchain_dsp_rt/edge_ai_example>`
 
    **UART**
       - :doc:`UART Echo <drivers/uart_echo>`

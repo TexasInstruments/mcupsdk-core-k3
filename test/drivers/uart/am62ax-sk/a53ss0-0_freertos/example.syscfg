@@ -38,7 +38,6 @@ uart1.$name                   = "CONFIG_UART0";
 uart1.useMcuDomainPeripherals = true;
 uart1.hwFlowControl           = true;
 uart1.MCU_UART.$assign        = "MCU_USART0";
-uart1.MCU_UART.TXD.rx         = true;
 uart1.MCU_UART.CTSn.rx        = true;
 
 uart2.$name         = "CONFIG_UART2";

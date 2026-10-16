@@ -36,7 +36,6 @@ epwm2.EPWM.$assign     = "EPWM1";
 epwm2.EPWM.A.$assign   = "SPI2_CS2";
 epwm2.EPWM.B.$used     = false;
 epwm2.EPWM.SYNCO.$used = false;
-epwm2.EPWM.SYNCI.rx    = false;
 epwm2.EPWM.SYNCI.$used = false;
 
 gpio1.$name                    = "CONFIG_GPIO0";

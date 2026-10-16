@@ -43,7 +43,6 @@ uart1.UART.$assign = "USART0";
 uart2.$name         = "CONFIG_UART2";
 uart2.hwFlowControl = true;
 uart2.UART.$assign  = "USART1";
-uart2.UART.TXD.rx   = true;
 uart2.UART.CTSn.rx  = true;
 
 uart3.$name        = "CONFIG_UART3";

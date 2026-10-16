@@ -26,7 +26,6 @@ epwm1.$name            = "CONFIG_EPWM0";
 epwm1.EPWM.A.$assign   = "I2C1_SCL";
 epwm1.EPWM.B.$assign   = "I2C1_SDA";
 epwm1.EPWM.SYNCO.$used = false;
-epwm1.EPWM.SYNCI.rx    = false;
 epwm1.EPWM.SYNCI.$used = false;
 
 epwm2.$name            = "CONFIG_EPWM1";
@@ -34,12 +33,10 @@ epwm2.EPWM.$assign     = "EHRPWM1";
 epwm2.EPWM.A.$assign   = "MCASP0_AXR1";
 epwm2.EPWM.B.$assign   = "MCASP0_AXR0";
 epwm2.EPWM.SYNCO.$used = false;
-epwm2.EPWM.SYNCI.rx    = false;
 epwm2.EPWM.SYNCI.$used = false;
 
 epwm3.$name            = "CONFIG_EPWM2";
 epwm3.EPWM.SYNCO.$used = false;
-epwm3.EPWM.SYNCI.rx    = false;
 epwm3.EPWM.SYNCI.$used = false;
 
 gpio1.$name        = "CONFIG_GPIO0";

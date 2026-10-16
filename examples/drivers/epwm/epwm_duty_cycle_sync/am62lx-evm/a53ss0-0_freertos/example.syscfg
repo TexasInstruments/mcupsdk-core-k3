@@ -31,7 +31,6 @@ epwm1.EPWM.$assign     = "EHRPWM0";
 epwm1.EPWM.A.$assign   = "GPMC0_AD13";
 epwm1.EPWM.B.$assign   = "GPMC0_AD14";
 epwm1.EPWM.SYNCO.$used = false;
-epwm1.EPWM.SYNCI.rx    = false;
 epwm1.EPWM.SYNCI.$used = false;
 
 epwm2.$name            = "CONFIG_EPWM1";
@@ -39,7 +38,6 @@ epwm2.EPWM.$assign     = "EHRPWM1";
 epwm2.EPWM.A.$assign   = "GPMC0_AD15";
 epwm2.EPWM.B.$assign   = "GPMC0_CLK";
 epwm2.EPWM.SYNCO.$used = false;
-epwm2.EPWM.SYNCI.rx    = false;
 epwm2.EPWM.SYNCI.$used = false;
 
 epwm3.$name            = "CONFIG_EPWM2";
@@ -47,7 +45,6 @@ epwm3.EPWM.$assign     = "EHRPWM2";
 epwm3.EPWM.A.$assign   = "GPMC0_OEn_REn";
 epwm3.EPWM.B.$assign   = "GPMC0_WEn";
 epwm3.EPWM.SYNCO.$used = false;
-epwm3.EPWM.SYNCI.rx    = false;
 epwm3.EPWM.SYNCI.$used = false;
 
 gpio1.$name        = "CONFIG_GPIO0";

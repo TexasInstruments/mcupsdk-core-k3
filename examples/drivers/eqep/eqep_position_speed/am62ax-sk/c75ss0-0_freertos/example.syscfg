@@ -34,7 +34,6 @@ epwm1.EPWM.A.rx        = true;
 epwm1.EPWM.A.$assign   = "SPI0_CS0";
 epwm1.EPWM.B.$assign   = "SPI0_CS1";
 epwm1.EPWM.SYNCO.$used = false;
-epwm1.EPWM.SYNCI.rx    = false;
 epwm1.EPWM.SYNCI.$used = false;
 
 eqep1.$name          = "CONFIG_EQEP0";

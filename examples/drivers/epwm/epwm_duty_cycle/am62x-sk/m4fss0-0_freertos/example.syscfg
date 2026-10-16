@@ -28,7 +28,6 @@ epwm1.$name            = "CONFIG_EPWM0";
 epwm1.EPWM.A.$assign   = "SPI0_CS0";
 epwm1.EPWM.B.$used     = false;
 epwm1.EPWM.SYNCO.$used = false;
-epwm1.EPWM.SYNCI.rx    = false;
 epwm1.EPWM.SYNCI.$used = false;
 
 addr_translate1.$name     = "CONFIG_ADDR_TRANSLATE_REGION0";

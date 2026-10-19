@@ -73,60 +73,60 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 /* AM62DX */
 
 /* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10372)
 
 /* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10372)
 
 /* C7X */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10372)
 
 /* R5 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10372)
 
 /* AM62AX */
 
 /* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10372)
 
 /* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10372)
 
 /* C7X */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10372)
 
 /* R5 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10372)
 
 /* AM275 */
 
 /* R5F0-0, R5F0-1, R5F1-0, R5F1-1 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10372)
 
 /* C7x-0*/
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10372)
 
 /* Wkp-R5*/
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10372)
 
 /* AM62PX */
 
 /* mcu-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10372)
 
 /* wkup-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
 
 /* AM62X*/
 
 /* R5F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10360, 10365, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10365, 10372)
 
 /* M4F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10372)
 
 /* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_a53_skip, 10360, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_a53_skip, 10372)
 
 /* Testcase execution list */
 const TestExecute_idList TestExecute_SkipTestIdMatrix[TEST_SOC_COUNT][TEST_CORE_COUNT] = {
@@ -448,6 +448,8 @@ static void TestDplTimer_setup_period_nsec_overrides_usec(void *args)
 static void TestDplTimer_setup_invalid_inputs_assert(void *args)
 {
     uint32_t baseAddr = 0U;
+    uint32_t status = 0U;
+    int32_t response = SystemP_SUCCESS;
 
     TimerP_Params params;
     TimerP_Params_init(&params);
@@ -459,8 +461,13 @@ static void TestDplTimer_setup_invalid_inputs_assert(void *args)
         params.periodInUsec = 1000U;
         params.periodInNsec = 0U;
         params.inputPreScaler = 1U;
-        DebugP_logInfo("Expect assert: baseAddr=0");
-        TimerP_setup(baseAddr, &params);
+        response = TimerP_setup(baseAddr, &params);
+        if(response != SystemP_FAILURE)
+        {
+            DebugP_logInfo("TimerP_setup: baseAddr= 0 test failed");
+            status |= (1 << 0);
+        }
+
     }
 
     /* 2) prescaler invalid (0 or !=1 for RTI) should assert */
@@ -469,8 +476,12 @@ static void TestDplTimer_setup_invalid_inputs_assert(void *args)
         params.periodInUsec = 1000U;
         params.periodInNsec = 0U;
         params.inputPreScaler = 0U; /* invalid */
-        DebugP_logInfo("Expect assert: prescaler=0");
-        TimerP_setup(baseAddr, &params);
+        response = TimerP_setup(baseAddr, &params);
+        if(response != SystemP_FAILURE)
+        {
+            DebugP_logInfo("TimerP_setup: prescaler= 0 test failed");
+            status |= (1 << 1);
+        }
     }
 
     /* 3) both period fields 0 should assert */
@@ -479,9 +490,14 @@ static void TestDplTimer_setup_invalid_inputs_assert(void *args)
         params.periodInUsec = 0U;
         params.periodInNsec = 0U; /* invalid */
         params.inputPreScaler = 1U;
-        DebugP_logInfo("Expect assert: both period fields = 0");
-        TimerP_setup(baseAddr, &params);
+        response = TimerP_setup(baseAddr, &params);
+        if(response != SystemP_FAILURE)
+        {
+            DebugP_logInfo("TimerP_setup: both period fields = 0 test failed");
+            status |= (1 << 2);
+        }
     }
+    TEST_ASSERT_EQUAL_UINT32(0U, status);
 }
 
 /**
@@ -2171,7 +2187,6 @@ static void TestDplTimer_isoverflowed_invalid_base(void *args)
     uint32_t ovf;
 
     baseAddr = 0U;
-    DebugP_logInfo("Expect assert: TimerP_isOverflowed with baseAddr=0");
     ovf = TimerP_isOverflowed(baseAddr);
     TEST_ASSERT_TRUE(ovf == (uint32_t)SystemP_FAILURE);
 }

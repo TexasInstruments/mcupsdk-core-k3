@@ -73,7 +73,7 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 /* AM62DX */
 
 /* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10360, 10372, 10376)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10360, 10372)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10360, 10372)
@@ -2047,10 +2047,12 @@ static void TestDplTimer_setup_boundary_values(void *args)
 static void TestDplTimer_start_invalid_base(void *args)
 {
     uint32_t baseAddr;
+    int32_t status = SystemP_SUCCESS;
 
     baseAddr = 0U;
-    DebugP_logInfo("Expect assert: TimerP_start with baseAddr=0");
-    TimerP_start(baseAddr);
+    status = TimerP_start(baseAddr);
+    
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, status);
 }
 
 /**
@@ -2070,7 +2072,7 @@ static void TestDplTimer_start_invalid_base(void *args)
 static void TestDplTimer_stop_invalid_base(void *args)
 {
     uint32_t baseAddr;
-    int32_t status;
+    int32_t status = SystemP_SUCCESS;
 
     baseAddr = 0U;
     status = TimerP_stop(baseAddr);
@@ -2097,9 +2099,9 @@ static void TestDplTimer_getcount_invalid_base(void *args)
     volatile uint32_t count;
 
     baseAddr = 0U;
-    DebugP_logInfo("Expect assert: TimerP_getCount with baseAddr=0");
     count = TimerP_getCount(baseAddr);
-    (void)count;
+
+    TEST_ASSERT_EQUAL_UINT32(0U, count);
 }
 
 /**
@@ -2121,9 +2123,9 @@ static void TestDplTimer_getreload_invalid_base(void *args)
     volatile uint32_t reload;
 
     baseAddr = 0U;
-    DebugP_logInfo("Expect assert: TimerP_getReloadCount with baseAddr=0");
     reload = TimerP_getReloadCount(baseAddr);
-    (void)reload;
+
+    TEST_ASSERT_EQUAL_UINT32(0U, reload);
 }
 
 /**
@@ -2142,10 +2144,12 @@ static void TestDplTimer_getreload_invalid_base(void *args)
 static void TestDplTimer_clearoverflow_invalid_base(void *args)
 {
     uint32_t baseAddr;
+    int32_t status = SystemP_SUCCESS;
 
     baseAddr = 0U;
-    DebugP_logInfo("Expect assert: TimerP_clearOverflowInt with baseAddr=0");
-    TimerP_clearOverflowInt(baseAddr);
+    status = TimerP_clearOverflowInt(baseAddr);
+
+    TEST_ASSERT_EQUAL_INT32(SystemP_FAILURE, status);
 }
 
 /**

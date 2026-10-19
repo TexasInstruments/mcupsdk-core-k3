@@ -74,11 +74,14 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 
 /* MCU */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10372)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10372)
 
 /* C7X */
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10372)
 
 /* R5 */
@@ -88,11 +91,14 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10372)
 
 /* MCU */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10372)
 
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10372)
 
 /* C7X */
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10372)
 
 /* R5 */
@@ -102,8 +108,10 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10372)
 
 /* R5F0-0, R5F0-1, R5F1-0, R5F1-1 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10372)
 
 /* C7x-0*/
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10372)
 
 /* Wkp-R5*/
@@ -113,8 +121,10 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10372)
 
 /* mcu-r5f */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10372)
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10372)
 
 /* wkup-r5f */
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
 
 /* AM62X*/
@@ -123,6 +133,7 @@ TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10365, 10372)
 
 /* M4F */
+TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10372)
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10372)
 
 /* A53 */

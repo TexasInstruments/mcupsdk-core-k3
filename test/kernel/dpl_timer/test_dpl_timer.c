@@ -72,97 +72,37 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 
 /* AM62DX */
 
-/* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_mcur5_skip, 10372)
-
-/* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_a53_skip, 10372)
-
-/* C7X */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_c7x_skip, 10372)
-
 /* R5 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10372)
 
 /* AM62AX */
-
-/* MCU */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_mcur5_skip, 10372)
-
-/* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_a53_skip, 10372)
-
-/* C7X */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_c7x_skip, 10372)
 
 /* R5 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10372)
 
 /* AM275 */
 
-/* R5F0-0, R5F0-1, R5F1-0, R5F1-1 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_r5f_skip, 10372)
-
-/* C7x-0*/
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_c7x_0_skip, 10372)
-
 /* Wkp-R5*/
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10372)
 
-/* AM62PX */
-
-/* mcu-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_mcur5_skip, 10372)
-
-/* wkup-r5f */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62px_wkupr5_skip, 10372)
 
 /* AM62X*/
 
 /* R5F */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10365, 10372)
 
-/* M4F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10372)
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_m4f_skip, 10372)
-
 /* A53 */
 TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_a53_skip, 10372)
 
 /* Testcase execution list */
 const TestExecute_idList TestExecute_SkipTestIdMatrix[TEST_SOC_COUNT][TEST_CORE_COUNT] = {
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62DX, TEST_CORE_IDX_MCU_R5F0, TestDplTimer_am62dx_mcur5_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62DX, TEST_CORE_IDX_A53, TestDplTimer_am62dx_a53_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62DX, TEST_CORE_IDX_C7X, TestDplTimer_am62dx_c7x_skip),
     TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62DX, TEST_CORE_IDX_R5F0, TestDplTimer_am62dx_r5_skip),
 
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62AX, TEST_CORE_IDX_MCU_R5F0, TestDplTimer_am62ax_mcur5_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62AX, TEST_CORE_IDX_A53, TestDplTimer_am62ax_a53_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62AX, TEST_CORE_IDX_C7X, TestDplTimer_am62ax_c7x_skip),
     TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62AX, TEST_CORE_IDX_R5F0, TestDplTimer_am62ax_r5_skip),
 
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F0_0, TestDplTimer_am275_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F0_1, TestDplTimer_am275_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F1_0, TestDplTimer_am275_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F1_1, TestDplTimer_am275_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_C75_0, TestDplTimer_am275_c7x_0_skip),
     TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F0, TestDplTimer_am275_wkp_r5_skip),
 
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62PX, TEST_CORE_IDX_MCU_R5F0, TestDplTimer_am62px_mcur5_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62PX, TEST_CORE_IDX_R5F0, TestDplTimer_am62px_wkupr5_skip),
-
     TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62X, TEST_CORE_IDX_R5F0, TestDplTimer_am62x_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62X, TEST_CORE_IDX_M4F0, TestDplTimer_am62x_m4f_skip),
     TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62X, TEST_CORE_IDX_A53, TestDplTimer_am62x_a53_skip),
 };
 

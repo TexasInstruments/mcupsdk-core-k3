@@ -391,7 +391,7 @@ TEST_EXECUTE_SKIP_IDS(am275x_r5fss1_1_skip_instance_6, 8944, 11621, 11633, 11634
 TEST_EXECUTE_SKIP_IDS(am275x_r5fss1_1_skip_instance_7, 8944, 11621, 11633, 11634)
 
 /* C75 */
-TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip, 1116, 1117, 1304, 1305, 8919, 8959, 8990, 8992, 8928, 9971, 9972, 9973, 9974, 9975, 9976, 9977, 9978, 10112, 10113, 10114)
+TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip, 1116, 1117, 1304, 1305, 8919, 8928, 8959, 8990, 8992, 9971, 9972, 9973, 9974, 9975, 9976, 9977, 9978, 10113, 10114)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance_1, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance_2, 8944, 11621, 11633, 11634)
@@ -400,7 +400,7 @@ TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance_4, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance_5, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_0_skip_instance_6, 8944, 11621, 11633, 11634)
 
-TEST_EXECUTE_SKIP_IDS(am275x_c75_1_skip, 1116, 1117, 1304, 1305, 8919, 8959, 8990, 8992, 8928, 9971, 9972, 9973, 9974, 9975, 9976, 9977, 9978, 10112, 10113, 10114)
+TEST_EXECUTE_SKIP_IDS(am275x_c75_1_skip, 1116, 1117, 1304, 1305, 8919, 8928, 8959, 8990, 8992, 9971, 9972, 9973, 9974, 9975, 9976, 9977, 9978, 10113, 10114)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_1_skip_instance, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_1_skip_instance_1, 8944, 11621, 11633, 11634)
 TEST_EXECUTE_SKIP_IDS(am275x_c75_1_skip_instance_2, 8944, 11621, 11633, 11634)
@@ -1412,7 +1412,8 @@ void tearDown(void)
  * Test Steps:
  * 1. Initialize UART test parameters for each test case.
  * 2. Run all single-threaded UART API validation tests using RUN_TEST.
- * 3. Print test status messages over UART.
+ * 3. Skip negative and fault-injection tests if no non-debug UART is available.
+ * 4. Print test status messages over UART.
  *
  * @param[in] None
  *
@@ -1424,6 +1425,7 @@ static void TestUart_stTestcase(void)
     UART_TestParams uartInitParams = {0};
 
 #if (TEST_UART_RUN_FULL_SUITE == 1U)
+    uint8_t instanceNumNegativeTest = CONFIG_UART_NUM_INSTANCES;
 #if !(defined(CPU_A53))
     uint8_t instanceNum = CONFIG_UART1;
 #else
@@ -1452,6 +1454,12 @@ static void TestUart_stTestcase(void)
             /* Skip debug UART instance to avoid conflicts */
             continue;
         }
+
+        if (instanceNumNegativeTest == CONFIG_UART_NUM_INSTANCES)
+        {
+            instanceNumNegativeTest = instanceNum;
+        }
+
         DebugP_log("UART Instance %d Testcases\r\n", instanceNum);
         TestUart_paramsInit(&uartInitParams, 8924, instanceNum);
         TEST_EXECUTE_TEST_CASE(TestUart_uartOpenUartInstances, 8924, &uartInitParams, instanceNum);
@@ -1493,9 +1501,14 @@ static void TestUart_stTestcase(void)
 
     /* Negative Testcase */
 
-    /* Negative testcase is done on CONFIG_UART2 */
+    if (instanceNumNegativeTest == CONFIG_UART_NUM_INSTANCES)
+    {
+        DebugP_log("Skipping UART negative and fault-injection tests: no non-debug UART instance available.\r\n");
+        return;
+    }
 
-    instanceNum = CONFIG_UART2;
+    /* Use the first non-debug UART selected by the functional tests. */
+    instanceNum = instanceNumNegativeTest;
 
     /*Test for UART_open*/
     TestUart_paramsInit(&uartInitParams, 8918, instanceNum);
@@ -7748,7 +7761,7 @@ static void TestUart_uartWritePollingTimeoutElapsed(void *args)
 
         transferOK = UART_write(uartHandle, &trans);
 
-        if (baseAddr != 0U)
+        if (baseAddr != 0)
         {
             UART_disableLoopbackMode(baseAddr);
         }

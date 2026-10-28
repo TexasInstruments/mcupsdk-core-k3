@@ -9,7 +9,7 @@ function effectiveDefault(inst, pin, cfgName) {
 
 exports = {
 	/* deprecated: absorbs old .syscfg values without writing them back.
-	 * interfaceName: injected by parent; nonSerializable/hidden (not user-facing). */
+	 * interfaceName: injected by parent; nonSerializable/hidden (not user-facing).*/
 	config: [
 		{
 			name: "$assign",
@@ -45,18 +45,27 @@ exports = {
 			default: "{}",
 			nonSerializable: true,
 			hidden: true,
-		}
+		},
+		{
+			name: "interfaceTypeName",
+			default: "",
+			nonSerializable: true,
+			hidden: true,
+		},
 	],
 
 	moduleInstances: (inst) => {
 		if (!inst.interfaceName) return [];
 
-		const interfaceData = system.deviceData.interfaces[inst.interfaceName];
+		/* Use interfaceTypeName for device-data lookup when the legacy child name
+		 * (interfaceName) differs from the actual interface type, e.g. "RGMII1" vs "RGMII". */
+		const ifaceType = inst.interfaceTypeName || inst.interfaceName;
+		const interfaceData = system.deviceData.interfaces[ifaceType];
 		if (!interfaceData) return [];
 
 		let common = system.getScript("/common");
 		/* All pins (not just use-case pins): old files may set any pin. */
-		let pins = common.getInterfacePins(inst.interfaceName);
+		let pins = common.getInterfacePins(ifaceType);
 
 		return pins.map(pin => {
 			let args = { $name: inst.$name + "_" + pin.name };
@@ -74,7 +83,8 @@ exports = {
 		/* Nothing to forward if no legacy data was set. */
 		if (!inst.$assign && !inst.$suggestSolution && !inst.$assignAllowConflicts) return;
 
-		const interfaceData = system.deviceData.interfaces[inst.interfaceName];
+		const ifaceType = inst.interfaceTypeName || inst.interfaceName;
+		const interfaceData = system.deviceData.interfaces[ifaceType];
 		if (!interfaceData) return;
 
 		function getPeripheral() {
@@ -86,7 +96,7 @@ exports = {
 		}
 
 		const pinmuxInst = inst.$ownedBy[inst.interfaceName+"_pinmux"];
-		const pins = Object.values(interfaceData.interfacePins);
+		const pins = Object.values(system.deviceData.interfaces[ifaceType].interfacePins);
 
 		/* Phase 1: BUFF_TYPE must be set before pin assignments — a filter change
 		 * after $assign triggers re-solve and can reject assignments already made. */

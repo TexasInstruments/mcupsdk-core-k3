@@ -193,6 +193,8 @@ const example_file_list = [
     "source/networking/enet/core/examples/tsn/aafpcmtalker_app/.project/project.js",
     "source/networking/enet/core/examples/tsn/aafpcm_audio_demo/auto_amplifier/.project/project.js",
     "source/networking/enet/core/examples/tsn/aafpcm_audio_demo/central_compute/.project/project.js",
+    "source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_master/.project/project.js",
+    "source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave/.project/project.js",
     "source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/auto_amplifier/.project/project.js",
     "source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/central_compute/.project/project.js",
     "source/networking/enet/core/examples/tsn/aes3_aaf/aes3_aaflistener_app/.project/project_am275x.js",

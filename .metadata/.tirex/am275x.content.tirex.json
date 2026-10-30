@@ -5599,6 +5599,40 @@
             "example"
         ],
         "resourceSubClass": [
+            "example.gettingstarted"
+        ],
+        "description": "USB CDC echo example using the AM275x Synopsys USB device driver and TinyUSB. CPU is R5FSS0-0 running FREERTOS.",
+        "name": "usb_cdc_echo",
+        "location": "../../examples/drivers/usb/device/usb_cdc_echo/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "AUDIO-AM275-EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "drivers",
+            "usb",
+            "device",
+            "usb_cdc_echo",
+            "r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
             "example.general"
         ],
         "description": "A Watchdog non reset mode example. This example generates NMI. CPU is WKUP-R5FSS0-0 running FREERTOS.",

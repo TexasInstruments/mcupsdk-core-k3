@@ -151,14 +151,6 @@ int32_t USB_socInit(uint32_t instNum, USB_HwAttrs *hwAttrs, USB_Object *obj)
 
     if (status == SystemP_SUCCESS)
     {
-        status = SOC_moduleClockEnable(TISCI_DEV_MAIN_USB0_ISO_VD, 1);
-
-        /* Enable USB module clock using instance-specific TISCI device ID */
-        status = SOC_moduleClockEnable(hwAttrs->tisciDevId, 1);
-    }
-
-    if (status == SystemP_SUCCESS)
-    {
         /* Configure bus clock (250 MHz) if needed - using instance-specific TISCI IDs */
         status = Sciclient_pmGetModuleClkFreq(
             hwAttrs->tisciDevId,
@@ -169,16 +161,7 @@ int32_t USB_socInit(uint32_t instNum, USB_HwAttrs *hwAttrs, USB_Object *obj)
 
         if (status == SystemP_SUCCESS && currentFreq != USB_BUS_CLOCK_HZ)
         {
-            status = SOC_moduleSetClockFrequency(
-                hwAttrs->tisciDevId,
-                hwAttrs->tisciClkBus,
-                USB_BUS_CLOCK_HZ
-            );
-
-            if (status != SystemP_SUCCESS)
-            {
-                DebugP_logError("USB_socInit: Failed to set bus clock to 250MHz\r\n");
-            }
+            DebugP_logError("USB_socInit: Failed to set bus clock to 250MHz\r\n");
         }
     }
 
@@ -192,14 +175,10 @@ int32_t USB_socInit(uint32_t instNum, USB_HwAttrs *hwAttrs, USB_Object *obj)
             &currentFreq,
             SystemP_WAIT_FOREVER
         );
-
+        
         if (status == SystemP_SUCCESS && currentFreq != USB_PHY_REF_CLOCK_HZ)
         {
-            status = SOC_moduleSetClockFrequency(
-                hwAttrs->tisciDevId,
-                hwAttrs->tisciClkPhyRef,
-                USB_PHY_REF_CLOCK_HZ
-            );
+            DebugP_logError("USB_socInit: Failed to set PHY reference clock to 25MHz\r\n");
         }
     }
 

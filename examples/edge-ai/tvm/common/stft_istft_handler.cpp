@@ -129,6 +129,15 @@ static int32_t handle_stft_analyze(struct stft_istft_msg *req,
         return SystemP_FAILURE;
     }
 
+    /* clear_state: ARM marks the first STFT message of a new stream (e.g. the same
+     * model run again). Clear the overlap state left by the previous run; the graph
+     * itself is kept. A model change does not need this: it rebuilds the graph,
+     * which zeroes the state anyway. */
+    if (req->clear_state != 0U && gPreGraph != NULL)
+    {
+        gStftProcessor.reset_stft_state();
+    }
+
     if (gPreGraph == NULL)
     {
     /* After a model switch and re-activation the arena is reset, so this path
@@ -258,6 +267,13 @@ static int32_t handle_istft_synthesize(struct stft_istft_msg *req,
     resp->hdr.status = C7X_STATUS_ERR_GENERIC;
     resp->input_frame = 0;
     return SystemP_FAILURE;
+  }
+
+  /* clear_state: first ISTFT message of a new stream - clear the overlap-add state
+   * left by the previous run (see handle_stft_analyze). */
+  if (req->clear_state != 0U && gPostGraph != NULL)
+  {
+    gStftProcessor.reset_istft_state();
   }
 
   if (gPostGraph == NULL)

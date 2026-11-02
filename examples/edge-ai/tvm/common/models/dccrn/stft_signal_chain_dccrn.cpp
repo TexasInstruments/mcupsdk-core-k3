@@ -127,6 +127,13 @@ static SignalChainArenaState g_dccrn_istft_arena;
 
 void *StftSignalChainDCCRN::create_pre_graph(int16_t *input_addr)
 {
+    if (!signal_chain_size_ok("DCCRN STFT scratch", DCCRN_STFT_SCRATCH_ELEMS * sizeof(float),
+            TISP::AUDIOLIB::Stft<float>::calcScratchSize(DCCRN_FFT_SIZE, DCCRN_HOP_SIZE, DCCRN_INPUT_SAMPLES, DCCRN_NUM_CHANNELS) * sizeof(float)) ||
+        !signal_chain_size_ok("DCCRN STFT state", DCCRN_STFT_STATE_BYTES,
+            TISP::AUDIOLIB::Stft<float>::calcOverlapBufSize(DCCRN_FFT_SIZE, DCCRN_HOP_SIZE, DCCRN_INPUT_SAMPLES) * DCCRN_NUM_CHANNELS * sizeof(float)))
+    {
+        return NULL;
+    }
     if (!signal_chain_arena_ensure(&g_dccrn_stft_arena, kDccrnStftSpecs, DCCRN_STFT_NUM_BUFS, "STFT"))
     {
         return NULL;
@@ -176,6 +183,13 @@ void *StftSignalChainDCCRN::create_pre_graph(int16_t *input_addr)
 
 void *StftSignalChainDCCRN::create_post_graph(float *model_out)
 {
+    if (!signal_chain_size_ok("DCCRN ISTFT scratch", DCCRN_ISTFT_SCRATCH_ELEMS * sizeof(float),
+            TISP::AUDIOLIB::Istft<float>::calcScratchSize(DCCRN_FFT_SIZE, DCCRN_NUM_WINDOWS, DCCRN_NUM_CHANNELS) * sizeof(float)) ||
+        !signal_chain_size_ok("DCCRN ISTFT OLA state", DCCRN_ISTFT_OLA_BYTES,
+            TISP::AUDIOLIB::Istft<float>::calcOlaBufSize(DCCRN_FFT_SIZE, DCCRN_HOP_SIZE) * DCCRN_NUM_CHANNELS * sizeof(float)))
+    {
+        return NULL;
+    }
     if (!signal_chain_arena_ensure(&g_dccrn_istft_arena, kDccrnIstftSpecs, DCCRN_ISTFT_NUM_BUFS, "ISTFT"))
     {
         return NULL;
@@ -300,6 +314,18 @@ static int16_t *dccrn_get_postprocess_buf(void)
     return DCCRN_ISTFT_OUTPUT_ADDR;
 }
 
+static void dccrn_reset_stft_state(void)
+{
+    /* New stream: clear the STFT overlap state left by the previous run. */
+    memset(STFT_STATE_ADDR, 0, DCCRN_STFT_STATE_BYTES);
+}
+
+static void dccrn_reset_istft_state(void)
+{
+    /* New stream: clear the ISTFT overlap-add state left by the previous run. */
+    memset(ISTFT_OLA_ADDR, 0, DCCRN_ISTFT_OLA_BYTES);
+}
+
 static void dccrn_reset_arenas(void)
 {
     /* Reset both arenas so the next DCCRN activation re-partitions its
@@ -328,7 +354,9 @@ static const SignalChainOps kDccrnOps =
     .delete_post_graph = dccrn_delete_post_graph,
     .get_preprocess_buf = dccrn_get_preprocess_buf,
     .get_postprocess_buf = dccrn_get_postprocess_buf,
-    .reset_arenas = dccrn_reset_arenas
+    .reset_arenas = dccrn_reset_arenas,
+    .reset_stft_state = dccrn_reset_stft_state,
+    .reset_istft_state = dccrn_reset_istft_state
 };
 
 extern "C" const SignalChainOps *dccrn_get_ops(void)

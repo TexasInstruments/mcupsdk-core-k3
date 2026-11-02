@@ -101,3 +101,14 @@ void signal_chain_arena_reset_ready(SignalChainArenaState *state)
     state->ready = false;
     arena_reset(&state->arena);
 }
+
+bool signal_chain_size_ok(const char *what, uint32_t defined_bytes, uint32_t needed_bytes)
+{
+    if (defined_bytes >= needed_bytes)
+    {
+        return true;
+    }
+    DebugP_log("[ARENA] ERROR: %s too small: defined %u bytes, library needs %u bytes\r\n",
+               what, defined_bytes, needed_bytes);
+    return false;
+}

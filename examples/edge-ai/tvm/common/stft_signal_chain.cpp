@@ -145,3 +145,21 @@ void StftSignalChain::reset_arenas()
         ops->reset_arenas();
     }
 }
+
+void StftSignalChain::reset_stft_state()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->reset_stft_state)
+    {
+        ops->reset_stft_state();
+    }
+}
+
+void StftSignalChain::reset_istft_state()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->reset_istft_state)
+    {
+        ops->reset_istft_state();
+    }
+}

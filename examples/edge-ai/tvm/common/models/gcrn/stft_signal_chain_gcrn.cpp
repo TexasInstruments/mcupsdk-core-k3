@@ -125,6 +125,13 @@ static SignalChainArenaState g_gcrn_istft_arena;
  * in fftlib. */
 void *StftSignalChainGCRN::create_pre_graph(int16_t *input_addr)
 {
+    if (!signal_chain_size_ok("GCRN STFT scratch", GCRN_STFT_SCRATCH_ELEMS * sizeof(float),
+            TISP::AUDIOLIB::Stft<float>::calcScratchSize(GCRN_FFT_SIZE, GCRN_HOP_SIZE, GCRN_INPUT_SAMPLES, GCRN_NUM_CHANNELS) * sizeof(float)) ||
+        !signal_chain_size_ok("GCRN STFT state", GCRN_STFT_STATE_BYTES,
+            TISP::AUDIOLIB::Stft<float>::calcOverlapBufSize(GCRN_FFT_SIZE, GCRN_HOP_SIZE, GCRN_INPUT_SAMPLES) * GCRN_NUM_CHANNELS * sizeof(float)))
+    {
+        return NULL;
+    }
    if (!signal_chain_arena_ensure(&g_gcrn_stft_arena, kGcrnStftSpecs, GCRN_STFT_NUM_BUFS, "STFT"))
    {
       return NULL;
@@ -193,6 +200,13 @@ void *StftSignalChainGCRN::create_pre_graph(int16_t *input_addr)
  * the new opVec (empty/partial if errorCtx already failed); never NULL. */
 void *StftSignalChainGCRN::create_post_graph(float *model_out)
 {
+    if (!signal_chain_size_ok("GCRN ISTFT scratch", GCRN_ISTFT_SCRATCH_ELEMS * sizeof(float),
+            TISP::AUDIOLIB::Istft<float>::calcScratchSize(GCRN_FFT_SIZE, GCRN_NUM_WINDOWS, GCRN_NUM_CHANNELS) * sizeof(float)) ||
+        !signal_chain_size_ok("GCRN ISTFT OLA state", GCRN_ISTFT_OLA_BYTES,
+            TISP::AUDIOLIB::Istft<float>::calcOlaBufSize(GCRN_FFT_SIZE, GCRN_HOP_SIZE) * GCRN_NUM_CHANNELS * sizeof(float)))
+    {
+        return NULL;
+    }
    if (!signal_chain_arena_ensure(&g_gcrn_istft_arena, kGcrnIstftSpecs, GCRN_ISTFT_NUM_BUFS, "ISTFT"))
    {
       return NULL;
@@ -342,6 +356,18 @@ static int16_t *gcrn_get_postprocess_buf(void)
     return GCRN_ISTFT_OUTPUT_ADDR;
 }
 
+static void gcrn_reset_stft_state(void)
+{
+    /* New stream: clear the STFT overlap state left by the previous run. */
+    memset(STFT_STATE_ADDR, 0, GCRN_STFT_STATE_BYTES);
+}
+
+static void gcrn_reset_istft_state(void)
+{
+    /* New stream: clear the ISTFT overlap-add state left by the previous run. */
+    memset(ISTFT_OLA_ADDR, 0, GCRN_ISTFT_OLA_BYTES);
+}
+
 static void gcrn_reset_arenas(void)
 {
     /* Reset both arenas so the next GCRN activation re-partitions its
@@ -370,7 +396,9 @@ static const SignalChainOps kGcrnOps =
     .delete_post_graph = gcrn_delete_post_graph,
     .get_preprocess_buf = gcrn_get_preprocess_buf,
     .get_postprocess_buf = gcrn_get_postprocess_buf,
-    .reset_arenas = gcrn_reset_arenas
+    .reset_arenas = gcrn_reset_arenas,
+    .reset_stft_state = gcrn_reset_stft_state,
+    .reset_istft_state = gcrn_reset_istft_state
 };
 
 extern "C" const SignalChainOps *gcrn_get_ops(void)

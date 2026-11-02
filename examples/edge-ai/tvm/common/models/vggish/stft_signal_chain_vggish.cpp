@@ -91,6 +91,13 @@ static SignalChainArenaState g_vggish_stft_arena;
 
 void *StftSignalChainVGGISH::create_pre_graph(int16_t *input_addr)
 {
+  if (!signal_chain_size_ok("VGGISH STFT scratch", VGGISH_STFT_SCRATCH_ELEMS * sizeof(float),
+        TISP::AUDIOLIB::LogMelSpectrum<float>::calcScratchSize(VGGISH_FFT_SIZE, VGGISH_HOP_SIZE, VGGISH_INPUT_SAMPLES, VGGISH_MEL_BINS, VGGISH_NUM_CHANNELS) * sizeof(float)) ||
+      !signal_chain_size_ok("VGGISH STFT state", VGGISH_STFT_STATE_BYTES,
+        TISP::AUDIOLIB::LogMelSpectrum<float>::calcOverlapBufSize(VGGISH_FFT_SIZE, VGGISH_HOP_SIZE, VGGISH_INPUT_SAMPLES) * VGGISH_NUM_CHANNELS * sizeof(float)))
+  {
+    return NULL;
+  }
   /* One-time arena initialization on first call; cached thereafter */
   if (!signal_chain_arena_ensure(&g_vggish_stft_arena, kVggishStftSpecs, VGGISH_STFT_NUM_BUFS, "VGGISH STFT"))
   {
@@ -194,6 +201,12 @@ static float *vggish_get_preprocess_buf(void)
 {
     return STFT_OUT_ADDR;
 }
+static void vggish_reset_stft_state(void)
+{
+    /* New stream: clear the STFT overlap state left by the previous run. */
+    memset(STFT_STATE_ADDR, 0, VGGISH_STFT_STATE_BYTES);
+}
+
 static void vggish_reset_arenas(void)
 {
     /* VGGish is analysis-only: only the STFT arena needs to be reset. */
@@ -220,7 +233,9 @@ static const SignalChainOps kVggishOps =
     .delete_post_graph = NULL,      /* Analysis-only */
     .get_preprocess_buf = vggish_get_preprocess_buf,
     .get_postprocess_buf = NULL,    /* Output is preprocess_buf (log-mel spectrogram) */
-    .reset_arenas = vggish_reset_arenas
+    .reset_arenas = vggish_reset_arenas,
+    .reset_stft_state = vggish_reset_stft_state,
+    .reset_istft_state = NULL
 };
 
 extern "C" const SignalChainOps *vggish_get_ops(void)

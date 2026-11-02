@@ -46,6 +46,14 @@ struct stft_istft_msg
     uint32_t output_buffer;
     uint32_t input_frame;
     uint32_t output_frame;
+    uint32_t clear_state;    /* 1 = first message of a new stream for the same model
+                              * (e.g. the model is run again): the DSP clears the STFT
+                              * overlap state (STFT message) or the ISTFT overlap-add
+                              * state (ISTFT message) before processing, so the new run
+                              * does not start with the previous run's audio. Set it on
+                              * the first STFT and the first ISTFT message of every new
+                              * stream, 0 on all other messages. Not needed on a model
+                              * change: the graphs are rebuilt and the state is cleared. */
 };
 
 /* RPMsg handlers for STFT/ISTFT processing (in stft_istft_handler.cpp) */

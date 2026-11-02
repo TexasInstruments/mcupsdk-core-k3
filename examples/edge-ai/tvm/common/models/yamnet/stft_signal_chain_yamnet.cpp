@@ -92,6 +92,13 @@ static SignalChainArenaState g_yamnet_stft_arena;
 
 void *StftSignalChainYAMNET::create_pre_graph(int16_t *input_addr)
 {
+  if (!signal_chain_size_ok("YAMNET STFT scratch", YAMNET_STFT_SCRATCH_ELEMS * sizeof(float),
+        TISP::AUDIOLIB::LogMelSpectrum<float>::calcScratchSize(YAMNET_FFT_SIZE, YAMNET_HOP_SIZE, YAMNET_INPUT_SAMPLES, YAMNET_MEL_BINS, YAMNET_NUM_CHANNELS) * sizeof(float)) ||
+      !signal_chain_size_ok("YAMNET STFT state", YAMNET_STFT_STATE_BYTES,
+        TISP::AUDIOLIB::LogMelSpectrum<float>::calcOverlapBufSize(YAMNET_FFT_SIZE, YAMNET_HOP_SIZE, YAMNET_INPUT_SAMPLES) * YAMNET_NUM_CHANNELS * sizeof(float)))
+  {
+    return NULL;
+  }
     /* One-time arena initialization on first call; cached thereafter */
     if (!signal_chain_arena_ensure(&g_yamnet_stft_arena, kYamnetStftSpecs, YAMNET_STFT_NUM_BUFS, "YAMNET STFT"))
     {
@@ -193,6 +200,12 @@ static float *yamnet_get_preprocess_buf(void)
 {
     return STFT_OUTPUT_ADDR;
 }
+static void yamnet_reset_stft_state(void)
+{
+    /* New stream: clear the STFT overlap state left by the previous run. */
+    memset(STFT_STATE_ADDR, 0, YAMNET_STFT_STATE_BYTES);
+}
+
 static void yamnet_reset_arenas(void)
 {
     /* YAMNet is analysis-only: only the STFT arena needs to be reset. */
@@ -219,7 +232,9 @@ static const SignalChainOps kYamnetOps =
     .delete_post_graph = NULL,      /* Analysis-only */
     .get_preprocess_buf = yamnet_get_preprocess_buf,
     .get_postprocess_buf = NULL,    /* Output is preprocess_buf (log-mel spectrogram) */
-    .reset_arenas = yamnet_reset_arenas
+    .reset_arenas = yamnet_reset_arenas,
+    .reset_stft_state = yamnet_reset_stft_state,
+    .reset_istft_state = NULL
 };
 
 extern "C" const SignalChainOps *yamnet_get_ops(void)

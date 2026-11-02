@@ -76,7 +76,9 @@
 #define VGGISH_power            (2)
 #define VGGISH_log              (1e-9f)
 /* Scratch capacities in float elements for the STFT  nodes used here. */
-#define VGGISH_STFT_SCRATCH_ELEMS (3608)
+/* = LogMelSpectrum<float>::calcScratchSize(1024, 512, 512, 64, 1); a smaller value overflows
+ * into the mel filterbank buffer that follows in the arena. */
+#define VGGISH_STFT_SCRATCH_ELEMS (3680)
 
 
 /* Per-block element counts used by the analysis and synthesis buffers. */

@@ -78,7 +78,8 @@
 
 /* Scratch capacities in float elements for the STFT and ISTFT nodes used here. */
 #define GTCRN_STFT_SCRATCH_ELEMS (1024)
-#define GTCRN_ISTFT_SCRATCH_ELEMS (2048)
+/* = Istft<float>::calcScratchSize(512, 1, 1) */
+#define GTCRN_ISTFT_SCRATCH_ELEMS (2050)
 
 /* Per-block element counts used by the analysis and synthesis buffers. */
 #define GTCRN_SPEC_ELEMS (GTCRN_NUM_WINDOWS * GTCRN_OUT_BINS)  /* Frame-major spectrum storage */

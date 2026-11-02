@@ -154,6 +154,10 @@ public:
      * the new ARM-provided buffer instead of reusing stale addresses.
      */
     void reset_arenas();
+
+    /** Clear the STFT overlap / ISTFT overlap-add state of the active model (new run). */
+    void reset_stft_state();
+    void reset_istft_state();
 };
 
 #ifdef __cplusplus

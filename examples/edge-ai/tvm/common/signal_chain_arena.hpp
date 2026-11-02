@@ -89,4 +89,12 @@ bool signal_chain_arena_ensure(SignalChainArenaState *state, const ArenaBufferSp
  */
 void signal_chain_arena_reset_ready(SignalChainArenaState *state);
 
+/**
+ * Guard against a hand-typed buffer size going stale: returns true when
+ * `defined_bytes` covers `needed_bytes` (the library's own calc*Size() result).
+ * Otherwise logs the shortfall under `what` and returns false, so the caller can
+ * refuse to build the graph instead of overrunning into the next arena buffer.
+ */
+bool signal_chain_size_ok(const char *what, uint32_t defined_bytes, uint32_t needed_bytes);
+
 #endif /* SIGNAL_CHAIN_ARENA_HPP */

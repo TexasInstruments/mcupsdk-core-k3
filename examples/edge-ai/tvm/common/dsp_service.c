@@ -137,6 +137,9 @@ void dsp_service_run(void)
             continue;
         }
 
+        /* Zero the bytes not sent, so a shorter (older) message reads 0 in newer fields */
+        memset(&gDspRecvBuf[recvMsgSize], 0, C7X_MAX_MSG_SIZE - recvMsgSize);
+
         /* Process message */
         struct c7x_msg_hdr *reqHdr = (struct c7x_msg_hdr *)gDspRecvBuf;
         struct c7x_msg_hdr *respHdr = (struct c7x_msg_hdr *)gDspSendBuf;

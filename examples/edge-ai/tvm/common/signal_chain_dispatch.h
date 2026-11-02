@@ -90,6 +90,12 @@ typedef struct
      * ARM-provided buffer (fixes stale addresses on model round-trip).
      * Called by stft_deinit() while this model is still the active one. */
     void     (*reset_arenas)(void);
+
+    /* New-stream reset: clear the STFT overlap state / ISTFT overlap-add state
+     * left over from the previous run, without recreating graphs.
+     * reset_istft_state is NULL for analysis-only models. */
+    void     (*reset_stft_state)(void);
+    void     (*reset_istft_state)(void);
 } SignalChainOps;
 
 /* ============================================================================

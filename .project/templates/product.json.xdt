@@ -32,6 +32,9 @@
         "/drivers/drivers",
         "/fs/fs",
         "/kernel/dpl",
+% if((args.device == "am275x") || isDevelopmentMode) {
+        "/middleware/middleware",
+% }
 % if((args.device == "am62x") || (args.device == "am62ax") ||  (args.device == "am62px") || (args.device == "am62dx") || (args.device == "am275x") || (args.device == "am62lx") || isDevelopmentMode) {
         "/networking/networking",
 % }

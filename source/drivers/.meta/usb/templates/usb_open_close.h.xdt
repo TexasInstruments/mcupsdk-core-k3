@@ -1,0 +1,16 @@
+%%{
+    let common = system.getScript("/common");
+    let module = system.modules['/drivers/usb/usb'];
+%%}
+
+/*
+ * USB
+ */
+#include <usb.h>
+
+/* USB Driver handles */
+extern USB_Handle gUsbHandle[CONFIG_USB_NUM_INSTANCES];
+
+/* USB Driver open/close functions */
+void Drivers_usbOpen(void);
+void Drivers_usbClose(void);

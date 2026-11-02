@@ -1,0 +1,14 @@
+%%{
+    let common = system.getScript("/common");
+    let module = system.modules['/drivers/usb/usb'];
+%%}
+/*
+ * USB
+ */
+
+/* USB instance configuration */
+#define CONFIG_USB_NUM_INSTANCES (`module.$instances.length`U)
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+#define `instance.$name.toUpperCase()` (`i`U)
+% }

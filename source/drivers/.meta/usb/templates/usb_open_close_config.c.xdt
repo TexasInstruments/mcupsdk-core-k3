@@ -1,0 +1,102 @@
+%%{
+    let common = system.getScript("/common");
+    let module = system.modules['/drivers/usb/usb'];
+%%}
+
+/*
+ * USB
+ */
+
+ #include "tusb.h"
+
+/* USB Driver handles */
+USB_Handle gUsbHandle[CONFIG_USB_NUM_INSTANCES];
+
+void Drivers_usbOpen(void)
+{
+    uint32_t instCnt;
+    int32_t  status = SystemP_SUCCESS;
+
+    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
+    {
+        gUsbHandle[instCnt] = NULL;   /* Init to NULL so that we can exit gracefully */
+    }
+
+    /* Open all instances */
+    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
+    {
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+    % let config = module.getInstanceConfig(instance);
+    % // Determine device class based on enabled TinyUSB classes
+    % let deviceClass = "USB_CLASS_CDC"; // Default
+    % if (instance.usbStack === "TINYUSB" && instance.tinyusb) {
+    %     // Count enabled classes to detect composite device
+    %     let enabledClasses = [];
+    %     if (instance.tinyusb.enableCDC) enabledClasses.push("CDC");
+    %     if (instance.tinyusb.enableAudio) enabledClasses.push("Audio");
+    %     if (instance.tinyusb.enableDFU) enabledClasses.push("DFU");
+    %
+    %     // Use MISC class for composite devices (multiple classes enabled)
+    %     if (enabledClasses.length > 1) {
+    %         deviceClass = "USB_CLASS_MISC"; // Composite device
+    %     } else if (instance.tinyusb.enableCDC) {
+    %         deviceClass = "USB_CLASS_CDC";
+    %     } else if (instance.tinyusb.enableAudio) {
+    %         deviceClass = "USB_CLASS_AUDIO";
+    %     } else if (instance.tinyusb.enableDFU) {
+    %         deviceClass = "USB_CLASS_VENDOR"; // DFU uses vendor class
+    %     }
+    % }
+        /* `instance.$name` */
+        if(instCnt == `instance.$name`)
+        {
+            USB_Params params;
+
+            USB_Params_init(&params);
+            params.transferMode = `instance.transferMode`;
+            params.deviceClass = `deviceClass`;
+            params.speed = `instance.speed`;
+            params.vendorId = `instance.vendorId`;
+            params.productId = `instance.productId`;
+            params.manufacturer = "`instance.manufacturer`";
+            params.product = "`instance.product`";
+            params.serialNumber = "`instance.serialNumber`";
+
+            gUsbHandle[instCnt] = USB_open(`instance.$name`, &params);
+            if(NULL == gUsbHandle[instCnt])
+            {
+                DebugP_logError("USB open failed for instance %d !!!\r\n", instCnt);
+                status = SystemP_FAILURE;
+                break;
+            }
+        }
+% }
+    }
+
+    if(SystemP_FAILURE == status)
+    {
+        Drivers_usbClose();   /* Exit gracefully */
+    }
+
+    tusb_init();
+
+    return;
+}
+
+void Drivers_usbClose(void)
+{
+    uint32_t instCnt;
+
+    /* Close all instances that are open */
+    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
+    {
+        if(gUsbHandle[instCnt] != NULL)
+        {
+            USB_close(gUsbHandle[instCnt]);
+            gUsbHandle[instCnt] = NULL;
+        }
+    }
+
+    return;
+}

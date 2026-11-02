@@ -65,6 +65,9 @@ const driverVer = {
     "udma": {
         version: "v0",
     },
+    "usb": {
+        version: "v0",
+    },
     "watchdog": {
         version: "v1",
     },
@@ -104,6 +107,7 @@ const topModules_main = [
     "/drivers/rtc/rtc",
     "/drivers/uart/uart",
     "/drivers/udma/udma",
+    "/drivers/usb/usb",
     "/drivers/watchdog/watchdog",
 ];
 

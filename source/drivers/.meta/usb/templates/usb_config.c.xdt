@@ -1,0 +1,44 @@
+%%{
+    let common = system.getScript("/common");
+    let module = system.modules['/drivers/usb/usb'];
+%%}
+/*
+ * USB
+ */
+#include <usb.h>
+
+/* USB HW Attributes */
+USB_HwAttrs gUsbHwAttrs[CONFIG_USB_NUM_INSTANCES] =
+{
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+    % let config = module.getInstanceConfig(instance);
+    {
+        .baseAddr = `config.baseAddr`,
+        .phyBaseAddr = `config.phyBaseAddr`,
+        .wrapperBaseAddr = `config.wrapperBaseAddr`,
+        .tisciDevId = `config.tisciDevId`,
+        .tisciClkBus = `config.tisciClkBus`,
+        .tisciClkPhyRef = `config.tisciClkPhyRef`,
+        .intrNum = `config.intrNum`U,
+        .evntNum = `config.evntNum`U,
+        .intrPriority = `config.intrPriority`U,
+    },
+% }
+};
+
+/* USB Objects */
+USB_Object gUsbObjects[CONFIG_USB_NUM_INSTANCES];
+
+/* USB Driver Config */
+USB_Config gUsbConfig[CONFIG_USB_NUM_INSTANCES] =
+{
+% for(let i = 0; i < module.$instances.length; i++) {
+    {
+        .object = &gUsbObjects[`i`],
+        .hwAttrs = &gUsbHwAttrs[`i`],
+    },
+% }
+};
+
+uint32_t gUsbConfigNum = CONFIG_USB_NUM_INSTANCES;

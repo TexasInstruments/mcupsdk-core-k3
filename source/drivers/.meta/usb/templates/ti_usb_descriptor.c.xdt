@@ -1,0 +1,297 @@
+/*
+ *  Copyright (c) Texas Instruments Incorporated 2024
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions
+ *  are met:
+ *
+ *    Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ *    Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the
+ *    distribution.
+ *
+ *    Neither the name of Texas Instruments Incorporated nor the names of
+ *    its contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ *  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ *  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ *  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ *  OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ *  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ *  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ *  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ *  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ *  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+/*
+ * Auto generated file
+ */
+
+/*!
+ * \file  ti_usb_descriptor.c
+ *
+ * \brief Auto-generated USB device descriptors for TinyUSB (device, qualifier, strings).
+ *        Configuration descriptors should be provided in application's usb_descriptors.c
+ */
+%%{
+    let common = system.getScript("/common");
+    let tinyusbModule = system.modules['/middleware/tinyusb/tinyusb'];
+    let generateFull = (tinyusbModule && tinyusbModule.$instances.length > 0);
+
+    let inst = null;
+    let usbInst = null;
+    let vid = 0x0451;
+    let pid = 0x0000;
+    let deviceVersion = 0x0100;
+    let numConfigurations = 1;
+    let isComposite = false;
+
+    // Build interface name list dynamically
+    let interfaceNames = [];
+
+    if (generateFull) {
+        inst = tinyusbModule.$instances[0];
+
+        // Get USB driver instance for VID/PID and string descriptors
+        let usbModule = system.modules['/drivers/usb/usb'];
+        usbInst = usbModule ? usbModule.$instances[0] : null;
+
+        // Parse VID/PID/Device Version from USB driver or use defaults
+        vid = usbInst ? parseInt(usbInst.vendorId, 16) : 0x0451;
+        pid = usbInst ? parseInt(usbInst.productId, 16) : 0x0000;
+        deviceVersion = usbInst ? parseInt(usbInst.deviceVersion, 16) : 0x0100;
+        numConfigurations = usbInst ? usbInst.numConfigurations : 1;
+
+        // Determine if composite device (multiple classes or multiple CDC instances)
+        let enabledClasses = [];
+        if (inst.enableCDC && inst.cfgTudCDC > 0) enabledClasses.push("CDC");
+        if (inst.enableAudio) enabledClasses.push("Audio");
+        if (inst.enableDFU) enabledClasses.push("DFU");
+        isComposite = enabledClasses.length > 1 || (inst.enableCDC && inst.cfgTudCDC > 1);
+
+        // Build interface name array based on enabled classes
+        if (inst.enableCDC) {
+            let numCdcInstances = inst.cfgTudCDC || 1;
+            let baseCommName = inst.cdcCommInterfaceName || "CDC Control";
+            let baseDataName = inst.cdcDataInterfaceName || "CDC Data";
+
+            for (let i = 0; i < numCdcInstances; i++) {
+                // For single instance, no index suffix. For multiple, append index
+                let commName = numCdcInstances > 1 ? `${baseCommName} ${i}` : baseCommName;
+                let dataName = numCdcInstances > 1 ? `${baseDataName} ${i}` : baseDataName;
+
+                interfaceNames.push({
+                    name: numCdcInstances > 1 ? `STRID_CDC${i}_COMM` : "STRID_CDC_COMM",
+                    value: commName
+                });
+                interfaceNames.push({
+                    name: numCdcInstances > 1 ? `STRID_CDC${i}_DATA` : "STRID_CDC_DATA",
+                    value: dataName
+                });
+            }
+        }
+        if (inst.enableAudio) {
+            interfaceNames.push({
+                name: "STRID_AUDIO_CTRL",
+                value: inst.audioControlInterfaceName || "Audio Control"
+            });
+            interfaceNames.push({
+                name: "STRID_AUDIO_STREAM",
+                value: inst.audioStreamInterfaceName || "Audio Stream"
+            });
+        }
+        if (inst.enableDFU) {
+            interfaceNames.push({
+                name: "STRID_DFU",
+                value: inst.dfuInterfaceName || "DFU"
+            });
+        }
+    }
+%%}
+% if (!generateFull) {
+/* TinyUSB not configured */
+% } else {
+
+#include "tusb.h"
+
+#define USB_BCD   (0x0200)  // USB version in BCD format (USB 2.0)
+
+#define DEV_MANUFACTURER   "`usbInst ? usbInst.manufacturer : 'Texas Instruments'`"
+#define DEV_SERIAL         "`usbInst ? usbInst.serialNumber : '000000000001'`"
+#define DEV_PRODUCT        "`usbInst ? usbInst.product : 'AM275x USB Device'`"
+
+// String descriptor indices
+enum
+{
+  STRID_LANGID = 0,
+  STRID_MANUFACTURER,
+  STRID_PRODUCT,
+  STRID_SERIAL,
+% for (let i = 0; i < interfaceNames.length; i++) {
+  `interfaceNames[i].name`,
+% }
+};
+
+//--------------------------------------------------------------------+
+// Device Descriptors
+//--------------------------------------------------------------------+
+static tusb_desc_device_t const desc_device =
+{
+    .bLength            = sizeof(tusb_desc_device_t),
+    .bDescriptorType    = TUSB_DESC_DEVICE,
+    .bcdUSB             = USB_BCD,
+
+% if (isComposite) {
+    // Use Interface Association Descriptor (IAD) for composite device
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableCDC && inst.cfgTudCDC > 0) {
+    // CDC device class (uses IAD for multi-interface)
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableAudio) {
+    // Audio device class (uses IAD for multi-interface, requires MISC class per USB spec)
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableDFU) {
+    // DFU device class
+    .bDeviceClass       = 0x00,
+    .bDeviceSubClass    = 0x00,
+    .bDeviceProtocol    = 0x00,
+% } else {
+    // Generic device
+    .bDeviceClass       = 0x00,
+    .bDeviceSubClass    = 0x00,
+    .bDeviceProtocol    = 0x00,
+% }
+
+    .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
+
+    .idVendor           = 0x`vid.toString(16).toUpperCase().padStart(4, '0')`,
+    .idProduct          = 0x`pid.toString(16).toUpperCase().padStart(4, '0')`,
+    .bcdDevice          = 0x`deviceVersion.toString(16).toUpperCase().padStart(4, '0')`,
+
+    .iManufacturer      = STRID_MANUFACTURER,
+    .iProduct           = STRID_PRODUCT,
+    .iSerialNumber      = STRID_SERIAL,
+
+    .bNumConfigurations = `numConfigurations`
+};
+
+// Invoked when received GET DEVICE DESCRIPTOR
+// Application return pointer to descriptor
+__attribute__((weak)) uint8_t const * tud_descriptor_device_cb(void)
+{
+  return (uint8_t const *) &desc_device;
+}
+
+//--------------------------------------------------------------------+
+// Device Qualifier Descriptor
+//--------------------------------------------------------------------+
+static tusb_desc_device_qualifier_t const desc_device_qualifier =
+{
+    .bLength            = sizeof(tusb_desc_device_t),
+    .bDescriptorType    = TUSB_DESC_DEVICE,
+    .bcdUSB             = USB_BCD,
+
+% if (isComposite) {
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableCDC && inst.cfgTudCDC > 0) {
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableAudio) {
+    .bDeviceClass       = TUSB_CLASS_MISC,
+    .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
+    .bDeviceProtocol    = MISC_PROTOCOL_IAD,
+% } else if (inst.enableDFU) {
+    .bDeviceClass       = 0x00,
+    .bDeviceSubClass    = 0x00,
+    .bDeviceProtocol    = 0x00,
+% } else {
+    .bDeviceClass       = 0x00,
+    .bDeviceSubClass    = 0x00,
+    .bDeviceProtocol    = 0x00,
+% }
+
+    .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
+    .bNumConfigurations = `numConfigurations`,
+    .bReserved          = 0x00
+};
+
+/* Invoked when received GET DEVICE QUALIFIER DESCRIPTOR request */
+/* Application return pointer to descriptor, whose contents must exist long enough for transfer to complete. */
+/* device_qualifier descriptor describes information about a high-speed capable device that would */
+/* change if the device were operating at the other speed. If not highspeed capable stall this request. */
+__attribute__((weak)) uint8_t const* tud_descriptor_device_qualifier_cb(void)
+{
+  return (uint8_t const*) &desc_device_qualifier;
+}
+
+//--------------------------------------------------------------------+
+// String Descriptors
+//--------------------------------------------------------------------+
+static char const* string_desc_arr [] =
+{
+    [STRID_LANGID]          = (const char[]) { 0x09, 0x04 },
+    [STRID_MANUFACTURER]    = DEV_MANUFACTURER,
+    [STRID_PRODUCT]         = DEV_PRODUCT,
+    [STRID_SERIAL]          = DEV_SERIAL,
+% for (let i = 0; i < interfaceNames.length; i++) {
+    [`interfaceNames[i].name`]       = "`interfaceNames[i].value`",
+% }
+};
+
+static uint16_t _desc_str[32];
+
+// Invoked when received GET STRING DESCRIPTOR request
+// Application return pointer to descriptor, whose contents must exist long enough for transfer to complete
+__attribute__((weak)) uint16_t const* tud_descriptor_string_cb(uint8_t index, uint16_t langid)
+{
+  (void) langid;
+
+  unsigned int chr_count = 0;
+
+  if (STRID_LANGID == index)
+  {
+    memcpy(&_desc_str[1], string_desc_arr[STRID_LANGID], 2);
+    chr_count = 1;
+  }
+  else
+  {
+    // Note: the 0xEE index string is a Microsoft OS 1.0 Descriptors.
+    // https://docs.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors
+
+    if ( index >= sizeof(string_desc_arr)/sizeof(string_desc_arr[0]) ) return NULL;
+
+    const char* str = string_desc_arr[index];
+
+    // Cap at max char
+    chr_count = (uint8_t) strlen(str);
+    if ( chr_count > (TU_ARRAY_SIZE(_desc_str) - 1)) chr_count = TU_ARRAY_SIZE(_desc_str) - 1;
+
+    // Convert ASCII string into UTF-16
+    for (unsigned int i=0; i<chr_count; i++)
+    {
+      _desc_str[1+i] = str[i];
+    }
+  }
+
+  // first byte is length (including header), second byte is string type
+  _desc_str[0] = (uint16_t) ((TUSB_DESC_STRING << 8 ) | (2*chr_count + 2));
+
+  return _desc_str;
+}
+
+% } // End if (generateFull)

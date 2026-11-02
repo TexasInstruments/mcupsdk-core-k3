@@ -12,6 +12,7 @@
         "/drivers/drivers",
         "/fs/fs",
         "/kernel/dpl",
+        "/middleware/middleware",
         "/networking/networking",
         "/optiflash/optiflash",
         "/security/security",

@@ -1,0 +1,271 @@
+/*
+ *  Copyright (c) Texas Instruments Incorporated 2026
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions
+ *  are met:
+ *
+ *    Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ *    Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the
+ *    distribution.
+ *
+ *    Neither the name of Texas Instruments Incorporated nor the names of
+ *    its contributors may be used to endorse or promote products derived
+ *    from this software without specific prior written permission.
+ *
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ *  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ *  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ *  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ *  OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ *  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ *  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ *  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ *  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ *  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*!
+ * \file  tusb_config.h
+ *
+ * \brief This file contains the TinyUSB stack configuration.
+ */
+%%{
+    let common = system.getScript("/common");
+    let tinyusbModule = system.modules['/middleware/tinyusb/tinyusb'];
+    let generateFull = (tinyusbModule && tinyusbModule.$instances.length > 0);
+
+    let inst = null;
+    let rhport = 0;
+
+    // Get SoC-specific TinyUSB configuration
+    let socName = common.getSocName();
+    let socConfig = system.getScript(`/middleware/tinyusb/soc/tinyusb_${socName}`);
+    let tinyusbSocCfg = socConfig.getConfig();
+
+    if (generateFull) {
+        inst = tinyusbModule.$instances[0];
+
+        // Get USB driver instance number for RHPORT
+        let usbModule = system.modules['/drivers/usb/usb'];
+        if (usbModule && usbModule.$instances.length > 0) {
+            // Find which USB instance owns this TinyUSB
+            for (let i = 0; i < usbModule.$instances.length; i++) {
+                let usbInst = usbModule.$instances[i];
+                if (usbInst.tinyusb === inst) {
+                    rhport = i; // Use USB instance index as RHPORT
+                    break;
+                }
+            }
+        }
+    }
+%%}
+% if (!generateFull) {
+/* TinyUSB not configured */
+% } else {
+
+
+#ifndef TUSB_CONFIG_H_
+#define TUSB_CONFIG_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+//--------------------------------------------------------------------
+// BOARD SPECIFIC CONFIGURATION
+//--------------------------------------------------------------------
+
+// RHPort number used for device (USB controller instance)
+#ifndef BOARD_TUD_RHPORT
+#define BOARD_TUD_RHPORT      `rhport`
+#endif
+
+// RHPort max operational speed
+#ifndef BOARD_TUD_MAX_SPEED
+#define BOARD_TUD_MAX_SPEED   `tinyusbSocCfg.defaultSpeed`
+#endif
+
+//--------------------------------------------------------------------
+// COMMON CONFIGURATION
+//--------------------------------------------------------------------
+
+#ifndef CFG_TUSB_MCU
+#define CFG_TUSB_MCU          `tinyusbSocCfg.mcuType`
+#endif
+
+// High-speed USB controllers have multiple endpoints
+#ifndef TUP_DCD_ENDPOINT_MAX
+#define TUP_DCD_ENDPOINT_MAX  `tinyusbSocCfg.maxEndpoints`
+#endif
+
+#ifndef CFG_TUSB_OS
+#define CFG_TUSB_OS           `inst.cfgTusbOS`
+#endif
+
+#if CFG_TUSB_OS == OPT_OS_FREERTOS
+#endif
+
+#ifndef CFG_TUSB_DEBUG
+#define CFG_TUSB_DEBUG        `inst.cfgTusbDebug`
+#endif
+
+// Enable Device stack
+#define CFG_TUD_ENABLED       1
+
+// Device mode with rhport and speed
+#if BOARD_TUD_RHPORT == 0
+#define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | BOARD_TUD_MAX_SPEED)
+#elif BOARD_TUD_RHPORT == 1
+#define CFG_TUSB_RHPORT1_MODE (OPT_MODE_DEVICE | BOARD_TUD_MAX_SPEED)
+#else
+#error "Incorrect RHPort configuration"
+#endif
+
+// Default is max speed that hardware controller could support with on-chip PHY
+#define CFG_TUD_MAX_SPEED     BOARD_TUD_MAX_SPEED
+
+/* USB DMA on some MCUs can only access a specific SRAM region with restriction on alignment.
+ * Tinyusb use follows macros to declare transferring memory so that they can be put
+ * into those specific section.
+ * e.g
+ * - CFG_TUSB_MEM SECTION : __attribute__ (( section(".usb_ram") ))
+ * - CFG_TUSB_MEM_ALIGN   : __attribute__ ((aligned(4)))
+ */
+#ifndef CFG_TUSB_MEM_SECTION
+#define CFG_TUSB_MEM_SECTION  `tinyusbSocCfg.memSection`
+#endif
+
+#ifndef CFG_TUSB_MEM_ALIGN
+#define CFG_TUSB_MEM_ALIGN    `tinyusbSocCfg.memAlign`
+#endif
+
+//--------------------------------------------------------------------
+// DEVICE CONFIGURATION
+//--------------------------------------------------------------------
+
+#ifndef CFG_TUD_ENDPOINT0_SIZE
+#define CFG_TUD_ENDPOINT0_SIZE   `inst.cfgTudEndpoint0Size`
+#endif
+
+//------------- CLASS DRIVER ENABLE/DISABLE -------------//
+#define CFG_TUD_CDC              `inst.enableCDC ? inst.cfgTudCDC : 0`
+#define CFG_TUD_AUDIO            `inst.enableAudio ? 1 : 0`
+% if (inst.enableDFU && inst.dfuMode === "RUNTIME") {
+#define CFG_TUD_DFU_RUNTIME      1
+#define CFG_TUD_DFU              0
+% } else if (inst.enableDFU && inst.dfuMode === "DFU_MODE") {
+#define CFG_TUD_DFU_RUNTIME      0
+#define CFG_TUD_DFU              1
+% } else {
+#define CFG_TUD_DFU_RUNTIME      0
+#define CFG_TUD_DFU              0
+% }
+
+// Unsupported classes (kept at 0)
+#define CFG_TUD_MSC              0
+#define CFG_TUD_HID              0
+#define CFG_TUD_MIDI             0
+#define CFG_TUD_VENDOR           0
+#define CFG_TUD_VIDEO            0
+#define CFG_TUD_BTH              0
+#define CFG_TUD_ECM_RNDIS        0
+#define CFG_TUD_NCM              0
+
+% if (inst.enableCDC) {
+//--------------------------------------------------------------------
+// CDC CLASS DRIVER CONFIGURATION
+//--------------------------------------------------------------------
+
+// CDC FIFO size of TX and RX
+#define CFG_TUD_CDC_RX_BUFSIZE   `inst.cfgTudCdcRxBufsize`
+#define CFG_TUD_CDC_TX_BUFSIZE   `inst.cfgTudCdcTxBufsize`
+
+// CDC Endpoint transfer buffer size, more is faster
+#define CFG_TUD_CDC_EP_BUFSIZE   `inst.cfgTudCdcEpBufsize`
+
+% }
+% if (inst.enableAudio) {
+//--------------------------------------------------------------------
+// AUDIO CLASS DRIVER CONFIGURATION
+//--------------------------------------------------------------------
+
+// Number of audio channels
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX                     `inst.cfgTudAudioNChannelsTx`
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX                     `inst.cfgTudAudioNChannelsRx`
+
+// Audio format type (bytes per sample)
+#define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX             `inst.cfgTudAudioBytesPerSample`
+#define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_RX             `inst.cfgTudAudioBytesPerSample`
+
+// Audio resolution (bits)
+#define CFG_TUD_AUDIO_FUNC_1_RESOLUTION_TX                     `inst.cfgTudAudioResolution`
+#define CFG_TUD_AUDIO_FUNC_1_RESOLUTION_RX                     `inst.cfgTudAudioResolution`
+
+// Maximum sample rate (FS and HS)
+#define CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_FS                `inst.cfgTudAudioMaxSampleRate`
+#define CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_HS                `inst.cfgTudAudioMaxSampleRate`
+
+% if (inst.audioDirection === "INPUT_ONLY" || inst.audioDirection === "BIDIRECTIONAL") {
+// Enable EP IN for microphone (device to host)
+#define CFG_TUD_AUDIO_ENABLE_EP_IN                             1
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_FS                       TUD_AUDIO_EP_SIZE(false, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_FS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_HS                       TUD_AUDIO_EP_SIZE(true, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_HS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX                      TUD_AUDIO_EP_SIZE(TUD_OPT_HIGH_SPEED, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_HS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ                   (TUD_OPT_HIGH_SPEED ? 32 : 4) * CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX
+% } else {
+#define CFG_TUD_AUDIO_ENABLE_EP_IN                             0
+% }
+
+% if (inst.audioDirection === "OUTPUT_ONLY" || inst.audioDirection === "BIDIRECTIONAL") {
+// Enable EP OUT for speaker (host to device)
+#define CFG_TUD_AUDIO_ENABLE_EP_OUT                            1
+#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_FS                      TUD_AUDIO_EP_SIZE(false, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_FS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_RX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_HS                      TUD_AUDIO_EP_SIZE(true, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_HS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_RX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_MAX                     TUD_AUDIO_EP_SIZE(TUD_OPT_HIGH_SPEED, CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE_HS, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_RX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SW_BUF_SZ                  (TUD_OPT_HIGH_SPEED ? 32 : 4) * CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_MAX
+
+// Feedback endpoint for audio OUT (speaker clock synchronization)
+%   if (inst.cfgTudAudioEnableFeedback) {
+#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP                       1
+%   } else {
+#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP                       0
+%   }
+% } else {
+#define CFG_TUD_AUDIO_ENABLE_EP_OUT                            0
+#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP                       0
+% }
+
+% if (inst.audioDirection === "INPUT_ONLY" || inst.audioDirection === "BIDIRECTIONAL") {
+// Flow control for audio IN (microphone)
+%   if (inst.cfgTudAudioEnableFlowControl) {
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL                       1
+%   } else {
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL                       0
+%   }
+% } else {
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL                       0
+% }
+
+% }
+% if (inst.enableDFU) {
+//--------------------------------------------------------------------
+// DFU CLASS DRIVER CONFIGURATION
+//--------------------------------------------------------------------
+
+// DFU transfer buffer size - should match flash page/sector size
+#define CFG_TUD_DFU_XFER_BUFSIZE  `inst.cfgTudDfuXferBufsize`
+
+% }
+% } // End if (generateFull)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TUSB_CONFIG_H_ */

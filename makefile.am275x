@@ -276,6 +276,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_memcpy_polling/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_sw_trigger/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_sw_trigger/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/usb/device/usb_audio_speaker/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/usb/device/usb_cdc_echo/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -1040,6 +1041,7 @@ BUILD_COMBO_EXAMPLE_ALL += udma_memcpy_polling_am275x-evm_r5fss0-0_freertos_ti-a
 BUILD_COMBO_EXAMPLE_ALL += udma_memcpy_polling_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am275x-evm_c75ss0-0_freertos_ti-c7000
@@ -1626,6 +1628,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C examples/drivers/usb/device/usb_audio_speaker/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
+
  usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/usb/device/usb_cdc_echo/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
 
@@ -2110,6 +2115,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_memcpy_polling_am275x-evm_r5fss0-0_freerto
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_memcpy_polling_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
@@ -2692,6 +2698,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C examples/drivers/usb/device/usb_audio_speaker/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
  usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/usb/device/usb_cdc_echo/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
@@ -3176,6 +3185,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_memcpy_polling_am275x-evm_r5fss0-0_freerto
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_memcpy_polling_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
@@ -3757,6 +3767,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  udma_sw_trigger_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
+
+ usb_audio_speaker_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/drivers/usb/device/usb_audio_speaker/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
  usb_cdc_echo_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/usb/device/usb_cdc_echo/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub

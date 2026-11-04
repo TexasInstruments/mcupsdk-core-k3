@@ -59,13 +59,10 @@
 #include "dsp_service.h"
 #include "rpmsg_echo_service.h"
 
+#define C7x_EL2_SNOOP_CFG_REG (0x7C00000Cu)
+
 extern MmuP_Config gMmuConfig;
 extern MmuP_RegionConfig gMmuRegionConfig[];
-
-/* Defined in am62dx-evm/c7x_cxm.c (board-specific inline asm) */
-extern void c7x_set_l1dcfg(uint64_t val);
-
-#define C7x_EL2_SNOOP_CFG_REG (0x7C00000Cu)
 
 static void setC7xSnoopCfgReg()
 {
@@ -73,17 +70,6 @@ static void setC7xSnoopCfgReg()
 
     /* This operation overrides the existing value of snoop config!*/
     *pReg = (uint32_t)(0u);
-}
-
-static void configureC7xL1DCacheAsWriteThrough()
-{
-    volatile uint64_t l1dcfg = 0x1U;
-#if !defined(MCU_PLUS_SDK)
-    Cache_wbInvL1dAll();
-#else
-    CacheP_wbInvAll(CacheP_TYPE_L1D);
-#endif
-    c7x_set_l1dcfg(l1dcfg);
 }
 
 static void appC75ClecInitDru(void)
@@ -110,14 +96,6 @@ static void appC75ClecInitDru(void)
         cfgClec.c7xEvtNum         = (i - dru_input_start) + 32;
         CSL_clecConfigEvent(clecBaseAddr, i, &cfgClec);
     }
-}
-
-void appCacheInit()
-{
-    /* Going with default cache setting on reset */
-    /* L1P - 32kb$, L1D - 64kb$, L2 - 0kb$ */
-    configureC7xL1DCacheAsWriteThrough();
-    setC7xSnoopCfgReg();
 }
 
 /*
@@ -324,11 +302,6 @@ void MmuP_setConfig(void)
 
     /* Initialize clec */
     HwiP_configClecAccessCtrl();
-    appCacheInit();
+    setC7xSnoopCfgReg();
 }
 
-void CacheP_Module_startup(void)
-{
-    CacheP_enable(CacheP_TYPE_L1D);
-    CacheP_enableWB(CacheP_TYPE_L1D);
-}

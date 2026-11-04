@@ -560,6 +560,7 @@ _AM275X_ONLY_PAGES = [
     "examples/drivers/sbl_uart_uniflash.md",
     "examples/networking/enet_cpsw_avb_audio_etherring_demo.md",
     "examples/networking/enet_cpsw_avb_audio_playback.md",
+    "examples/networking/enet_cpsw_cdce_crf_demo.md",
     "examples/networking/enet_cpsw_tsn_media_clock_recovery.md",
 ]
 

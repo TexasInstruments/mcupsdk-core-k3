@@ -13,33 +13,7 @@ See also [Ethernet AVB Stack - API and Integration Guide](../../components/netwo
 - Timestamp‑gated rendering holds audio samples until the calculated presentation time, guaranteeing exact output timing.
 
 ### Media Clock Recovery Mechanism
-The demo uses a dedicated McASP to derive a 300 Hz signal from the same main clock source (CDCE) that generates the 48 kHz media clock. Both clocks are related since they derive from the same source. Using CDCE frequency control and a PID controller, both frequency and phase synchronization are achieved. Feeding 48 kHz directly to CPTS would cause excessive CPU load, so the 300 Hz signal is used for efficient timestamping.
-
-```{figure} ../../images/networking/cdce_mcr.png
-:align: center
-:width: 50%
-
-Media Clock Recovery Mechanism
-```
-
-### Synchronizing Starts
-At start‑up, the first edge of the 48 kHz media clock is timestamped to calculate the edge difference. Thereafter, the 300 Hz signal edges are timestamped to extrapolate any media‑clock edge timestamp.
-
-![Synchronizing Starts](../../images/networking/pres_time_sync.png)
-
-### Edge Timestamp Calculation
-The media‑clock timestamp for edge $ N $ is calculated from the 300 Hz edge timestamp:
-
-- $ N  $– Media‑clock edge count for which timestamp is needed
-- $ N_t $ – 300 Hz edge count for which timestamp is obtained
-- $ T_{st} $ – 300 Hz timestamp for $N_t$ edge
-- $ T_{mc} $ – Media‑clock timestamp of $N$‑th edge
-- $ T_{io} $ – Initial offset between media‑clock edge and 300 Hz edge
-- $ P  $– Media‑clock period
-
-```{math}
-T_{mc} = (N - N_t) \times P + (T_{st} - T_{io})
-```
+This demo uses the same CDCE-based media clock recovery as the CRF demo: a dedicated McASP derives a 300 Hz timestamp signal from the 48 kHz media clock, and a PID controller corrects CDCE frequency and phase. See [Ethernet CDCE CRF Master and Slave Demo](enet_cpsw_cdce_crf_demo.md) for the full mechanism, edge timestamp calculation, and synchronizing-starts details.
 
 ### Talker Presentation‑time Handling
 The talker (Central Compute) captures audio, timestamps it using the media‑clock edge count, adds the presentation‑time offset, and transmits the AVTP packet with the presentation time.
@@ -298,24 +272,7 @@ This section provides detailed steps to integrate AVB Talker or Listener functio
 
 ### 3. Media Clock Recovery Integration
 
-The media clock recovery library (`clock_rec`) is a standalone component. Include for linking:
-- Header: `clock_rec.h`
-- Source: `clock_rec.c`, `crf_task.c`, `clock_hw.c`
-
-**Key APIs:**
-- `CrfTask_create(&params)` — Starts clock recovery task (role: TALKER or LISTENER)
-- `ClockRec_getMediaClockTimestamp(edgeIndex)` — Convert media-clock edge to gPTP time
-- `ClockRec_getMediaClockEdgeCount(gptpTime)` — Convert gPTP time to media-clock edge
-- `ClockRec_clockStartedHook()` — Application implements: called when HW bootstrap complete
-- `ClockRec_needsRestartHook()` — Application implements: advisory restart heuristic
-
-**Clock Source Configuration:**
-- CDCE-based: `clkSrc = CLOCK_REC_SOURCE_CDCE` (derives 300 Hz from 48 kHz master clock)
-- PHY-based: `clkSrc = CLOCK_REC_SOURCE_PHY`
-- Correction flags: `CLOCK_REC_CORRECT_FREQUENCY | CLOCK_REC_CORRECT_PHASE`
-- Parent clock frequency: 48000 Hz (media clock)
-- Timestamp interval: 160 (300 Hz → 3.33 ms period)
-
+The media clock recovery library (`clock_rec`) and its CDCE-based configuration are documented in [Ethernet CDCE CRF Master and Slave Demo](enet_cpsw_cdce_crf_demo.md). Key points for AVB integration: use `clkSrc = CLOCK_REC_SOURCE_CDCE` with `CLOCK_REC_CORRECT_FREQUENCY | CLOCK_REC_CORRECT_PHASE`, parent frequency 48000 Hz, timestamp interval 160, and keep the CRF task priority (8) above the AVB task priority (16).
 ### 4. Registering Talker and Listener Streams
 
 **Talker Registration:**

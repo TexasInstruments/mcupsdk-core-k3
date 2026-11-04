@@ -5601,6 +5601,40 @@
         "resourceSubClass": [
             "example.gettingstarted"
         ],
+        "description": "USB Audio microphone example using the AM275x acting as a USB Audio microphone device CPU is R5FSS0-0 running FREERTOS.",
+        "name": "usb_audio_mic",
+        "location": "../../examples/drivers/usb/device/usb_audio_mic/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "AUDIO-AM275-EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "drivers",
+            "usb",
+            "device",
+            "usb_audio_mic",
+            "r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.gettingstarted"
+        ],
         "description": "USB Audio example using the AM275x acting as a USB Audio Speaker device CPU is R5FSS0-0 running FREERTOS.",
         "name": "usb_audio_speaker",
         "location": "../../examples/drivers/usb/device/usb_audio_speaker/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",

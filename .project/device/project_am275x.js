@@ -153,6 +153,7 @@ const example_file_list = [
     "examples/drivers/udma/udma_memcpy_polling/.project/project_am275x_wkupr5.js",
     "examples/drivers/udma/udma_memcpy_polling/.project/project.js",
     "examples/drivers/udma/udma_sw_trigger/.project/project.js",
+    "examples/drivers/usb/device/usb_audio_mic/.project/project_am275x.js",
     "examples/drivers/usb/device/usb_audio_speaker/.project/project_am275x.js",
     "examples/drivers/usb/device/usb_cdc_echo/.project/project_am275x.js",
     "examples/drivers/watchdog/watchdog_interrupt/.project/project_am275x_wkupr5.js",

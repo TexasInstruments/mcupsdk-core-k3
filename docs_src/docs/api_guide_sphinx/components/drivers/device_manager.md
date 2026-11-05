@@ -116,13 +116,13 @@ GROUP{
 
 ::::{only} SOC_AM62AX
 
-### Migration Guide 11.01 to 11.02 - AM62A
+**Migration Guide 11.01 to 11.02 - AM62A**
 
    :::{admonition} Note
    This section highlights API changes from 11.01 to 11.02 SDK for AM62A.
    :::
 
-### Task stack allocation moved to application layer
+**Task stack allocation moved to application layer**
 
    - `sciServer_init` parameter changed from `void` to `Sciserver_TirtosCfgPrms_t *sciserverCfg`.
    - `Sciserver_TirtosCfgPrms_t` gained three new required fields: `hiTaskStack`, `loTaskStack`, and `taskStackSize`.

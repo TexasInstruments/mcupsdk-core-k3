@@ -27,7 +27,7 @@ It is recommended to flash using snagfactory for AM62x, AM62Ax, AM62Px, AM62Dx.
 
 :::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62DX or SOC_AM62PX
 
-## Snagfactory
+**Snagfactory**
 
 (snagfactory)=
 
@@ -38,7 +38,7 @@ Snagfactory is composed of two components:
 - `Snagflash` — Flashes binaries to the on-board memory using the Fastboot protocol over USB.
 
 
-### Important files and folders
+***Important files and folders***
 
 <table>
 <tr>
@@ -71,7 +71,7 @@ Snagfactory is composed of two components:
 </table>
 
 
-### Tool requirements on host PC
+***Tool requirements on host PC***
 
 - The tool is implemented using Python and needs Python version 3.x. Refer to [Python3](../../getting_started/download_and_install.md) to install Python and the required Python packages on your PC.
 
@@ -83,7 +83,7 @@ Snagfactory is composed of two components:
         $ python3 -m pip install --user snagboot
         $ python3 -m pip install --user snagboot[gui]
 
-### Flash configuration file
+***Flash configuration file***
 
 (flash-configuration-file)=
 
@@ -105,7 +105,7 @@ Recovery binaries (tiboot3, tispl, u-boot) are specified separately in `params.y
 
 - These generated files are used directly by the Snagfactory GUI or CLI for flashing.
 
-#### Example .cmd file
+***Example .cmd file***
 
 The `.cmd` file contains Fastboot commands that `snagflash` executes in sequence:
 
@@ -122,7 +122,7 @@ The `.cmd` file contains Fastboot commands that `snagflash` executes in sequence
 
         exit
 
-#### Example .yaml file
+***Example .yaml file***
 
 The `.yaml` file contains board configuration and recovery firmware paths for `snagrecover`.
 
@@ -162,9 +162,9 @@ The `.yaml` file contains board configuration and recovery firmware paths for `s
               image-offset: 0x280000
               part: "hwpart 1"
 
-### Basic steps to flash files
+***Basic steps to flash files***
 
-#### Getting ready to flash
+***Getting ready to flash***
 
 (getting-ready-to-flash)=
 
@@ -263,7 +263,7 @@ The `.yaml` file contains board configuration and recovery firmware paths for `s
 - Create a flash configuration file, refer to the [Flash configuration file](#flash-configuration-file) section for more details.
 
 
-### Flash tool options
+***Flash tool options***
 
 - Type below to see all the possible options with the flashing tool:
 
@@ -271,7 +271,7 @@ The `.yaml` file contains board configuration and recovery firmware paths for `s
         python3 snagfactory_flash.py --help
 
 
-#### Flashing using GUI
+***Flashing using GUI***
 
 - Set EVM in **USB DFU** boot mode (see [Getting ready to flash](#getting-ready-to-flash)) and power on the EVM.
 
@@ -393,7 +393,7 @@ The following steps outline the process for configuring and flashing a device by
 - If flashing fails at any point, check the **Show Logs** option in the GUI for more details.
 
 
-#### Flashing using CLI
+***Flashing using CLI***
 
 - Set EVM in **USB DFU** boot mode (see [Getting ready to flash](#getting-ready-to-flash)) and power on the EVM.
 
@@ -443,7 +443,7 @@ The following steps outline the process for configuring and flashing a device by
   Review the log files in this directory for a full trace of the flashing process, which can be
   helpful for diagnosing failures.
 
-### Error messages and solutions
+***Error messages and solutions***
 
 (error-messages-and-solutions)=
 
@@ -513,7 +513,7 @@ Some common error messages, reasons and potential solutions are listed below.
 </tr>
 </table>
 
-### Detailed sequence of steps that happen when flashing files
+***Detailed sequence of steps that happen when flashing files***
 
 :::{admonition} Note
 This section has more detailed sequence of steps that happen underneath the tool and on the EVM for reference.

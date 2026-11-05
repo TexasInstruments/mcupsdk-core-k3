@@ -628,7 +628,7 @@ be ensured that the same is followed as part of the post build steps.
 
 
 :::::{only} SOC_AM64X or SOC_AM62X or SOC_AM62AX or SOC_AM62PX or SOC_J722S or SOC_AM62DX
-## Linux Appimage Generator Tool
+**Linux Appimage Generator Tool**
 
 :::{admonition} Note
 Change DEVICE_TYPE to HS in ${SDK_INSTALL_PATH}/devconfig/devconfig.mak and then generate Linux Appimage for HS-SE device.
@@ -639,9 +639,10 @@ Change DEVICE_TYPE to HS in ${SDK_INSTALL_PATH}/devconfig/devconfig.mak and then
 ::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62PX
 - In the falcon mode, A53 SPL is replaced by the Linux kernel so that Linux can boot up directly. For more information on obtaining Kernel and DTB, refer to Processor-SDK-Linux.
 ::::
-
+::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62PX or SOC_J722S or SOC_AM62DX
 - The input file location can be mentioned in the `config.mak` file located at {SDK_INSTALL_PATH}/tools/boot/linuxAppimageGen/board/{{ VAR_BOARD_NAME_LOWER }}
 - **PSDK_LINUX_PATH** mentions the path of Processor-SDK-Linux installer.
+::::
 
 ::::{only} SOC_AM62X
 - **PSDK_LINUX_PREBUILT_IMAGES** mentions the path of prebuilt images necessary for Linux appimage.
@@ -758,6 +759,7 @@ In case of **AM62x SIP** board, the load address for ATF, OPTEE and SPL is:
 :::
 ::::
 
+::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62PX or SOC_J722S or SOC_AM62DX
 - The output appimage name can be mentioned in the `config.mak` file.
   - `#Output appimage name`\n
     `LINUX_BOOTIMAGE_NAME=linux.appimage`\n
@@ -776,7 +778,7 @@ In case of **AM62x SIP** board, the load address for ATF, OPTEE and SPL is:
     cd ${SDK_INSTALL_PATH}/tools/boot/linuxAppimageGen
     make -s BOARD={{ VAR_BOARD_NAME_LOWER }} all
     ```
-
+::::
 ::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62PX
 - For Falcon
 
@@ -791,8 +793,10 @@ In case of **AM62x SIP** board, the load address for ATF, OPTEE and SPL is:
 - In case of AM62X-SIP-SK board, use `am62x-sip-sk` as the BOARD in make command
 ::::
 
+::::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62PX or SOC_J722S or SOC_AM62DX
 - The Linux appimage wil be generated at {SDK_INSTALL_PATH}/tools/boot/linuxAppimageGen/board/{{ VAR_BOARD_NAME_LOWER }} after running the makefile
 
+::::
 :::::
 
 

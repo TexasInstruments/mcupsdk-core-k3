@@ -465,6 +465,17 @@ typedef struct
 } MMCSD_Attrs;
 
 /**
+ *  \brief ADMA2 descriptor
+ */
+typedef struct
+{
+    uint32_t dmaParams;
+    uint32_t addrLo;
+    uint32_t addrHi;
+    uint32_t reserved;
+} MMCSD_ADMA2Descriptor;
+
+/**
  *  \brief MMCSD driver object
  */
 
@@ -605,6 +616,10 @@ typedef struct
 
     HwiP_Object             hwiObj;
     /**< Interrupt object */
+
+    MMCSD_ADMA2Descriptor   adma2Desc[3U] __attribute__((aligned(CacheP_CACHELINE_ALIGNMENT)));
+    /**< ADMA2 descriptors. Per instance so that transfers on different
+     *   MMCSD controllers can run in parallel (for example on different cores) */
 
 } MMCSD_Object;
 

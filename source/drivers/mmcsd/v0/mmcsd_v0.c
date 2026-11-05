@@ -151,14 +151,6 @@ typedef struct
     /**< Lock object */
 } MMCSD_DrvObj;
 
-typedef struct
-{
-    uint32_t dmaParams;
-    uint32_t addrLo;
-    uint32_t addrHi;
-    uint32_t reserved;
-} MMCSD_ADMA2Descriptor;
-
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
@@ -235,9 +227,6 @@ static MMCSD_DrvObj gMmcsdDrvObj =
 {
     .openLock      = NULL,
 };
-
-/** \brief Global ADMA2 Descriptor */
-MMCSD_ADMA2Descriptor gADMA2Desc[3U];
 
 uint8_t gTuningPattern8Bit[] __attribute__((aligned(128U))) = {
     0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00,
@@ -1834,7 +1823,7 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
                 /* Setup ADMA2 descriptor */
                 uint32_t dataSize = trans->blockCount * trans->blockSize;
 
-                status = MMCSD_setupADMA2(handle, gADMA2Desc, trans, dataSize);
+                status = MMCSD_setupADMA2(handle, obj->adma2Desc, trans, dataSize);
 
                 if(status == SystemP_SUCCESS)
                 {
@@ -1893,10 +1882,11 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
                     /* Get command response and update book keeping */
                     MMCSD_halCmdResponseGet(attrs->ctrlBaseAddr, trans->response);
                 }
-
-                SemaphoreP_post(&obj->cmdMutex);
-
             }
+
+            /* Always release the command lock, also when the command failed,
+             * otherwise another task can never use this instance again */
+            SemaphoreP_post(&obj->cmdMutex);
 
             if(SystemP_SUCCESS == status)
             {
@@ -1927,9 +1917,30 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
                     status = SystemP_SUCCESS;
                     obj->xferComp = FALSE;
                 }
-
-                SemaphoreP_post(&obj->xferMutex);
             }
+
+            /* The DMA wrote the read data behind the cache. Drop the cache
+             * lines the CPU may have fetched during the transfer, for example
+             * by prefetching, so that the caller reads the new data. Only
+             * whole cache lines are invalidated, so data next to an unaligned
+             * buffer is not lost. */
+            if((trans->dir == MMCSD_CMD_XFER_TYPE_READ) && (trans->enableDma == 1U))
+            {
+                uint64_t invStart = ((uint64_t)obj->dataBufIdx +
+                                     (CacheP_CACHELINE_ALIGNMENT - 1U)) &
+                                    ~((uint64_t)CacheP_CACHELINE_ALIGNMENT - 1U);
+                uint64_t invEnd = ((uint64_t)obj->dataBufIdx +
+                                   (trans->blockSize * trans->blockCount)) &
+                                  ~((uint64_t)CacheP_CACHELINE_ALIGNMENT - 1U);
+
+                if(invEnd > invStart)
+                {
+                    CacheP_inv((void *)invStart, (uint32_t)(invEnd - invStart), CacheP_TYPE_ALLD);
+                }
+            }
+
+            /* Always release the transfer lock, also when the transfer failed */
+            SemaphoreP_post(&obj->xferMutex);
         }
         else
         {
@@ -1972,9 +1983,10 @@ static int32_t MMCSD_directTransfer(MMCSD_Handle handle, MMCSD_Transaction *tran
 
                 /* Get response for command */
                 MMCSD_halCmdResponseGet(attrs->ctrlBaseAddr, trans->response);
-
-                SemaphoreP_post(&obj->cmdMutex);
             }
+
+            /* Always release the command lock, also when the command failed */
+            SemaphoreP_post(&obj->cmdMutex);
         }
     }
 

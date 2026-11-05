@@ -9,12 +9,12 @@ Flashing tools allow flashing binaries to the flash on an EVM.
 - [UART Uniflash](#uart-uniflash)
 ::::
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X
+::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X or SOC_AM275X
 - [UART Uniflash](#uart-uniflash)
 - [JTAG Uniflash](#jtag-uniflash)
 ::::
 
-::::{only} SOC_AM275X or SOC_J722S
+::::{only} SOC_J722S
 - [UART Uniflash](#uart-uniflash)
 ::::
 
@@ -1134,29 +1134,31 @@ This section has more detailed sequence of steps that happen underneath the tool
 ::::
 
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X
+::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X or SOC_AM275X
 ```{rubric} JTAG Uniflash
 ```
+(jtag-uniflash)=
+
       JTAG is used as the transport or interface to send the file to flash to the EVM.
 
 ```{rubric} Important files and folders
 ```
 
-      <table>
-      <tr>
+<table>
+    <tr>
           <th>Folder/Files
           <th>Description
-      </tr>
+    </tr>
       <tr><td colspan="2" bgcolor=#F0F0F0> ${SDK_INSTALL_PATH}/examples/drivers/boot/</td></tr>
-      <tr>
+    <tr>
           <td>sbl_jtag_uniflash
           <td> Flash-writer example which uses JTAG to write files or erase flash
-      </tr>
+    </tr>
 
-      </table>
+</table>
 
 ```{rubric} Basic steps to flash files
 ```
 
-      Refer the example `EXAMPLES_DRIVERS_SBL_JTAG_UNIFLASH`
+- Refer the example [SBL JTAG Uniflash](../../examples/drivers/sbl_jtag_uniflash.md) 
 ::::

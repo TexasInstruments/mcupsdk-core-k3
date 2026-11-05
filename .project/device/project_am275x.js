@@ -156,6 +156,7 @@ const example_file_list = [
     "examples/drivers/usb/device/usb_audio_mic/.project/project_am275x.js",
     "examples/drivers/usb/device/usb_audio_speaker/.project/project_am275x.js",
     "examples/drivers/usb/device/usb_cdc_echo/.project/project_am275x.js",
+    "examples/drivers/usb/device/usb_dfu/.project/project_am275x.js",
     "examples/drivers/watchdog/watchdog_interrupt/.project/project_am275x_wkupr5.js",
     "examples/drivers/watchdog/watchdog_interrupt/.project/project.js",
     "examples/empty/.project/project_nortos.js",

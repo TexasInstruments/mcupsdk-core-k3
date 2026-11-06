@@ -100,12 +100,16 @@
 :::
 
 
-:::{only} SOC_AM62X
+::::{only} SOC_AM62X
    - The bootflow for SBL booting Linux is as follows
 
-
-       ![Bootflow for SBL booting Linux](../images/bootflow/sbl_booting_linux_ospi_am62x.png)
-:::
+     :::{image} ../images/bootflow/am62x_sbl_flow_ospi_linux_tifs.png
+     :alt: Bootflow for SBL booting Linux
+     :width: 1405px
+     :height: 1200px
+     :align: center
+     :::
+::::
 
 
 :::{only} SOC_AM62AX

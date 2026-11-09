@@ -72,6 +72,9 @@ help:
 	@echo  .
 	@echo  Example build targets,
 	@echo  ======================
+	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_read_accuracy/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_read_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -800,6 +803,9 @@ $(BUILD_COMBO_SCRUB_doxy_samples):
 
 BUILD_COMBO_EXAMPLE_ALL =
 # Various Example Targets
+BUILD_COMBO_EXAMPLE_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
@@ -1270,6 +1276,15 @@ BUILD_COMBO_EXAMPLE_PRIVATE_ALL =
 examples: $(BUILD_COMBO_EXAMPLE_ALL)
 
 examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
+
+ epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
 	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
@@ -2681,6 +2696,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
 BUILD_COMBO_EXAMPLE_CLEAN_ALL =
 # Various Example Clean Targets
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
@@ -3151,6 +3169,15 @@ BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL =
 examples-clean: $(BUILD_COMBO_EXAMPLE_CLEAN_ALL)
 
 examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
+
+ epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
 	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
@@ -4562,6 +4589,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
 BUILD_COMBO_EXAMPLE_SCRUB_ALL =
 # Various Example Scrub Targets
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
@@ -5032,6 +5062,15 @@ BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL =
 examples-scrub: $(BUILD_COMBO_EXAMPLE_SCRUB_ALL)
 
 examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
+
+ epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
 	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub

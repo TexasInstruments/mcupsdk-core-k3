@@ -300,6 +300,7 @@ const example_file_list = [
     "test/drivers/mcasp/mcasp_low_latency/.project/project.js",
     "test/drivers/mcasp/mcasp_presentation_time/.project/project_am62dx.js",
     "test/drivers/mcasp/mcasp_start_stop_test/.project/project.js",
+    "test/drivers/mcasp/mcasp_sync_start/.project/project.js",
     "test/drivers/mcasp/mcasp_system_load/.project/project.js",
     "test/drivers/mcasp/mcasp/.project/project.js",
     "test/drivers/mcasp/test_mcasp_fault_injection/.project/project.js",

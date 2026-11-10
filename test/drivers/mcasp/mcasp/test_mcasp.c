@@ -255,6 +255,9 @@ static void TestMcasp_rxTask(void *args);
 static void TestMcasp_instanceThread(void *args);
 #endif
 static void TestMcasp_invalidBufferFormat(void *args);
+static void TestMcasp_syncStart_negativeNullHandle(void *args);
+static void TestMcasp_syncStart_negativeExceedMaxInstances(void *args);
+static void TestMcasp_syncStartStaggered_negativeNullHandle(void *args);
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -336,6 +339,12 @@ void test_main(void *args)
     RUN_TEST(TestMcasp_loopbackSemiInterleaved2ToSemiInterleaved1, 9084, (void*)&gMcaspOpenParams[CONFIG_MCASP0]);
     RUN_TEST(TestMcasp_dmaChannelReset, 9298, (void*)&gMcaspOpenParams[CONFIG_MCASP0]);
     RUN_TEST(TestMcasp_invalidBufferFormat, 9086, (void*)&gMcaspOpenParams[CONFIG_MCASP0]);
+
+    /* Synchronized start negative tests (functional tests are in mcasp_sync_start) */
+    RUN_TEST(TestMcasp_syncStart_negativeNullHandle,            13732, NULL);
+    RUN_TEST(TestMcasp_syncStart_negativeExceedMaxInstances,    13733, NULL);
+    RUN_TEST(TestMcasp_syncStartStaggered_negativeNullHandle,   13734, NULL);
+
     UNITY_END();
     return;
 }
@@ -4751,4 +4760,97 @@ static void TestMcasp_invalidBufferFormat(void *args)
 
     /* Clean up */
     MCASP_close(handle);
+}
+
+/* ============================================================================
+ * Synchronized Start Negative Tests  (IDs 9638, 9639, 9642)
+ * ============================================================================
+ *
+ * Argument validation of MCASP_syncStart() and MCASP_syncStartStaggered().
+ * The functional start tests run in test/drivers/mcasp/mcasp_sync_start.
+ * ========================================================================== */
+
+/**
+ * \brief Test 9638: MCASP_syncStart() rejects a NULL handle in the entry array.
+ * Test case category: negative
+ */
+static void TestMcasp_syncStart_negativeNullHandle(void *args)
+{
+    int32_t status;
+    MCASP_SyncStartEntry_t entries[2];
+
+    /* One valid, one NULL handle */
+    entries[0].handle  = gMcaspHandle[CONFIG_MCASP0];
+    entries[0].startTx = 1U;
+    entries[0].startRx = 0U;
+    entries[1].handle  = NULL;          /* <-- invalid */
+    entries[1].startTx = 1U;
+    entries[1].startRx = 0U;
+
+    status = MCASP_syncStart(entries, 2U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStart() must fail when a handle is NULL");
+
+    /* NULL entries pointer */
+    status = MCASP_syncStart(NULL, 1U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStart() must fail when entries pointer is NULL");
+}
+
+/**
+ * \brief Test 9639: MCASP_syncStart() rejects numInstances=0 and
+ *        numInstances > MCASP_SYNC_MAX_INSTANCES.
+ * Test case category: negative
+ */
+static void TestMcasp_syncStart_negativeExceedMaxInstances(void *args)
+{
+    int32_t status;
+    MCASP_SyncStartEntry_t entries[1];
+
+    entries[0].handle  = gMcaspHandle[CONFIG_MCASP0];
+    entries[0].startTx = 1U;
+    entries[0].startRx = 0U;
+
+    /* Zero count */
+    status = MCASP_syncStart(entries, 0U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStart() must fail when numInstances is 0");
+
+    /* Exceeds MCASP_SYNC_MAX_INSTANCES */
+    status = MCASP_syncStart(entries, MCASP_SYNC_MAX_INSTANCES + 1U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStart() must fail when numInstances > MCASP_SYNC_MAX_INSTANCES");
+}
+
+/**
+ * \brief Test 9642: MCASP_syncStartStaggered() rejects NULL entries/handles.
+ * Test case category: negative
+ */
+static void TestMcasp_syncStartStaggered_negativeNullHandle(void *args)
+{
+    int32_t status;
+    MCASP_SyncStartEntry_t lead, lag;
+
+    lead.handle  = gMcaspHandle[CONFIG_MCASP0];
+    lead.startTx = 1U;
+    lead.startRx = 0U;
+    lag.handle   = NULL;                /* <-- invalid */
+    lag.startTx  = 1U;
+    lag.startRx  = 0U;
+
+    status = MCASP_syncStartStaggered(&lead, &lag, 0U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStartStaggered() must fail when the lag handle is NULL");
+
+    status = MCASP_syncStartStaggered(&lag, &lead, 0U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStartStaggered() must fail when the lead handle is NULL");
+
+    status = MCASP_syncStartStaggered(NULL, &lead, 0U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStartStaggered() must fail when the lead entry is NULL");
+
+    status = MCASP_syncStartStaggered(&lead, NULL, 0U);
+    TEST_ASSERT_NOT_EQUAL_MESSAGE(SystemP_SUCCESS, status,
+        "MCASP_syncStartStaggered() must fail when the lag entry is NULL");
 }

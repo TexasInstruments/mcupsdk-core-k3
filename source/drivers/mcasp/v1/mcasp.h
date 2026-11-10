@@ -750,6 +750,14 @@ typedef struct
     void *rxDmaChHandle;
     /**< UDMA RX channel handle */
 
+    uint32_t syncDeferTrigger;
+    /**< When non-zero, MCASP_startTransferTx() and MCASP_startTransferRx()
+     *   complete their prepare phase (DMA setup, serializer flush, etc.) but
+     *   do NOT release the state-machine or frame-sync generator.  Set and
+     *   cleared exclusively by MCASP_syncStart() / MCASP_syncStartStaggered()
+     *   to defer the trigger to a simultaneous burst release across all
+     *   participating instances. Must be 0 for normal (non-sync) operation. */
+
 } MCASP_Object;
 
 /** \brief MCASP instance attributes - used during init time */
@@ -797,6 +805,20 @@ typedef struct
     MCASP_Object *object;
     /**< Pointer to driver specific data object */
 } MCASP_Config;
+
+/**
+ * \brief   Per-instance entry for MCASP_syncStart() and
+ *          MCASP_syncStartStaggered().
+ *
+ * Set startTx / startRx to 1 to include that direction in the synchronized
+ * start for the given handle.  A value of 0 leaves that direction untouched.
+ */
+typedef struct
+{
+    MCASP_Handle handle;    /**< MCASP instance handle */
+    uint8_t      startTx;  /**< 1 = include TX in synchronized start */
+    uint8_t      startRx;  /**< 1 = include RX in synchronized start */
+} MCASP_SyncStartEntry_t;
 
 /** \brief Externally defined driver configuration array */
 extern MCASP_Config gMcaspConfig[];
@@ -936,6 +958,64 @@ int32_t MCASP_startTransferTx(MCASP_Handle handle);
  *
  */
 int32_t MCASP_startTransferRx(MCASP_Handle handle);
+
+/**
+ * \brief   Start TX and/or RX on multiple MCASP instances in a synchronized
+ *          fashion so that the first FS edge on each instance occurs as close
+ *          together as possible.
+ *
+ *          Internally this function:
+ *          1. Releases TX clock dividers (XHCLKRST, XCLKRST) across all
+ *             requesting instances in a single back-to-back burst so both
+ *             BCLK domains begin from the same instant.
+ *          2. Runs the prepare phase (DMA setup, FIFO enable, serializer
+ *             flush) for each requested direction on each handle.
+ *          3. Releases the state-machine and frame-sync generator (XSMRST,
+ *             XFRST, RSMRST, RFRST) across all requesting instances in a
+ *             single back-to-back burst.
+ *
+ *          This function requires CycleCounterP to have been initialised
+ *          before use (the staggered variant reads the cycle counter).
+ *
+ * \param   entries        Array of MCASP_SyncStartEntry_t, one per instance.
+ * \param   numInstances   Number of entries (1 to MCASP_SYNC_MAX_INSTANCES).
+ *
+ * \return  SystemP_SUCCESS if all instances started successfully.
+ */
+int32_t MCASP_syncStart(MCASP_SyncStartEntry_t *entries, uint32_t numInstances);
+
+/**
+ * \brief   Synchronized start for two MCASP instances that have different
+ *          HCLK_DIV × CLK_DIV products (and therefore different intrinsic
+ *          latencies from trigger to first output edge).
+ *
+ *          Unlike MCASP_syncStart(), which triggers both instances
+ *          simultaneously and is exact when both share the same clock product,
+ *          this variant deliberately staggers the SM/FS trigger.  The "lead"
+ *          instance (larger product → longer latency to first edge) is
+ *          triggered first; after a caller-supplied, oscilloscope-calibrated
+ *          delay, the "lag" instance (smaller product → shorter latency) is
+ *          triggered so both first output edges align in real time.
+ *
+ *          Clock-divider release (Phase 1) and prepare (Phase 2) are still
+ *          performed simultaneously across both instances, as in
+ *          MCASP_syncStart().
+ *
+ * \param   leadEntry   Entry for the instance with the larger clock product;
+ *                      triggered first.
+ * \param   lagEntry    Entry for the instance with the smaller clock product;
+ *                      triggered after the delay.
+ * \param   leadTimeNs  Calibrated delay, in nanoseconds, between the two
+ *                      trigger writes.  Measure this on a scope for the
+ *                      specific pair of clock configurations in use.
+ *
+ * \return  SystemP_SUCCESS if both instances started successfully,
+ *          SystemP_FAILURE on a NULL entry or handle, or a start failure
+ *          (both instances are stopped in that case).
+ */
+int32_t MCASP_syncStartStaggered(MCASP_SyncStartEntry_t *leadEntry,
+                                  MCASP_SyncStartEntry_t *lagEntry,
+                                  uint32_t leadTimeNs);
 
 /**
  * \brief   Function to stop McASP transmission.

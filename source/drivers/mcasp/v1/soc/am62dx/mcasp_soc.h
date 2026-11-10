@@ -58,6 +58,9 @@ extern "C" {
 #define MCASP1                  (1U)
 #define MCASP2                  (2U)
 
+/* Maximum number of MCASP instances supported */
+#define MCASP_SYNC_MAX_INSTANCES    (3U)
+
 /* CLEC offset for MCASP Interrupts */
 #define MCASP_IRQ_CLEC_OFFSET                   (256U)
 

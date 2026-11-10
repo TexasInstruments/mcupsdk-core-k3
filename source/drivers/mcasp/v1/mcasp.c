@@ -50,9 +50,13 @@
 #include <kernel/dpl/HwiP.h>
 #include <kernel/dpl/CacheP.h>
 #include <kernel/dpl/QueueP.h>
+#include <kernel/dpl/CycleCounterP.h>
 #include <drivers/hw_include/cslr.h>
 #include <drivers/hw_include/hw_types.h>
 #include <drivers/udma.h>
+#ifdef BUILD_C7X
+#include <drivers/soc.h>
+#endif
 
 /* SOC specific headers */
 #if defined (SOC_AM62AX)
@@ -94,6 +98,10 @@ static void MCASP_rx_isr(void *args);
 static int32_t MCASP_programInstance(MCASP_Config *config, uint32_t transferMode);
 static int32_t MCASP_bitClearGblCtl(const MCASP_Handle handle, uint32_t bitMask);
 static int32_t MCASP_bitSetGblCtl(const MCASP_Handle handle, uint32_t bitMask);
+static void MCASP_syncStartRollback(const MCASP_SyncStartEntry_t *entry);
+static int32_t MCASP_bitSetGblCtlMulti(MCASP_Handle *handles,
+                                        const uint32_t *bitMasks,
+                                        uint32_t count);
 static int32_t MCASP_validateTransaction (MCASP_Handle handle, MCASP_Transaction *txn, uint8_t isTx);
 static int32_t MCASP_getBufferOffset(MCASP_TransferObj *xfrObj, uint8_t serIdx, uint32_t* pOffset);
 static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle);
@@ -756,7 +764,11 @@ int32_t MCASP_startTransferTx(MCASP_Handle handle)
             }
         }
     }
-    if (SystemP_SUCCESS == status)
+    /* When syncDeferTrigger is set the caller (MCASP_syncStart /
+     * MCASP_syncStartStaggered) will release SM and FS across all instances
+     * simultaneously after all prepare phases have completed.  In the normal
+     * (non-sync) path the flag is 0 and the release happens here as before. */
+    if ((SystemP_SUCCESS == status) && (0U == object->syncDeferTrigger))
     {
         /* Release transmit state-machine(TSM) from RESET */
         status += MCASP_bitSetGblCtl(handle, CSL_MCASP_GBLCTL_XSMRST_MASK);
@@ -903,7 +915,7 @@ int32_t MCASP_startTransferRx(MCASP_Handle handle)
             }
         }
     }
-    if (SystemP_SUCCESS == status)
+    if ((SystemP_SUCCESS == status) && (0U == object->syncDeferTrigger))
     {
         /* Release receive state-machine(TSM) from RESET */
         status += MCASP_bitSetGblCtl(handle, CSL_MCASP_GBLCTL_RSMRST_MASK);
@@ -1141,6 +1153,437 @@ static int32_t MCASP_bitSetGblCtl(const MCASP_Handle handle, uint32_t bitMask)
     else
     {
         status = SystemP_FAILURE;
+    }
+
+    return status;
+}
+
+/*
+ * Writes GBLCTL for `count` MCASP instances back to back, then confirms all
+ * of them afterward, instead of write+confirm one instance at a time. This
+ * keeps the register writes as close together in time as possible, which
+ * matters when the caller needs the resulting clock domains (e.g. the
+ * instances' frame sync / bit clock) to start in close synchronization.
+ *
+ * An entry with a zero mask is left untouched. The confirmation polls every
+ * instance in the same loop, each with its own timeout, and the result is
+ * decided by whether the requested bits are actually set at the end.
+ */
+static int32_t MCASP_bitSetGblCtlMulti(MCASP_Handle *handles,
+                                        const uint32_t *bitMasks,
+                                        uint32_t count)
+{
+    int32_t  status = SystemP_SUCCESS;
+    uint32_t i;
+    uint32_t pending;
+    const CSL_McaspRegs *pRegs[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t regVals[MCASP_SYNC_MAX_INSTANCES];
+    int32_t  timeouts[MCASP_SYNC_MAX_INSTANCES];
+
+    if ((NULL == handles) || (NULL == bitMasks) ||
+        (0U == count) || (count > MCASP_SYNC_MAX_INSTANCES))
+    {
+        return SystemP_FAILURE;
+    }
+
+    for (i = 0U; i < count; i++)
+    {
+        if (NULL == handles[i])
+        {
+            return SystemP_FAILURE;
+        }
+        pRegs[i]    = (const CSL_McaspRegs *)
+                      ((MCASP_Config *)handles[i])->attrs->baseAddr;
+        regVals[i]  = CSL_REG32_RD(&pRegs[i]->GBLCTL) | bitMasks[i];
+        timeouts[i] = MCASP_GBLCTL_TIMEOUT;
+    }
+
+    /* Issue all writes back to back, with no confirmation polling in
+     * between, so the trigger lands on every peripheral as close together
+     * as possible. */
+    for (i = 0U; i < count; i++)
+    {
+        if (0U != bitMasks[i])
+        {
+            CSL_REG32_WR(&pRegs[i]->GBLCTL, regVals[i]);
+        }
+    }
+
+    /* Confirm all operations afterward */
+    for (i = 0U; i < count; i++)
+    {
+        regVals[i] = CSL_REG32_RD(&pRegs[i]->GBLCTL);
+    }
+
+    do
+    {
+        pending = 0U;
+        for (i = 0U; i < count; i++)
+        {
+            if ((bitMasks[i] != (regVals[i] & bitMasks[i])) && (timeouts[i] > 0))
+            {
+                regVals[i] = CSL_REG32_RD(&pRegs[i]->GBLCTL);
+                timeouts[i]--;
+                pending = 1U;
+            }
+        }
+    } while (0U != pending);
+
+    for (i = 0U; i < count; i++)
+    {
+        if (bitMasks[i] != (regVals[i] & bitMasks[i]))
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+
+    return status;
+}
+
+/*
+ * Undo a failed synchronized start for one entry: stop every requested
+ * direction so the dividers, state machines, DMA and FIFOs are returned to
+ * the stopped state. Stopping a direction that did not get as far as being
+ * started is harmless. TX is stopped before RX so that a synchronous
+ * instance, whose receiver uses the transmitter clocks, is fully reset.
+ */
+static void MCASP_syncStartRollback(const MCASP_SyncStartEntry_t *entry)
+{
+    if (1U == entry->startTx)
+    {
+        (void)MCASP_stopTransferTx(entry->handle);
+    }
+    if (1U == entry->startRx)
+    {
+        (void)MCASP_stopTransferRx(entry->handle);
+    }
+}
+
+int32_t MCASP_syncStart(MCASP_SyncStartEntry_t *entries, uint32_t numInstances)
+{
+    int32_t       status = SystemP_SUCCESS;
+    uint32_t      i;
+    MCASP_Handle  handles[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t      hclkMasks[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t      clkMasks[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t      txTrigMasks[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t      rxTrigMasks[MCASP_SYNC_MAX_INSTANCES];
+    MCASP_Object *objects[MCASP_SYNC_MAX_INSTANCES];
+    uint32_t      deferSet = 0U;
+
+    if ((NULL == entries) || (0U == numInstances) ||
+        (numInstances > MCASP_SYNC_MAX_INSTANCES))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    /* Validate every handle before touching any instance state, so a failure
+     * can never leave syncDeferTrigger set on some instances. */
+    for (i = 0U; (i < numInstances) && (SystemP_SUCCESS == status); i++)
+    {
+        if (NULL == entries[i].handle)
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+
+    for (i = 0U; (i < numInstances) && (SystemP_SUCCESS == status); i++)
+    {
+        handles[i]   = entries[i].handle;
+        objects[i]   = ((MCASP_Config *)entries[i].handle)->object;
+        hclkMasks[i] = 0U;
+        clkMasks[i]  = 0U;
+        txTrigMasks[i] = 0U;
+        rxTrigMasks[i] = 0U;
+
+        if (1U == entries[i].startTx)
+        {
+            /* TX clock dividers — released in Phase 1 (HCLK first, then BCLK). */
+            hclkMasks[i] |= CSL_MCASP_GBLCTL_XHCLKRST_MASK;
+            clkMasks[i]  |= CSL_MCASP_GBLCTL_XCLKRST_MASK;
+            txTrigMasks[i] |= (CSL_MCASP_GBLCTL_XSMRST_MASK |
+                                CSL_MCASP_GBLCTL_XFRST_MASK);
+        }
+        /* RX clock dividers are released in Phase 1 together with TX; only
+         * SM/FS is deferred to the synchronized trigger burst. */
+        if (1U == entries[i].startRx)
+        {
+            hclkMasks[i] |= CSL_MCASP_GBLCTL_RHCLKRST_MASK;
+            clkMasks[i]  |= CSL_MCASP_GBLCTL_RCLKRST_MASK;
+            rxTrigMasks[i] |= (CSL_MCASP_GBLCTL_RSMRST_MASK |
+                                CSL_MCASP_GBLCTL_RFRST_MASK);
+        }
+        /* Suppress the per-instance SM/FS release inside startTransferTx/Rx */
+        objects[i]->syncDeferTrigger = 1U;
+    }
+
+    if (SystemP_SUCCESS == status)
+    {
+        deferSet = 1U;
+    }
+
+    /* Phase 1 – simultaneous clock-divider release (TX, and RX where started).
+     * Both BCLK domains start counting from the same instant, making the
+     * relative phase between instances deterministic.  The high-speed clock
+     * divider is released first and confirmed before the bit-clock divider,
+     * as in MCASP_startTransferTx(); an external HCLK needs to be running
+     * before the bit-clock divider is released. */
+    if (SystemP_SUCCESS == status)
+    {
+        status = MCASP_bitSetGblCtlMulti(handles, hclkMasks, numInstances);
+    }
+    if (SystemP_SUCCESS == status)
+    {
+        status = MCASP_bitSetGblCtlMulti(handles, clkMasks, numInstances);
+    }
+
+    /* Phase 2 – prepare each direction independently (DMA, FIFO, XSRCLR …).
+     * The clock dividers are already released; no SM/FS is fired yet. */
+    for (i = 0U; (i < numInstances) && (SystemP_SUCCESS == status); i++)
+    {
+        if (1U == entries[i].startTx)
+        {
+            status = MCASP_startTransferTx(entries[i].handle);
+        }
+    }
+    for (i = 0U; (i < numInstances) && (SystemP_SUCCESS == status); i++)
+    {
+        if (1U == entries[i].startRx)
+        {
+            status = MCASP_startTransferRx(entries[i].handle);
+        }
+    }
+
+    /* Phase 3 – simultaneous SM + FS trigger across all instances.
+     * With a synchronous receiver the first frame sync comes from the
+     * transmitter, and a receiver released together with (or after) it
+     * misses the first frame, so the receivers are released before the
+     * transmitters.  An asynchronous instance has independent RX clocks and
+     * frame sync, so RX and TX are released in a single write. */
+    if (SystemP_SUCCESS == status)
+    {
+        for (i = 0U; i < numInstances; i++)
+        {
+            if (0U == ((MCASP_Config *)handles[i])->attrs->isSynchronous)
+            {
+                rxTrigMasks[i] |= txTrigMasks[i];
+                txTrigMasks[i]  = 0U;
+            }
+        }
+        status = MCASP_bitSetGblCtlMulti(handles, rxTrigMasks, numInstances);
+    }
+    if (SystemP_SUCCESS == status)
+    {
+        status = MCASP_bitSetGblCtlMulti(handles, txTrigMasks, numInstances);
+    }
+
+    /* A failure after the dividers were released can leave some instances
+     * started and others not. Stop every requested direction so no instance
+     * is left running or half started. The defer flag is only set once all
+     * handles were validated, so a validation failure touched no hardware. */
+    if ((1U == deferSet) && (SystemP_SUCCESS != status))
+    {
+        for (i = 0U; i < numInstances; i++)
+        {
+            MCASP_syncStartRollback(&entries[i]);
+        }
+    }
+
+    /* Clear the defer flag so instances remain usable individually.  The
+     * flag is only set once all handles were validated, so on a validation
+     * failure there is nothing to clear. */
+    if (1U == deferSet)
+    {
+        for (i = 0U; i < numInstances; i++)
+        {
+            objects[i]->syncDeferTrigger = 0U;
+        }
+    }
+
+    return status;
+}
+
+#ifdef BUILD_C7X
+/* The C7x DPL has no CycleCounterP_nsToTicks(); its TSC counts at the CPU clock. */
+static uint32_t MCASP_nsToTicks(uint32_t nanosecs)
+{
+    return (uint32_t)(((uint64_t)nanosecs * SOC_getSelfCpuClk()) / 1000000000ULL);
+}
+#else
+static uint32_t MCASP_nsToTicks(uint32_t nanosecs)
+{
+    return (uint32_t)CycleCounterP_nsToTicks((uint64_t)nanosecs);
+}
+#endif
+
+int32_t MCASP_syncStartStaggered(MCASP_SyncStartEntry_t *leadEntry,
+                                  MCASP_SyncStartEntry_t *lagEntry,
+                                  uint32_t leadTimeNs)
+{
+    int32_t  status = SystemP_SUCCESS;
+    MCASP_Handle  handles[2];
+    uint32_t      hclkMasks[2];
+    uint32_t      clkMasks[2];
+    uint32_t      trigMaskLead = 0U;
+    uint32_t      trigMaskLag  = 0U;
+    MCASP_Object *objLead, *objLag;
+    const CSL_McaspRegs *pRegLead, *pRegLag;
+    uint32_t regVal;
+    const uint32_t rxMask = (CSL_MCASP_GBLCTL_RSMRST_MASK | CSL_MCASP_GBLCTL_RFRST_MASK);
+    uint32_t startTick, ticksToWait;
+    int32_t  timeoutLead, timeoutLag;
+
+    if ((NULL == leadEntry) || (NULL == lagEntry) ||
+        (NULL == leadEntry->handle) || (NULL == lagEntry->handle))
+    {
+        status = SystemP_FAILURE;
+    }
+
+    if (SystemP_SUCCESS == status)
+    {
+        objLead  = ((MCASP_Config *)leadEntry->handle)->object;
+        objLag   = ((MCASP_Config *)lagEntry->handle)->object;
+        pRegLead = (const CSL_McaspRegs *)
+                   ((MCASP_Config *)leadEntry->handle)->attrs->baseAddr;
+        pRegLag  = (const CSL_McaspRegs *)
+                   ((MCASP_Config *)lagEntry->handle)->attrs->baseAddr;
+
+        handles[0] = leadEntry->handle;
+        handles[1] = lagEntry->handle;
+        hclkMasks[0] = 0U;
+        hclkMasks[1] = 0U;
+        clkMasks[0] = 0U;
+        clkMasks[1] = 0U;
+
+        if (1U == leadEntry->startTx)
+        {
+            hclkMasks[0] |= CSL_MCASP_GBLCTL_XHCLKRST_MASK;
+            clkMasks[0]  |= CSL_MCASP_GBLCTL_XCLKRST_MASK;
+            trigMaskLead |= (CSL_MCASP_GBLCTL_XSMRST_MASK | CSL_MCASP_GBLCTL_XFRST_MASK);
+        }
+        if (1U == leadEntry->startRx)
+        {
+            hclkMasks[0] |= CSL_MCASP_GBLCTL_RHCLKRST_MASK;
+            clkMasks[0]  |= CSL_MCASP_GBLCTL_RCLKRST_MASK;
+            trigMaskLead |= (CSL_MCASP_GBLCTL_RSMRST_MASK | CSL_MCASP_GBLCTL_RFRST_MASK);
+        }
+        if (1U == lagEntry->startTx)
+        {
+            hclkMasks[1] |= CSL_MCASP_GBLCTL_XHCLKRST_MASK;
+            clkMasks[1]  |= CSL_MCASP_GBLCTL_XCLKRST_MASK;
+            trigMaskLag  |= (CSL_MCASP_GBLCTL_XSMRST_MASK | CSL_MCASP_GBLCTL_XFRST_MASK);
+        }
+        if (1U == lagEntry->startRx)
+        {
+            hclkMasks[1] |= CSL_MCASP_GBLCTL_RHCLKRST_MASK;
+            clkMasks[1]  |= CSL_MCASP_GBLCTL_RCLKRST_MASK;
+            trigMaskLag |= (CSL_MCASP_GBLCTL_RSMRST_MASK | CSL_MCASP_GBLCTL_RFRST_MASK);
+        }
+
+        objLead->syncDeferTrigger = 1U;
+        objLag->syncDeferTrigger  = 1U;
+
+        /* Phase 1 – simultaneous clock-divider release: HCLK dividers first,
+         * then the bit-clock dividers once the HCLK is confirmed running. */
+        status = MCASP_bitSetGblCtlMulti(handles, hclkMasks, 2U);
+        if (SystemP_SUCCESS == status)
+        {
+            status = MCASP_bitSetGblCtlMulti(handles, clkMasks, 2U);
+        }
+
+        /* Phase 2 – prepare. */
+        if ((SystemP_SUCCESS == status) && (1U == leadEntry->startTx))
+        {
+            status = MCASP_startTransferTx(leadEntry->handle);
+        }
+        if ((SystemP_SUCCESS == status) && (1U == lagEntry->startTx))
+        {
+            status = MCASP_startTransferTx(lagEntry->handle);
+        }
+        if ((SystemP_SUCCESS == status) && (1U == leadEntry->startRx))
+        {
+            status = MCASP_startTransferRx(leadEntry->handle);
+        }
+        if ((SystemP_SUCCESS == status) && (1U == lagEntry->startRx))
+        {
+            status = MCASP_startTransferRx(lagEntry->handle);
+        }
+
+        /* Phase 3 – staggered trigger.
+         * Lead (larger CLK product → longer latency) fires first.  After the
+         * calibrated delay the lag instance fires, so both first FS edges land
+         * at the same wall-clock time despite the different internal latencies. */
+        if (SystemP_SUCCESS == status)
+        {
+            timeoutLead = MCASP_GBLCTL_TIMEOUT;
+            timeoutLag  = MCASP_GBLCTL_TIMEOUT;
+
+            ticksToWait = MCASP_nsToTicks(leadTimeNs);
+
+            /* Trigger lead.  Synchronous instance: receiver first, then
+             * transmitter (the receiver takes its frame sync from the
+             * transmitter and must be running before the first frame sync,
+             * otherwise it misses the first frame).  Asynchronous instance:
+             * RX has its own clocks and frame sync, so RX and TX are released
+             * together in the single write below. */
+            if ((0U != (trigMaskLead & rxMask)) &&
+                (0U != ((MCASP_Config *)leadEntry->handle)->attrs->isSynchronous))
+            {
+                regVal = CSL_REG32_RD(&pRegLead->GBLCTL) | (trigMaskLead & rxMask);
+                CSL_REG32_WR(&pRegLead->GBLCTL, regVal);
+            }
+            regVal = CSL_REG32_RD(&pRegLead->GBLCTL) | trigMaskLead;
+            CSL_REG32_WR(&pRegLead->GBLCTL, regVal);
+
+            /* Busy-wait for calibrated inter-trigger gap. */
+            startTick   = CycleCounterP_getCount32();
+            while ((CycleCounterP_getCount32() - startTick) < ticksToWait) { ; }
+
+            /* Trigger lag: same ordering rule as the lead above */
+            if ((0U != (trigMaskLag & rxMask)) &&
+                (0U != ((MCASP_Config *)lagEntry->handle)->attrs->isSynchronous))
+            {
+                regVal = CSL_REG32_RD(&pRegLag->GBLCTL) | (trigMaskLag & rxMask);
+                CSL_REG32_WR(&pRegLag->GBLCTL, regVal);
+            }
+            regVal = CSL_REG32_RD(&pRegLag->GBLCTL) | trigMaskLag;
+            CSL_REG32_WR(&pRegLag->GBLCTL, regVal);
+
+            /* Confirm lead */
+            regVal = CSL_REG32_RD(&pRegLead->GBLCTL);
+            while ((trigMaskLead != (regVal & trigMaskLead)) && (timeoutLead > 0))
+            {
+                regVal = CSL_REG32_RD(&pRegLead->GBLCTL);
+                timeoutLead--;
+            }
+            if (0 == timeoutLead)
+            {
+                status = SystemP_FAILURE;
+            }
+
+            /* Confirm lag */
+            regVal = CSL_REG32_RD(&pRegLag->GBLCTL);
+            while ((trigMaskLag != (regVal & trigMaskLag)) && (timeoutLag > 0))
+            {
+                regVal = CSL_REG32_RD(&pRegLag->GBLCTL);
+                timeoutLag--;
+            }
+            if (0 == timeoutLag)
+            {
+                status = SystemP_FAILURE;
+            }
+        }
+
+        /* Stop both instances if any step after the divider release failed,
+         * so neither is left running or half started. */
+        if (SystemP_SUCCESS != status)
+        {
+            MCASP_syncStartRollback(leadEntry);
+            MCASP_syncStartRollback(lagEntry);
+        }
+
+        objLead->syncDeferTrigger = 0U;
+        objLag->syncDeferTrigger  = 0U;
     }
 
     return status;

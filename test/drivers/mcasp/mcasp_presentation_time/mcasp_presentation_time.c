@@ -502,16 +502,21 @@ static void TestMcaspPresentationTime_dmaLinearScaling(void *args)
 
         ClockP_usleep(1000U);
     }
+    
+    TEST_ASSERT_TRUE_MESSAGE(
+        us1 >= TEST_US_1BUF_STD - TEST_TIMING_TOL_US &&
+        us1 <= TEST_US_1BUF_STD + TEST_TIMING_TOL_US,
+        "DMA linear scaling: N=1 offsetUs out of expected range");
 
     TEST_ASSERT_TRUE_MESSAGE(
-        us2 >= 2U * us1 - 2U * TEST_TIMING_TOL_US &&
-        us2 <= 2U * us1 + 2U * TEST_TIMING_TOL_US,
+        us2 >= 2U * TEST_US_1BUF_STD - TEST_TIMING_TOL_US &&
+        us2 <= 2U * TEST_US_1BUF_STD + TEST_TIMING_TOL_US,
         "DMA linear scaling: N=2 not ~2x N=1");
 
     TEST_ASSERT_TRUE_MESSAGE(
-        us4 >= 4U * us1 - 2U * TEST_TIMING_TOL_US &&
-        us4 <= 4U * us1 + 2U * TEST_TIMING_TOL_US,
-        "DMA linear scaling: N=4 not ~4x N=1");
+        us4 >= 4U * TEST_US_1BUF_STD - TEST_TIMING_TOL_US &&
+        us4 <= 4U * TEST_US_1BUF_STD + TEST_TIMING_TOL_US,
+        "DMA linear scaling: N=4 not ~2x N=2");
 }
 
 static void TestMcaspPresentationTime_stateResetBetweenStartStop(void *args)

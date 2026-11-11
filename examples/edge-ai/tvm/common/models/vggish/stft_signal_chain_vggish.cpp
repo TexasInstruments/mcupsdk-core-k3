@@ -40,6 +40,7 @@
 #include "stft_signal_chain_vggish.hpp"
 #include "signal_chain_dispatch.h"
 #include "signal_chain_arena.hpp"
+#include "signal_chain_l2.hpp"
 #include <memory>
 #include <tisp.hpp>
 #include "TISP_window_gen.hpp"
@@ -117,13 +118,20 @@ void *StftSignalChainVGGISH::create_pre_graph(int16_t *input_addr)
                            static_cast<TISP::MelNorm>(VGGISH_MEL_NORM));
   memset(STFT_STATE_ADDR, 0, VGGISH_STFT_STATE_BYTES);
 
+  /* The graph runs from the L2 copy of the arena (signal_chain_l2.hpp).
+   * vggish_begin_pre_batch() loads it before the first frame runs. */
+  if (!signal_chain_size_ok("VGGISH L2", SIGNAL_CHAIN_L2_BYTES, g_vggish_stft_arena.arena.offset))
+  {
+    return NULL;
+  }
+
   auto preVec = new TISP::opVec();
 
   if (errorCtx.isSuccess())
   {
     const TISP::TISP_BufDesc2D k0In  = {input_addr, TISP::Types::kInt16, VGGISH_NUM_CHANNELS, VGGISH_INPUT_SAMPLES,
                                           VGGISH_NUM_CHANNELS * sizeof(int16_t), VGGISH_IS_INTERLEAVED};
-    const TISP::TISP_BufDesc2D k0Out = {TYPECONV_OUT_ADDR, TISP::Types::kFloat32, VGGISH_NUM_CHANNELS, VGGISH_INPUT_SAMPLES,
+    const TISP::TISP_BufDesc2D k0Out = {(float *)signal_chain_l2_addr(&g_vggish_stft_arena, TYPECONV_OUT_ADDR), TISP::Types::kFloat32, VGGISH_NUM_CHANNELS, VGGISH_INPUT_SAMPLES,
                                           VGGISH_NUM_CHANNELS * sizeof(float), VGGISH_IS_INTERLEAVED};
     const TISP::TISP_BufDescList k0Inputs  = {&k0In, 1U};
     const TISP::TISP_BufDescList k0Outputs = {&k0Out, 1U};
@@ -138,8 +146,13 @@ void *StftSignalChainVGGISH::create_pre_graph(int16_t *input_addr)
   if (errorCtx.isSuccess())
   {
     auto k1 = std::make_unique<TISP::AUDIOLIB::LogMelSpectrum<float>>(
-        TYPECONV_OUT_ADDR, STFT_OUT_ADDR, WINDOW_ADDR, MEL_SPEC_ADDR,
-        STFT_STATE_ADDR, STFT_SCRATCH_ADDR, VGGISH_FFT_SIZE, VGGISH_HOP_SIZE,
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, TYPECONV_OUT_ADDR),
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, STFT_OUT_ADDR),
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, WINDOW_ADDR),
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, MEL_SPEC_ADDR),
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, STFT_STATE_ADDR),
+        (float *)signal_chain_l2_addr(&g_vggish_stft_arena, STFT_SCRATCH_ADDR),
+        VGGISH_FFT_SIZE, VGGISH_HOP_SIZE,
         VGGISH_NUM_CHANNELS, VGGISH_INPUT_SAMPLES, VGGISH_MEL_BINS, VGGISH_power, VGGISH_log,
         errorCtx);
     if (errorCtx.isSuccess())
@@ -199,7 +212,17 @@ static void vggish_delete_pre_graph(void *graph)
 
 static float *vggish_get_preprocess_buf(void)
 {
-    return STFT_OUT_ADDR;
+    return (float *)signal_chain_l2_addr(&g_vggish_stft_arena, STFT_OUT_ADDR);
+}
+
+static void vggish_begin_pre_batch(void)
+{
+    signal_chain_l2_load(&g_vggish_stft_arena);
+}
+
+static void vggish_end_pre_batch(void)
+{
+    signal_chain_l2_save(&g_vggish_stft_arena, STFT_STATE_ADDR, VGGISH_STFT_STATE_BYTES);
 }
 static void vggish_reset_stft_state(void)
 {
@@ -235,7 +258,9 @@ static const SignalChainOps kVggishOps =
     .get_postprocess_buf = NULL,    /* Output is preprocess_buf (log-mel spectrogram) */
     .reset_arenas = vggish_reset_arenas,
     .reset_stft_state = vggish_reset_stft_state,
-    .reset_istft_state = NULL
+    .reset_istft_state = NULL,
+    .begin_pre_batch = vggish_begin_pre_batch,
+    .end_pre_batch = vggish_end_pre_batch
 };
 
 extern "C" const SignalChainOps *vggish_get_ops(void)

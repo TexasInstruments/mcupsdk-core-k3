@@ -90,6 +90,7 @@ FILES_cpp_common := \
 	signal_chain_dispatch.cpp \
 	arena_allocator.cpp \
 	signal_chain_arena.cpp \
+	signal_chain_l2.cpp \
 	stft_signal_chain_dccrn.cpp \
 	stft_signal_chain_gtcrn.cpp \
 	stft_signal_chain_gcrn.cpp \

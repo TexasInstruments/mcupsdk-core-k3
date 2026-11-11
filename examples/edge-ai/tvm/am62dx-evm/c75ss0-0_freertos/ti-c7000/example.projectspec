@@ -309,6 +309,8 @@
         </file>
         <file path="../../../common/signal_chain_arena.cpp" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
+        <file path="../../../common/signal_chain_l2.cpp" openOnCreation="false" excludeFromBuild="false" action="copy">
+        </file>
         <file path="../../../common/models/dccrn/stft_signal_chain_dccrn.cpp" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="../../../common/models/gtcrn/stft_signal_chain_gtcrn.cpp" openOnCreation="false" excludeFromBuild="false" action="copy">

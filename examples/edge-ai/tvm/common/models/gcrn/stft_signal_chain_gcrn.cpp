@@ -42,6 +42,7 @@
 #include "model_config.h"
 #include "signal_chain_dispatch.h"
 #include "signal_chain_arena.hpp"
+#include "signal_chain_l2.hpp"
 #include <tisp.hpp>
 #include <memory>
 #include <kernel/dpl/DebugP.h>
@@ -145,6 +146,13 @@ void *StftSignalChainGCRN::create_pre_graph(int16_t *input_addr)
                           (GCRN_WINDOW_PERIODIC != 0), winAlign);
    memset(STFT_STATE_ADDR, 0, GCRN_STFT_STATE_BYTES);
 
+   /* The graph runs from the L2 copy of the arena (signal_chain_l2.hpp).
+    * gcrn_begin_pre_batch() loads it before the first frame runs. */
+   if (!signal_chain_size_ok("GCRN STFT L2", SIGNAL_CHAIN_L2_BYTES, g_gcrn_stft_arena.arena.offset))
+   {
+      return NULL;
+   }
+
    auto preVec = new TISP::opVec();
 
    /* 1. TypeConversion int16 -> float */
@@ -152,7 +160,7 @@ void *StftSignalChainGCRN::create_pre_graph(int16_t *input_addr)
    {
       const TISP::TISP_BufDesc2D k0In  = {input_addr, TISP::Types::kInt16, GCRN_NUM_CHANNELS, GCRN_INPUT_SAMPLES,
                                             GCRN_NUM_CHANNELS * sizeof(int16_t), GCRN_IS_INTERLEAVED};
-      const TISP::TISP_BufDesc2D k0Out = {TYPECONV_OUT_ADDR, TISP::Types::kFloat32, GCRN_NUM_CHANNELS, GCRN_INPUT_SAMPLES,
+      const TISP::TISP_BufDesc2D k0Out = {(float *)signal_chain_l2_addr(&g_gcrn_stft_arena, TYPECONV_OUT_ADDR), TISP::Types::kFloat32, GCRN_NUM_CHANNELS, GCRN_INPUT_SAMPLES,
                                             GCRN_NUM_CHANNELS * sizeof(float), GCRN_IS_INTERLEAVED};
       const TISP::TISP_BufDescList k0Inputs  = {&k0In, 1U};
       const TISP::TISP_BufDescList k0Outputs = {&k0Out, 1U};
@@ -174,7 +182,11 @@ void *StftSignalChainGCRN::create_pre_graph(int16_t *input_addr)
    if (errorCtx.isSuccess())
    {
       auto k1 = std::make_unique<TISP::AUDIOLIB::Stft<float>>(
-          TYPECONV_OUT_ADDR, GCRN_STFT_OUTPUT_ADDR, STFT_WINDOW_ADDR, STFT_STATE_ADDR, STFT_SCRATCH_ADDR,
+          (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, TYPECONV_OUT_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, GCRN_STFT_OUTPUT_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, STFT_WINDOW_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, STFT_STATE_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, STFT_SCRATCH_ADDR),
           GCRN_FFT_SIZE, GCRN_HOP_SIZE, GCRN_NUM_CHANNELS, GCRN_INPUT_SAMPLES, (GCRN_ONESIDED != 0),
           "Stft", 1, errorCtx);
       if (errorCtx.isSuccess())
@@ -222,6 +234,14 @@ void *StftSignalChainGCRN::create_post_graph(float *model_out)
                           static_cast<TISP::WindowType>(GCRN_SYNTH_WINDOW_TYPE),
                           (GCRN_WINDOW_PERIODIC != 0), static_cast<TISP::WindowAlign>(GCRN_WINDOW_ALIGN));
    memset(ISTFT_OLA_ADDR, 0, GCRN_ISTFT_OLA_BYTES);
+
+   /* The graph runs from the L2 copy of the arena (signal_chain_l2.hpp) */
+   if (!signal_chain_size_ok("GCRN ISTFT L2", SIGNAL_CHAIN_L2_BYTES, g_gcrn_istft_arena.arena.offset))
+   {
+      return NULL;
+   }
+   signal_chain_l2_load(&g_gcrn_istft_arena);
+
    auto postVec = new TISP::opVec();
 
 
@@ -229,7 +249,11 @@ void *StftSignalChainGCRN::create_post_graph(float *model_out)
    if (errorCtx.isSuccess())
    {
       auto k2 = std::make_unique<TISP::AUDIOLIB::Istft<float>>(
-          model_out, ISTFT_TYPECONV_OUT_ADDR, ISTFT_WINDOW_ADDR, ISTFT_OLA_ADDR, ISTFT_SCRATCH_ADDR,
+          model_out,
+          (float *)signal_chain_l2_addr(&g_gcrn_istft_arena, ISTFT_TYPECONV_OUT_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_istft_arena, ISTFT_WINDOW_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_istft_arena, ISTFT_OLA_ADDR),
+          (float *)signal_chain_l2_addr(&g_gcrn_istft_arena, ISTFT_SCRATCH_ADDR),
           GCRN_FFT_SIZE, GCRN_HOP_SIZE, GCRN_NUM_CHANNELS, GCRN_NUM_WINDOWS, (GCRN_ONESIDED != 0),
           "Istft", 4, errorCtx);
       if (errorCtx.isSuccess())
@@ -245,9 +269,9 @@ void *StftSignalChainGCRN::create_post_graph(float *model_out)
    /* 4. TypeConversion float -> int16 */
    if (errorCtx.isSuccess())
    {
-      const TISP::TISP_BufDesc2D k3In  = {ISTFT_TYPECONV_OUT_ADDR, TISP::Types::kFloat32, GCRN_NUM_CHANNELS, GCRN_OUTPUT_SAMPLES,
+      const TISP::TISP_BufDesc2D k3In  = {(float *)signal_chain_l2_addr(&g_gcrn_istft_arena, ISTFT_TYPECONV_OUT_ADDR), TISP::Types::kFloat32, GCRN_NUM_CHANNELS, GCRN_OUTPUT_SAMPLES,
                                             GCRN_NUM_CHANNELS * sizeof(float), GCRN_IS_INTERLEAVED};
-      const TISP::TISP_BufDesc2D k3Out = {GCRN_ISTFT_OUTPUT_ADDR, TISP::Types::kInt16, GCRN_NUM_CHANNELS, GCRN_OUTPUT_SAMPLES,
+      const TISP::TISP_BufDesc2D k3Out = {(int16_t *)signal_chain_l2_addr(&g_gcrn_istft_arena, GCRN_ISTFT_OUTPUT_ADDR), TISP::Types::kInt16, GCRN_NUM_CHANNELS, GCRN_OUTPUT_SAMPLES,
                                             GCRN_NUM_CHANNELS * sizeof(int16_t), GCRN_IS_INTERLEAVED};
       const TISP::TISP_BufDescList k3Inputs  = {&k3In, 1U};
       const TISP::TISP_BufDescList k3Outputs = {&k3Out, 1U};
@@ -269,6 +293,11 @@ void *StftSignalChainGCRN::create_post_graph(float *model_out)
         delete postVec;
         return NULL;
    }
+
+   /* The Istft constructor computes its window envelope once into the end of
+    * its scratch buffer, here the L2 copy. Copy the scratch back to DDR so the
+    * signal_chain_l2_load() before every batch restores it. */
+   signal_chain_l2_save(&g_gcrn_istft_arena, ISTFT_SCRATCH_ADDR, GCRN_ISTFT_SCRATCH_ELEMS * sizeof(float));
 
    return postVec;
 }
@@ -349,11 +378,28 @@ static void gcrn_delete_post_graph(void *graph)
 }
 static float *gcrn_get_preprocess_buf(void)
 {
-    return GCRN_STFT_OUTPUT_ADDR;
+    return (float *)signal_chain_l2_addr(&g_gcrn_stft_arena, GCRN_STFT_OUTPUT_ADDR);
 }
 static int16_t *gcrn_get_postprocess_buf(void)
 {
-    return GCRN_ISTFT_OUTPUT_ADDR;
+    return (int16_t *)signal_chain_l2_addr(&g_gcrn_istft_arena, GCRN_ISTFT_OUTPUT_ADDR);
+}
+
+static void gcrn_begin_pre_batch(void)
+{
+    signal_chain_l2_load(&g_gcrn_stft_arena);
+}
+static void gcrn_end_pre_batch(void)
+{
+    signal_chain_l2_save(&g_gcrn_stft_arena, STFT_STATE_ADDR, GCRN_STFT_STATE_BYTES);
+}
+static void gcrn_begin_post_batch(void)
+{
+    signal_chain_l2_load(&g_gcrn_istft_arena);
+}
+static void gcrn_end_post_batch(void)
+{
+    signal_chain_l2_save(&g_gcrn_istft_arena, ISTFT_OLA_ADDR, GCRN_ISTFT_OLA_BYTES);
 }
 
 static void gcrn_reset_stft_state(void)
@@ -398,7 +444,11 @@ static const SignalChainOps kGcrnOps =
     .get_postprocess_buf = gcrn_get_postprocess_buf,
     .reset_arenas = gcrn_reset_arenas,
     .reset_stft_state = gcrn_reset_stft_state,
-    .reset_istft_state = gcrn_reset_istft_state
+    .reset_istft_state = gcrn_reset_istft_state,
+    .begin_pre_batch = gcrn_begin_pre_batch,
+    .end_pre_batch = gcrn_end_pre_batch,
+    .begin_post_batch = gcrn_begin_post_batch,
+    .end_post_batch = gcrn_end_post_batch
 };
 
 extern "C" const SignalChainOps *gcrn_get_ops(void)

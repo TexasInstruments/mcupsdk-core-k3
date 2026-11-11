@@ -41,6 +41,7 @@
 #include "model_config.h"
 #include "signal_chain_dispatch.h"
 #include "signal_chain_arena.hpp"
+#include "signal_chain_l2.hpp"
 #include <memory>
 #include <tisp.hpp>
 #include "TISP_window_gen.hpp"
@@ -119,13 +120,20 @@ void *StftSignalChainYAMNET::create_pre_graph(int16_t *input_addr)
 
     memset(STFT_STATE_ADDR, 0, YAMNET_STFT_STATE_BYTES);
 
+    /* The graph runs from the L2 copy of the arena (signal_chain_l2.hpp).
+     * yamnet_begin_pre_batch() loads it before the first frame runs. */
+    if (!signal_chain_size_ok("YAMNET L2", SIGNAL_CHAIN_L2_BYTES, g_yamnet_stft_arena.arena.offset))
+    {
+        return NULL;
+    }
+
     auto preVec = new TISP::opVec();
 
     if (errorCtx.isSuccess())
     {
         const TISP::TISP_BufDesc2D k0In  = {input_addr, TISP::Types::kInt16, YAMNET_NUM_CHANNELS, YAMNET_INPUT_SAMPLES,
                                               YAMNET_NUM_CHANNELS * sizeof(int16_t), YAMNET_IS_INTERLEAVED};
-        const TISP::TISP_BufDesc2D k0Out = {TYPECONV_OUT_ADDR, TISP::Types::kFloat32, YAMNET_NUM_CHANNELS, YAMNET_INPUT_SAMPLES,
+        const TISP::TISP_BufDesc2D k0Out = {(float *)signal_chain_l2_addr(&g_yamnet_stft_arena, TYPECONV_OUT_ADDR), TISP::Types::kFloat32, YAMNET_NUM_CHANNELS, YAMNET_INPUT_SAMPLES,
                                               YAMNET_NUM_CHANNELS * sizeof(float), YAMNET_IS_INTERLEAVED};
         const TISP::TISP_BufDescList k0Inputs  = {&k0In, 1U};
         const TISP::TISP_BufDescList k0Outputs = {&k0Out, 1U};
@@ -139,8 +147,13 @@ void *StftSignalChainYAMNET::create_pre_graph(int16_t *input_addr)
     if (errorCtx.isSuccess())
     {
         auto k1 = std::make_unique<TISP::AUDIOLIB::LogMelSpectrum<float>>(
-            TYPECONV_OUT_ADDR, STFT_OUTPUT_ADDR, WINDOW_ADDR, MEL_SPEC_ADDR, STFT_STATE_ADDR,
-            STFT_SCRATCH_ADDR, YAMNET_FFT_SIZE, YAMNET_HOP_SIZE, YAMNET_NUM_CHANNELS,
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, TYPECONV_OUT_ADDR),
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, STFT_OUTPUT_ADDR),
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, WINDOW_ADDR),
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, MEL_SPEC_ADDR),
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, STFT_STATE_ADDR),
+            (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, STFT_SCRATCH_ADDR),
+            YAMNET_FFT_SIZE, YAMNET_HOP_SIZE, YAMNET_NUM_CHANNELS,
             YAMNET_INPUT_SAMPLES, YAMNET_MEL_BINS, YAMNET_POWER, YAMNET_LOG_EPS, errorCtx);
         if (errorCtx.isSuccess()) preVec->push_back(std::move(k1));
     }
@@ -198,7 +211,17 @@ static void yamnet_delete_pre_graph(void *graph)
 
 static float *yamnet_get_preprocess_buf(void)
 {
-    return STFT_OUTPUT_ADDR;
+    return (float *)signal_chain_l2_addr(&g_yamnet_stft_arena, STFT_OUTPUT_ADDR);
+}
+
+static void yamnet_begin_pre_batch(void)
+{
+    signal_chain_l2_load(&g_yamnet_stft_arena);
+}
+
+static void yamnet_end_pre_batch(void)
+{
+    signal_chain_l2_save(&g_yamnet_stft_arena, STFT_STATE_ADDR, YAMNET_STFT_STATE_BYTES);
 }
 static void yamnet_reset_stft_state(void)
 {
@@ -234,7 +257,9 @@ static const SignalChainOps kYamnetOps =
     .get_postprocess_buf = NULL,    /* Output is preprocess_buf (log-mel spectrogram) */
     .reset_arenas = yamnet_reset_arenas,
     .reset_stft_state = yamnet_reset_stft_state,
-    .reset_istft_state = NULL
+    .reset_istft_state = NULL,
+    .begin_pre_batch = yamnet_begin_pre_batch,
+    .end_pre_batch = yamnet_end_pre_batch
 };
 
 extern "C" const SignalChainOps *yamnet_get_ops(void)

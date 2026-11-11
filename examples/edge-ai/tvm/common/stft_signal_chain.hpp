@@ -158,6 +158,12 @@ public:
     /** Clear the STFT overlap / ISTFT overlap-add state of the active model (new run). */
     void reset_stft_state();
     void reset_istft_state();
+
+    /** Optional per-message hooks of the active model (see SignalChainOps). */
+    void begin_pre_batch();
+    void end_pre_batch();
+    void begin_post_batch();
+    void end_post_batch();
 };
 
 #ifdef __cplusplus

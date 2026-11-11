@@ -160,6 +160,8 @@ static int32_t handle_stft_analyze(struct stft_istft_msg *req,
     float *dst = (float *)req->output_buffer;
     float *preprocess_buf = gStftProcessor.get_preprocess_buf();
 
+    gStftProcessor.begin_pre_batch();
+
     for (uint32_t chunk = 0; chunk < req->input_frame; chunk++)
     {
         int16_t *chunk_input = (int16_t *)req->input_buffer + chunk * cfg->input_samples;
@@ -195,6 +197,8 @@ static int32_t handle_stft_analyze(struct stft_istft_msg *req,
         DebugP_log("\r\n");
 #endif
     }
+
+    gStftProcessor.end_pre_batch();
 
     CacheP_wb((void *)req->output_buffer, output_size, CacheP_TYPE_ALLD);
 
@@ -298,6 +302,8 @@ static int32_t handle_istft_synthesize(struct stft_istft_msg *req,
   int16_t *dst_audio = (int16_t *)req->output_buffer;
   int16_t *postprocess_buf = gStftProcessor.get_postprocess_buf();
 
+  gStftProcessor.begin_post_batch();
+
   for (uint32_t chunk = 0; chunk < req->input_frame; chunk++)
   {
     float *chunk_spec = (float *)req->input_buffer + chunk * cfg->model_elems;
@@ -315,6 +321,8 @@ static int32_t handle_istft_synthesize(struct stft_istft_msg *req,
     memcpy(dst_audio + (chunk * cfg->output_samples),
            postprocess_buf, cfg->output_samples * sizeof(int16_t));
   }
+
+  gStftProcessor.end_post_batch();
 
   CacheP_wb((void *)req->output_buffer, output_size, CacheP_TYPE_ALLD);
 

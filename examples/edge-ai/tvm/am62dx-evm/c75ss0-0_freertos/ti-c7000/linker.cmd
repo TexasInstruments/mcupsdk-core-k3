@@ -125,6 +125,9 @@ SECTIONS
         RUN_START(__TVM_DSP_SCRATCH_NC_HEAP_START)
         RUN_END(__TVM_DSP_SCRATCH_NC_HEAP_END)
 
+    /* Signal chain L2 working copy (signal_chain_l2.cpp); L2SRAM is TVM
+     * inference scratch, the chains restore it from DDR per message */
+    .bss:signal_chain_l2    (NOLOAD)(NOINIT) : {} > L2SRAM ALIGN(128)
     .bss:l3mem              (NOLOAD)(NOINIT) : {} > L2SRAM
     .bss:l2mem              (NOLOAD)(NOINIT) : {} > L2RAM_C7x_1_AUX
     .bss:l1mem              (NOLOAD)(NOINIT) : {} > L2RAM_C7x_1_AUX_AS_L1

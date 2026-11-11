@@ -96,6 +96,15 @@ typedef struct
      * reset_istft_state is NULL for analysis-only models. */
     void     (*reset_stft_state)(void);
     void     (*reset_istft_state)(void);
+
+    /* Optional, once per STFT / ISTFT message: begin_* runs before the first
+     * frame, end_* after the last one. Used by chains that run from L2SRAM,
+     * which TVM overwrites during inference, to restore / save their data
+     * (see signal_chain_l2.hpp). NULL for chains that keep their buffers in DDR. */
+    void     (*begin_pre_batch)(void);
+    void     (*end_pre_batch)(void);
+    void     (*begin_post_batch)(void);
+    void     (*end_post_batch)(void);
 } SignalChainOps;
 
 /* ============================================================================

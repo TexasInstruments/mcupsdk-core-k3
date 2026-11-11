@@ -163,3 +163,39 @@ void StftSignalChain::reset_istft_state()
         ops->reset_istft_state();
     }
 }
+
+void StftSignalChain::begin_pre_batch()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->begin_pre_batch)
+    {
+        ops->begin_pre_batch();
+    }
+}
+
+void StftSignalChain::end_pre_batch()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->end_pre_batch)
+    {
+        ops->end_pre_batch();
+    }
+}
+
+void StftSignalChain::begin_post_batch()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->begin_post_batch)
+    {
+        ops->begin_post_batch();
+    }
+}
+
+void StftSignalChain::end_post_batch()
+{
+    const SignalChainOps *ops = signal_chain_get_ops(signal_chain_get_active());
+    if (ops && ops->end_post_batch)
+    {
+        ops->end_post_batch();
+    }
+}

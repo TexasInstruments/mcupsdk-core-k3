@@ -122,6 +122,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_I2C_LED_BLINK
    -# \subpage EXAMPLES_DRIVERS_I2C_READ
    -# \subpage EXAMPLES_DRIVERS_I2C_TEMPERATURE
+   -# \subpage EXAMPLES_DRIVERS_I2C_CONCURRENT_SMPTEST
 -# MCAN
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_POLLING
@@ -201,6 +202,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_I2C_LED_BLINK
    -# \subpage EXAMPLES_DRIVERS_I2C_READ
    -# \subpage EXAMPLES_DRIVERS_I2C_TEMPERATURE
+   -# \subpage EXAMPLES_DRIVERS_I2C_CONCURRENT_SMPTEST
 -# IPC
    -# \subpage EXAMPLES_DRIVERS_IPC_NOTIFY_ECHO
    -# \subpage EXAMPLES_DRIVERS_IPC_RPMESSAGE_ECHO
@@ -285,6 +287,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_I2C_READ
    -# \subpage EXAMPLES_DRIVERS_I2C_MEMORY_READ
    -# \subpage EXAMPLES_DRIVERS_I2C_TEMPERATURE
+   -# \subpage EXAMPLES_DRIVERS_I2C_CONCURRENT_SMPTEST
 -# IPC
    -# \subpage EXAMPLES_DRIVERS_IPC_NOTIFY_ECHO
    -# \subpage EXAMPLES_DRIVERS_IPC_RPMESSAGE_ECHO

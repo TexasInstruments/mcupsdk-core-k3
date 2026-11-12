@@ -137,6 +137,7 @@ const example_file_list = [
     "examples/drivers/i2c/i2c_memory_read/.project/project.js",
     "examples/drivers/i2c/i2c_read/.project/project.js",
     "examples/drivers/i2c/i2c_temperature/.project/project.js",
+    "examples/drivers/i2c/i2c_concurrent_smptest/.project/project.js",
 	"examples/drivers/ipc/ipc_notify_echo/.project/project.js",
 	"examples/drivers/ipc/ipc_rpmsg_echo/.project/project.js",
     "examples/drivers/ipc/ipc_rpmsg_echo_linux/.project/project.js",

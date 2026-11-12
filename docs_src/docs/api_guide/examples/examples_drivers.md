@@ -132,6 +132,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_MCSPI_LOOPBACK_DMA
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_8BIT
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_32BIT
+   -# \subpage EXAMPLES_DRIVERS_MCSPI_CONCURRENT_SMPTEST
 -# MMCSD
    -# \subpage EXAMPLES_DRIVERS_MMCSD_RAW_IO
    -# \subpage EXAMPLES_DRIVERS_MMCSD_FILE_IO
@@ -211,6 +212,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_MCSPI_LOOPBACK
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_8BIT
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_32BIT
+   -# \subpage EXAMPLES_DRIVERS_MCSPI_CONCURRENT_SMPTEST
 -# MMCSD
    -# \subpage EXAMPLES_DRIVERS_MMCSD_RAW_IO
 -# OSPI
@@ -297,6 +299,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_8BIT
    -# \subpage EXAMPLES_DRIVERS_MCSPI_PERFORMANCE_32BIT
    -# \subpage EXAMPLES_DRIVERS_MCSPI_LOOPBACK_TURBO_MODE
+   -# \subpage EXAMPLES_DRIVERS_MCSPI_CONCURRENT_SMPTEST
 -# MMCSD
    -# \subpage EXAMPLES_DRIVERS_MMCSD_RAW_IO
    -# \subpage EXAMPLES_DRIVERS_MMCSD_FILE_IO

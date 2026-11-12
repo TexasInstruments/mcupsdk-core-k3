@@ -70,40 +70,10 @@ static uint8_t TestDplTimer_am62TrpdMemory[UDMA_GET_TRPD_TR15_SIZE(1U)] __attrib
 /* 					         Global Variables			             */
 /*===================================================================*/
 
-/* AM62DX */
-
-/* R5 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62dx_r5_skip, 10372)
-
-/* AM62AX */
-
-/* R5 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62ax_r5_skip, 10372)
-
-/* AM275 */
-
-/* Wkp-R5*/
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am275_wkp_r5_skip, 10372)
-
-
-/* AM62X*/
-
-/* R5F */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_r5f_skip, 10365, 10372)
-
-/* A53 */
-TEST_EXECUTE_SKIP_IDS(TestDplTimer_am62x_a53_skip, 10372)
 
 /* Testcase execution list */
 const TestExecute_idList TestExecute_SkipTestIdMatrix[TEST_SOC_COUNT][TEST_CORE_COUNT] = {
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62DX, TEST_CORE_IDX_R5F0, TestDplTimer_am62dx_r5_skip),
 
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62AX, TEST_CORE_IDX_R5F0, TestDplTimer_am62ax_r5_skip),
-
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM275X, TEST_CORE_IDX_R5F0, TestDplTimer_am275_wkp_r5_skip),
-
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62X, TEST_CORE_IDX_R5F0, TestDplTimer_am62x_r5f_skip),
-    TEST_EXECUTE_SKIP_ENTRY(TEST_SOC_IDX_AM62X, TEST_CORE_IDX_A53, TestDplTimer_am62x_a53_skip),
 };
 
 static volatile bool TestDplTimer_timerCallbackCalled = false;

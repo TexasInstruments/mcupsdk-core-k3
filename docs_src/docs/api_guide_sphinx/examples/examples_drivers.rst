@@ -72,6 +72,7 @@ SOC and Board Peripheral Drivers
    drivers/mmcsd_file_io
    drivers/sciclient_get_version
    drivers/spinlock_example
+   tisp/fft2d_linux_dsp_offload
    drivers/uart_echo_dma
    drivers/udma_chaining
    drivers/udma_memcpy_interrupt
@@ -368,6 +369,9 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 
    **SPINLOCK**
       - :doc:`Spinlock Example <drivers/spinlock_example>`
+
+   **TISP**
+      - :doc:`TISP Linux 2D FFT Offload <tisp/fft2d_linux_dsp_offload>`
 
    **UART**
       - :doc:`UART Echo <drivers/uart_echo>`

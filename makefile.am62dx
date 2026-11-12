@@ -477,6 +477,7 @@ help:
 	@echo  $(MAKE) -s -C examples/security/tisci_msg/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/signal_processing/calcratio/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/signal_processing/swasrc_multichannel_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/tisp/fft2d_dsp_offload/fft2d_linux_dsp_offload/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  .
 	@echo  System Example build targets,
 	@echo  =============================
@@ -1383,6 +1384,7 @@ BUILD_COMBO_EXAMPLE_XLIBS_ALL =
 # Various xlibs Example Targets
 BUILD_COMBO_EXAMPLE_XLIBS_ALL += ipc_rpmsg_linux_audio_filter_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_XLIBS_ALL += swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_XLIBS_ALL += fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000
 # Various xlibs System Example Targets
 BUILD_COMBO_EXAMPLE_XLIBS_ALL += ipc_rpmsg_rtos_audio_am62dx-evm_system_freertos_nortos
 BUILD_COMBO_EXAMPLE_XLIBS_ALL += dsp_edgeai_am62dx-evm_system_freertos
@@ -2442,6 +2444,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/signal_processing/swasrc_multichannel_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000:
+	$(MAKE) -C examples/tisp/fft2d_dsp_offload/fft2d_linux_dsp_offload/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
+
  ipc_notify_echo_am62dx-evm_system_freertos_nortos:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/system_freertos_nortos -f makefile all
 
@@ -2812,6 +2817,7 @@ BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL =
 # Various xlibs Example Clean Targets
 BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL += ipc_rpmsg_linux_audio_filter_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL += swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL += fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
 # Various xlibs System Example Clean Targets
 BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL += ipc_rpmsg_rtos_audio_am62dx-evm_system_freertos_nortos_clean
 BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL += dsp_edgeai_am62dx-evm_system_freertos_clean
@@ -3867,6 +3873,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/signal_processing/swasrc_multichannel_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
+	$(MAKE) -C examples/tisp/fft2d_dsp_offload/fft2d_linux_dsp_offload/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
+
  ipc_notify_echo_am62dx-evm_system_freertos_nortos_clean:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/system_freertos_nortos -f makefile clean
 
@@ -4237,6 +4246,7 @@ BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL =
 # Various xlibs Example Scrub Targets
 BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL += ipc_rpmsg_linux_audio_filter_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL += swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL += fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
 # Various xlibs System Example Scrub Targets
 BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL += ipc_rpmsg_rtos_audio_am62dx-evm_system_freertos_nortos_scrub
 BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL += dsp_edgeai_am62dx-evm_system_freertos_scrub
@@ -5291,6 +5301,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  swasrc_multichannel_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/signal_processing/swasrc_multichannel_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
+
+ fft2d_linux_dsp_offload_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
+	$(MAKE) -C examples/tisp/fft2d_dsp_offload/fft2d_linux_dsp_offload/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
 
  ipc_notify_echo_am62dx-evm_system_freertos_nortos_scrub:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/system_freertos_nortos -f makefile scrub

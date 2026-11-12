@@ -156,6 +156,8 @@ const example_file_list = [
     "examples/drivers/udma/udma_memcpy_interrupt/.project/project.js",
     "examples/drivers/udma/udma_chaining/.project/project_am62x.js",
     "examples/drivers/udma/udma_sw_trigger/.project/project_am62x.js",
+    "examples/drivers/udma/udma_concurrent_smptest/.project/project.js",
+    "examples/drivers/udma/udma_shared_smptest/.project/project.js",
     "examples/drivers/watchdog/watchdog_interrupt/.project/project.js",
     "examples/empty/.project/project_freertos.js",
     "examples/empty/.project/project_nortos.js",

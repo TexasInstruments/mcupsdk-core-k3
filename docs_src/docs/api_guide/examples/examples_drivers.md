@@ -159,6 +159,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_POLLING
    -# \subpage EXAMPLES_DRIVERS_UDMA_SW_TRIGGER
+   -# \subpage EXAMPLES_DRIVERS_UDMA_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
 \endcond
@@ -232,6 +234,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_POLLING
    -# \subpage EXAMPLES_DRIVERS_UDMA_SW_TRIGGER
+   -# \subpage EXAMPLES_DRIVERS_UDMA_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
 -# MMCSD
@@ -328,6 +332,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_POLLING
    -# \subpage EXAMPLES_DRIVERS_UDMA_SW_TRIGGER
+   -# \subpage EXAMPLES_DRIVERS_UDMA_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
 \endcond

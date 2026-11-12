@@ -176,6 +176,8 @@ const example_file_list = [
     "examples/drivers/udma/udma_concurrent_smptest/.project/project.js",
     "examples/drivers/udma/udma_shared_smptest/.project/project.js",
     "examples/drivers/watchdog/watchdog_interrupt/.project/project.js",
+    "examples/drivers/watchdog/watchdog_concurrent_smptest/.project/project.js",
+    "examples/drivers/watchdog/watchdog_interrupt_smptest/.project/project.js",
     "examples/empty/.project/project_freertos.js",
     "examples/empty/.project/project_nortos.js",
     "examples/hello_world/.project/project.js",

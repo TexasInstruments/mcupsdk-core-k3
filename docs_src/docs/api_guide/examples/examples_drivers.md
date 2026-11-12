@@ -166,6 +166,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_SMPTEST
 \endcond
 
 \cond SOC_AM62AX
@@ -244,6 +246,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_SMPTEST
 -# MMCSD
    -# \subpage EXAMPLES_DRIVERS_MMCSD_RAW_IO
    -# \subpage EXAMPLES_DRIVERS_MMCSD_FILE_IO
@@ -345,6 +349,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_SHARED_SMPTEST
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_SMPTEST
 \endcond
 
 \cond SOC_AM275X

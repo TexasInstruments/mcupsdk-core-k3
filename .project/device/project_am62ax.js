@@ -123,6 +123,8 @@ const example_file_list = [
     "examples/drivers/eqep/eqep_position_speed/.project/project.js",
     "examples/drivers/gpio/gpio_input_interrupt/.project/project.js",
     "examples/drivers/gpio/gpio_led_blink/.project/project.js",
+    "examples/drivers/gpio/gpio_concurrent_smptest/.project/project.js",
+    "examples/drivers/gpio/gpio_state_sync_smptest/.project/project.js",
     "examples/drivers/gtc/gtc_smp_concurrent_init/.project/project.js",
     "examples/drivers/gtc/gtc_smp_read_accuracy/.project/project.js",
     "examples/drivers/gtc/gtc_smp_read_stress/.project/project.js",

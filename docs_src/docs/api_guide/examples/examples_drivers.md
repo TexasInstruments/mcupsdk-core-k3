@@ -109,6 +109,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 -# GPIO
    -# \subpage EXAMPLES_DRIVERS_GPIO_INPUT_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_GPIO_LED_BLINK
+   -# \subpage EXAMPLES_DRIVERS_GPIO_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_GPIO_STATE_SYNC_SMPTEST
 -# GPMC
    -# \subpage EXAMPLES_DRIVERS_GPMC_FLASH_IO
 -# IPC
@@ -191,6 +193,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 -# GPIO
    -# \subpage EXAMPLES_DRIVERS_GPIO_INPUT_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_GPIO_LED_BLINK
+   -# \subpage EXAMPLES_DRIVERS_GPIO_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_GPIO_STATE_SYNC_SMPTEST
 -# I2C
    -# \subpage EXAMPLES_DRIVERS_I2C_LED_BLINK
    -# \subpage EXAMPLES_DRIVERS_I2C_READ
@@ -270,6 +274,8 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 -# GPIO
    -# \subpage EXAMPLES_DRIVERS_GPIO_INPUT_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_GPIO_LED_BLINK
+   -# \subpage EXAMPLES_DRIVERS_GPIO_CONCURRENT_SMPTEST
+   -# \subpage EXAMPLES_DRIVERS_GPIO_STATE_SYNC_SMPTEST
 -# I2C
    -# \subpage EXAMPLES_DRIVERS_I2C_LED_BLINK
    -# \subpage EXAMPLES_DRIVERS_I2C_READ

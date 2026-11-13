@@ -6,6 +6,7 @@ const topModules_main = [
 ];
 
 const topModules_wkup = [
+    "/middleware/tinyusb/tinyusb",
 ];
 
 const topModules_c75 = [

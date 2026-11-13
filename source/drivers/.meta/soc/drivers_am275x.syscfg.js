@@ -86,6 +86,7 @@ const topModules_wkup = [
     "/drivers/qos/qos",
     "/drivers/uart/uart",
     "/drivers/udma/udma",
+    "/drivers/usb/usb",
     "/drivers/watchdog/watchdog",
 ];
 

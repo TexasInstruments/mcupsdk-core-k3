@@ -82,6 +82,20 @@ FILES_common := \
     udma_utils.c \
     udma_rmcfg.c \
     udma_soc.c \
+    usb_dwc3_cil.c \
+    usb_dwc3_pcd.c \
+    usb_dwc3_ep0.c \
+    usb_dwc3_cil_intr.c \
+    usb_dwc3_pcd_intr.c \
+    usb_dwc3_hiber.c \
+    usb_dwc3_pcd_hiber.c \
+    usb_dwc3_queue.c \
+    usb_dwc3_gadget.c \
+    usb_soc.c \
+    usb.c \
+    usb_dwc3.c \
+    usb_phy.c \
+    usb_wrapper.c \
     utils.c \
     vtm.c \
     watchdog_rti.c \
@@ -136,6 +150,8 @@ FILES_PATH_common = \
     udma/v0/hw_include \
     udma/v0/soc \
     udma/v0/soc/am275x \
+    usb/syn/v0/src \
+    usb/syn/v0/soc/am275x \
     utils \
     watchdog/v1 \
     watchdog/v1/soc/am275x \
@@ -147,6 +163,7 @@ INCLUDES_common := \
     -I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/portable \
     -I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/portable/nortos \
     -I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/config \
+    -I${MCU_PLUS_SDK_PATH}/source/drivers/usb/syn/v0/include \
 
 DEFINES_common := \
     -DSOC_AM275X \

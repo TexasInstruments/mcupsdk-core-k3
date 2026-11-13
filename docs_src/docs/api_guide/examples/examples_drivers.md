@@ -152,6 +152,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_SCICLIENT_GET_VERSION
 -# SPINLOCK
    -# \subpage EXAMPLE_SPINLOCK
+   -# \subpage EXAMPLES_DRIVERS_SPINLOCK_CONCURRENT_SMPTEST
 -# UART
    -# \subpage EXAMPLES_DRIVERS_UART_ECHO
    -# \subpage EXAMPLES_DRIVERS_UART_ECHO_CALLBACK
@@ -337,6 +338,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_SCICLIENT_GET_VERSION
 -# SPINLOCK
    -# \subpage EXAMPLE_SPINLOCK
+   -# \subpage EXAMPLES_DRIVERS_SPINLOCK_CONCURRENT_SMPTEST
 -# TISP
    -# \subpage EXAMPLES_TISP_FFT2D_LINUX_DSP_OFFLOAD
 -# UART

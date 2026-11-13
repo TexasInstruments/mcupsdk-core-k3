@@ -115,6 +115,7 @@ const example_file_list = [
     "examples/drivers/mcan/mcan_external_read_write/.project/project.js",
     "examples/drivers/mcan/mcan_loopback_polling/.project/project.js",
     "examples/drivers/mcan/mcan_loopback_interrupt/.project/project.js",
+    "examples/drivers/mcan/mcan_concurrent_smptest/.project/project.js",
     "examples/drivers/mcasp/mcasp_audio_presentation_time/.project/project_am62dx.js",
     "examples/drivers/mcasp/mcasp_aec_multichannel_playback/.project/project.js",
     "examples/drivers/mcasp/mcasp_chime_tad5212/.project/project.js",

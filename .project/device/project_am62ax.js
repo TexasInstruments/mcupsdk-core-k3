@@ -139,6 +139,7 @@ const example_file_list = [
     "examples/drivers/ipc/ipc_rpmsg_echo_qnx/.project/project.js",
     "examples/drivers/mcan/mcan_loopback_polling/.project/project.js",
     "examples/drivers/mcan/mcan_loopback_interrupt/.project/project.js",
+    "examples/drivers/mcan/mcan_concurrent_smptest/.project/project.js",
     "examples/drivers/mcasp/mcasp_loopback/.project/project.js",
     "examples/drivers/mcasp/mcasp_loopback_ext_hclk/.project/project.js",
     "examples/drivers/mcasp/mcasp_playback_codec_aic31/.project/project.js",

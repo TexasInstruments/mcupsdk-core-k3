@@ -126,6 +126,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 -# MCAN
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_POLLING
+   -# \subpage EXAMPLES_DRIVERS_MCAN_CONCURRENT_SMPTEST
 -# MCASP
    -# \subpage EXAMPLES_DRIVERS_MCASP_LOOPBACK
    -# \subpage EXAMPLES_DRIVERS_MCASP_PLAYBACK
@@ -211,6 +212,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
 -# MCAN
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_POLLING
+   -# \subpage EXAMPLES_DRIVERS_MCAN_CONCURRENT_SMPTEST
 -# MCASP
    -# \subpage EXAMPLES_DRIVERS_MCASP_LOOPBACK
    -# \subpage EXAMPLES_DRIVERS_MCSPI_LOOPBACK_DMA
@@ -298,6 +300,7 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_MCAN_EXTERNAL_READ_WRITE
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_MCAN_LOOPBACK_POLLING
+   -# \subpage EXAMPLES_DRIVERS_MCAN_CONCURRENT_SMPTEST
 -# MCASP
    -# \subpage EXAMPLES_DRIVERS_MCASP_AUDIO_PRESENTATION_TIME
    -# \subpage EXAMPLES_DRIVERS_MCASP_MULTICHANNEL_AEC

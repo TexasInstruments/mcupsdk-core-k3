@@ -44,7 +44,6 @@ const libs_a53 = {
     common: [
         "freertos.am62x.a53-smp.gcc-aarch64.${ConfigName}.lib",
         "drivers.am62x.a53.gcc-aarch64.${ConfigName}.lib",
-        "unity.am62x.a53.gcc-aarch64.${ConfigName}.lib",
     ],
 };
 

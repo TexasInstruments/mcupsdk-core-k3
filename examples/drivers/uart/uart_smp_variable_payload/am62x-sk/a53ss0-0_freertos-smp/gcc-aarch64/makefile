@@ -107,7 +107,6 @@ LIBS_PATH_common = \
 LIBS_common = \
 	-l:freertos.am62x.a53-smp.gcc-aarch64.${ConfigName}.lib \
 	-l:drivers.am62x.a53.gcc-aarch64.${ConfigName}.lib \
-	-l:unity.am62x.a53.gcc-aarch64.${ConfigName}.lib \
 
 LFLAGS_common = \
 	-Wl,-static \
@@ -123,7 +122,6 @@ LFLAGS_common = \
 LIBS_NAME = \
 	freertos.am62x.a53-smp.gcc-aarch64.${ConfigName}.lib \
 	drivers.am62x.a53.gcc-aarch64.${ConfigName}.lib \
-	unity.am62x.a53.gcc-aarch64.${ConfigName}.lib \
 
 LIBS_PATH_NAME = \
 	${MCU_PLUS_SDK_PATH}/source/kernel/freertos/lib \

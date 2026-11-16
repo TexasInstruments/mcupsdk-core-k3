@@ -31,6 +31,7 @@ const includes_a53 = {
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-POSIX/FreeRTOS-Plus-POSIX/include/portable",
         "${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/FreeRTOS-FAT/include/",
         "${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/portable/",
+        "${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/config/",
     ],
 };
 

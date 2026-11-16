@@ -66,6 +66,7 @@ INCLUDES_common := \
 	-I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-POSIX/FreeRTOS-Plus-POSIX/include/portable \
 	-I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/FreeRTOS-FAT/include/ \
 	-I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/portable/ \
+	-I${MCU_PLUS_SDK_PATH}/source/fs/freertos_fat/config/ \
 	-Igenerated \
 
 DEFINES_common := \

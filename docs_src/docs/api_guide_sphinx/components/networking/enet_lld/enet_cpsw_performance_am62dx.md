@@ -77,17 +77,17 @@ Number of Tx packet buffers     | 16                                            
 <table>
     <tr>
         <td style="text-align: left;"><b>Test</b></td>
-        <td style="text-align: center;"><b>Bandwidth   (Mbps)</b></td>
-        <td style="text-align: center;"><b>CPU Load   (%) </b></td>
+        <td style="text-align: center;"><b>Bandwidth (Mbps)</b></td>
+        <td style="text-align: center;"><b>CPU Load (%) </b></td>
     </tr>
     <tr>
-        <td>TCP RX</td><td>154</td><td>99</td>
+        <td>TCP RX</td><td>93.3</td><td>46.53</td>
     </tr>
     <tr>
-        <td>TCP TX</td><td>83</td><td>99</td>
+        <td>TCP TX</td><td>93.3</td><td>46.53</td>
     </tr>
     <tr>
-        <td>TCP Bidirectional</td><td>RX=52   TX=52</td><td>100</td>
+        <td>TCP Bidirectional</td><td>RX=85.4, TX=85.2</td><td>90.46</td>
     </tr>
 </table>
 
@@ -101,7 +101,7 @@ Number of Tx packet buffers     | 16                                            
 <table>
     <tr>
         <td rowspan="2" style="text-align: left;"><b>Test</b></td>
-        <td colspan="3" style="text-align: center;"><b>Datagram Length = 64B </b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 64B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 256B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 512B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 1470B</b></td>
@@ -114,36 +114,36 @@ Number of Tx packet buffers     | 16                                            
     </tr>
     <tr>
         <td rowspan="3">UDP RX</td>
-        <td>5</td><td>58</td><td>0.0</td>
-        <td>5</td><td>18</td><td>0.0</td>
-        <td>25</td><td>42</td><td>0.0</td>
-        <td>50</td><td>36</td><td>0.0</td>
+        <td>5</td><td>37</td><td>0.1</td>
+        <td>5</td><td>13.1</td><td>0</td>
+        <td>25</td><td>27.9</td><td>0</td>
+        <td>50</td><td>24.9</td><td>0</td>
     </tr>
     <tr>
-        <td>10</td><td>98</td><td>8.5</td>
-        <td>15</td><td>46</td><td>0.0</td>
-        <td>50</td><td>82</td><td>0.1</td>
-        <td>60</td><td>43</td><td>0.0</td>
+        <td>10</td><td>57.6</td><td>18</td>
+        <td>15</td><td>30.5</td><td>0</td>
+        <td>50</td><td>51.7</td><td>0.1</td>
+        <td>75</td><td>35.5</td><td>0</td>
     </tr>
     <tr>
-        <td>15</td><td>98</td><td>37</td>
-        <td>25</td><td>76</td><td>0</td>
-        <td>55</td><td>95</td><td>0.1</td>
-        <td>95</td><td>66</td><td>0</td>
+        <td>15</td><td>57.8</td><td>46</td>
+        <td>25</td><td>48.4</td><td>0.1</td>
+        <td>75</td><td>65.8</td><td>14</td>
+        <td>100</td><td>46.1</td><td>0</td>
     </tr>
     <tr>
         <td>UDP RX (Max)</td>
-        <td>7</td><td>81</td><td>0.099</td>
-        <td>29.9</td><td>99</td><td>0.84</td>
-        <td>56</td><td>98</td><td>0.26</td>
-        <td>131</td><td>95</td><td>0.045</td>
+        <td>7.2</td><td>52</td><td>0.1</td>
+        <td>30.9</td><td>58.4</td><td>0.1</td>
+        <td>63</td><td>63.6</td><td>0.1</td>
+        <td>180.9</td><td>80.7</td><td>0.1</td>
     </tr>
     <tr>
         <td>UDP TX (Max)</td>
-        <td>13.2</td><td>100</td><td>0</td>
-        <td>52.8</td><td>100</td><td>0.0093</td>
-        <td>105</td><td>100</td><td>0.025</td>
-        <td>302</td><td>100</td><td>0.039</td>
+        <td>16.4</td><td>27.1</td><td>0</td>
+        <td>65.5</td><td>60.9</td><td>0</td>
+        <td>131</td><td>59.5</td><td>0</td>
+        <td>376</td><td>46.3</td><td>0</td>
     </tr>
 </table>
 

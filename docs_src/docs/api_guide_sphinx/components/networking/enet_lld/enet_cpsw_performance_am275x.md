@@ -6,7 +6,7 @@ This section provides the performance numbers of Ethernet drivers using CPSW per
 SOC Details           | Values             |
 ----------------------|--------------------|
 Core                  | R5F0 Core 0        |
-Core Operating Speed  | 800 MHz            |
+Core Operating Speed  | 1000 MHz           |
 Memory Type           | MSRAM              |
 Cache status          | Enabled            |
 EVM Type              | AM275-EVM          |
@@ -19,7 +19,7 @@ PHY Card used         | DP83867 Add-on Card|
 Configuration                   | Value                    |
 --------------------------------|--------------------------|
 Processing Core                 | R5F0 Core 0              |
-Core Frequency                  | 800 MHz                  |
+Core Frequency                  | 1000 MHz                 |
 Ethernet Interface Type         | RGMII at 1 Gbps          |
 Packet buffer memory            | MSRAM (uncached)         |
 Scatter-gather TX               | Yes                      |
@@ -61,7 +61,7 @@ Tx packet length                | 200 B                    |
 Configuration                   | Value                                            |
 --------------------------------|--------------------------------------------------|
 Processing Core                 | R5F0 Core 0                                      |
-Core Frequency                  | 800 MHz                                          |
+Core Frequency                  | 1000 MHz                                         |
 Ethernet Interface Type         | RGMII at 1 Gbps                                  |
 Packet buffer memory            | MSRAM (cached)                                   |
 Hardware checksum offload       | Enabled on both Tx and Rx Side                   |
@@ -79,17 +79,17 @@ Number of Tx packet buffers     | 16                                            
 <table>
     <tr>
         <td style="text-align: left;"><b>Test</b></td>
-        <td style="text-align: center;"><b>Bandwidth   (Mbps)</b></td>
-        <td style="text-align: center;"><b>CPU Load   (%) </b></td>
+        <td style="text-align: center;"><b>Bandwidth (Mbps)</b></td>
+        <td style="text-align: center;"><b>CPU Load (%) </b></td>
     </tr>
     <tr>
-        <td>TCP RX</td><td>93.1</td><td>28.5</td>
+        <td>TCP RX</td><td>93.3</td><td>21.71</td>
     </tr>
     <tr>
-        <td>TCP TX</td><td>92.8</td><td>28.5</td>
+        <td>TCP TX</td><td>93.3</td><td>21.71</td>
     </tr>
     <tr>
-        <td>TCP Bidirectional</td><td>RX=49.7   TX=51.2</td><td>29.75</td>
+        <td>TCP Bidirectional</td><td>RX=93.3 TX=93.2</td><td>43.02</td>
     </tr>
 </table>
 
@@ -103,7 +103,7 @@ Number of Tx packet buffers     | 16                                            
 <table>
     <tr>
         <td rowspan="2" style="text-align: left;"><b>Test</b></td>
-        <td colspan="3" style="text-align: center;"><b>Datagram Length = 64B </b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 64B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 256B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 512B</b></td>
         <td colspan="3" style="text-align: center;"><b>Datagram Length = 1470B</b></td>
@@ -116,36 +116,36 @@ Number of Tx packet buffers     | 16                                            
     </tr>
     <tr>
         <td rowspan="3">UDP RX</td>
-        <td>5</td><td>31</td><td>0.31</td>
-        <td>5</td><td>10</td><td>0.0</td>
-        <td>25</td><td>22</td><td>0.0</td>
-        <td>50</td><td>19</td><td>0.0</td>
+        <td>5</td><td>24.3</td><td>0.1</td>
+        <td>5</td><td>7.9</td><td>0</td>
+        <td>25</td><td>16.9</td><td>0</td>
+        <td>50</td><td>13.6</td><td>0</td>
     </tr>
     <tr>
-        <td>10</td><td>48</td><td>19.0</td>
-        <td>15</td><td>24</td><td>0.0</td>
-        <td>50</td><td>42</td><td>0.39</td>
-        <td>60</td><td>26</td><td>0.0</td>
+        <td>10</td><td>38.2</td><td>19</td>
+        <td>15</td><td>19.3</td><td>0.1</td>
+        <td>50</td><td>31.7</td><td>0.1</td>
+        <td>75</td><td>19.4</td><td>0</td>
     </tr>
     <tr>
-        <td>15</td><td>48</td><td>46</td>
-        <td>25</td><td>39</td><td>0.39</td>
-        <td>55</td><td>45</td><td>0.32</td>
-        <td>95</td><td>34</td><td>0.12</td>
+        <td>15</td><td>38.3</td><td>46</td>
+        <td>25</td><td>30.8</td><td>0.1</td>
+        <td>75</td><td>40.4</td><td>14</td>
+        <td>100</td><td>25.1</td><td>0.1</td>
     </tr>
     <tr>
         <td>UDP RX (Max)</td>
-        <td>7</td><td>42</td><td>0.34</td>
-        <td>28</td><td>43</td><td>0.34</td>
-        <td>60</td><td>53</td><td>0.38</td>
-        <td>150</td><td>52</td><td>0.31</td>
+        <td>8</td><td>37.4</td><td>0.1</td>
+        <td>31.7</td><td>38.3</td><td>0.3</td>
+        <td>64</td><td>39.5</td><td>0.2</td>
+        <td>182.8</td><td>44.2</td><td>0.2</td>
     </tr>
     <tr>
         <td>UDP TX (Max)</td>
-        <td>24.4</td><td>100</td><td>0</td>
-        <td>76.1</td><td>100</td><td>0.024</td>
-        <td>152</td><td>100</td><td>0.012</td>
-        <td>375</td><td>100</td><td>14</td>
+        <td>24.4</td><td>18.2</td><td>0</td>
+        <td>97.6</td><td>39.2</td><td>0</td>
+        <td>195</td><td>40.5</td><td>0</td>
+        <td>560</td><td>25.1</td><td>0</td>
     </tr>
 </table>
 
@@ -172,7 +172,7 @@ where \<bw\> is 25M, 50M, 100M, etc
 Configuration                   | Value                                            |
 --------------------------------|--------------------------------------------------|
 Processing Core                 | Main R5F0 Core 0                                 |
-Core Frequency                  | 800 MHz                                          |
+Core Frequency                  | 1000 MHz                                         |
 Ethernet Interface Type         | RGMII at 1 Gbps                                  |
 Packet buffer memory            | MSRAM (cached)                                   |
 UDMA interrupt pacing           | No (Disabled for gptp flow)                      |

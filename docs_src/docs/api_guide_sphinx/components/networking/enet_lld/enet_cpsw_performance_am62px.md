@@ -64,12 +64,22 @@ This section provides the performance numbers of Ethernet drivers using CPSW per
 | Number of Tx packet buffers | 16 |
 
 ### TCP Throughput
-
-| Test | Bandwidth (Mbps) | CPU Load (%) |
-|---|---|---|
-| TCP RX | 93 | 38 |
-| TCP TX | 93 | 70 |
-| TCP Bidirectional | RX=87 / TX=85.4 | 97.5 |
+<table>
+    <tr>
+        <td style="text-align: left;"><b>Test</b></td>
+        <td style="text-align: center;"><b>Bandwidth (Mbps)</b></td>
+        <td style="text-align: center;"><b>CPU Load (%) </b></td>
+    </tr>
+    <tr>
+        <td>TCP RX</td><td>93.2</td><td>39.08</td>
+    </tr>
+    <tr>
+        <td>TCP TX</td><td>93.3</td><td>39.08</td>
+    </tr>
+    <tr>
+        <td>TCP Bidirectional</td><td>RX=93.1, TX=93.3</td><td>82.25</td>
+    </tr>
+</table>
 
 **Host PC commands:**
 - TCP Rx and Tx (Sequential): `iperf -c <evm_ip> -r`
@@ -77,13 +87,55 @@ This section provides the performance numbers of Ethernet drivers using CPSW per
 
 ### UDP Throughput
 
-| Test | BW 64B (Mbps) | CPU 64B (%) | Loss 64B (%) | BW 256B (Mbps) | CPU 256B (%) | Loss 256B (%) | BW 512B (Mbps) | CPU 512B (%) | Loss 512B (%) | BW 1470B (Mbps) | CPU 1470B (%) | Loss 1470B (%) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| UDP RX | 5 | 30 | 0.0 | 5 | 15 | 0.0 | 25 | 34 | 0.01 | 50 | 16 | 0.0 |
-| UDP RX | 10 | 58 | 0.15 | 15 | 38 | 0.02 | 50 | 65 | 0.2 | 65 | 38 | 0.01 |
-| UDP RX | 15 | 84 | 0.2 | 25 | 61 | 0.5 | 65 | 82 | 0.3 | 100 | 56 | 0.08 |
-| UDP RX (Max) | 17 | 100 | 1.5 | 42 | 97 | 0.9 | 80 | 99 | 0.5 | 177 | 99.8 | 0.33 |
-| UDP TX (Max) | 26 | 100 | 0.0 | 64 | 100 | 0.0 | 130 | 100 | 0.0 | 372 | 100 | 0.0 |
+<table>
+    <tr>
+        <td rowspan="2" style="text-align: left;"><b>Test</b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 64B</b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 256B</b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 512B</b></td>
+        <td colspan="3" style="text-align: center;"><b>Datagram Length = 1470B</b></td>
+    </tr>
+    <tr>
+        <td><b>Bandwidth (Mbps)</b></td><td><b>CPU Load (%)</b></td><td><b>Packet Loss (%)</b></td>
+        <td><b>Bandwidth (Mbps)</b></td><td><b>CPU Load (%)</b></td><td><b>Packet Loss (%)</b></td>
+        <td><b>Bandwidth (Mbps)</b></td><td><b>CPU Load (%)</b></td><td><b>Packet Loss (%)</b></td>
+        <td><b>Bandwidth (Mbps)</b></td><td><b>CPU Load (%)</b></td><td><b>Packet Loss (%)</b></td>
+    </tr>
+    <tr>
+        <td rowspan="3">UDP RX</td>
+        <td>5</td><td>34.1</td><td>0.1</td>
+        <td>5</td><td>11.8</td><td>0</td>
+        <td>25</td><td>24.9</td><td>0</td>
+        <td>50</td><td>21.8</td><td>0</td>
+    </tr>
+    <tr>
+        <td>10</td><td>53.2</td><td>19</td>
+        <td>15</td><td>27.7</td><td>0.1</td>
+        <td>50</td><td>46.5</td><td>0.2</td>
+        <td>75</td><td>31</td><td>0.1</td>
+    </tr>
+    <tr>
+        <td>15</td><td>53.3</td><td>46</td>
+        <td>25</td><td>44</td><td>0.1</td>
+        <td>75</td><td>59.3</td><td>14</td>
+        <td>100</td><td>40.4</td><td>0.1</td>
+    </tr>
+    <tr>
+        <td>UDP RX (Max)</td>
+        <td>7.2</td><td>47.9</td><td>0.2</td>
+        <td>30.9</td><td>53.2</td><td>0.1</td>
+        <td>63</td><td>57.1</td><td>0.2</td>
+        <td>180.9</td><td>71.3</td><td>0.2</td>
+    </tr>
+    <tr>
+        <td>UDP TX (Max)</td>
+        <td>16.9</td><td>23.9</td><td>0</td>
+        <td>67.9</td><td>56.1</td><td>0</td>
+        <td>136</td><td>59.4</td><td>0</td>
+        <td>387</td><td>40.4</td><td>0</td>
+    </tr>
+</table>
+
 
 **Host PC commands:**
 - 64B: `iperf -c <evm_ip> -u -l 64 -b <bw> -r` where `<bw>` is 5M, 10M, 15M, etc.

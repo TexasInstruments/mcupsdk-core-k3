@@ -294,6 +294,7 @@ const example_file_list = [
     "test/drivers/mcasp/mcasp_clk_nudge/.project/project.js",
     "test/drivers/mcasp/mcasp_clk_nudge_ecap/.project/project.js",
     "test/drivers/mcasp/mcasp_buffer_format/.project/project.js",
+    "test/drivers/mcasp/mcasp_slot_word_playback/.project/project.js",
     "test/drivers/mcasp/mcasp_low_latency/.project/project.js",
     "test/drivers/mcasp/mcasp_multicore/.project/project.js",
     "test/drivers/mcasp/mcasp_multiinst_loopback/.project/project.js",

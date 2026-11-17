@@ -219,6 +219,8 @@ help:
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_clk_nudge_ecap/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_buffer_format/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_buffer_format/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_low_latency/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_multicore/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_multicore/am275x-evm/c75ss1-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
@@ -796,6 +798,8 @@ BUILD_COMBO_EXAMPLE_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += mcasp_multicore_am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += mcasp_multicore_am275x-evm_c75ss1-0_freertos_ti-c7000
@@ -1572,6 +1576,12 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
+
+ test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
+
+ test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
 
  mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
@@ -2544,6 +2554,8 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_multicore_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_multicore_am275x-evm_c75ss1-0_freertos_ti-c7000_clean
@@ -3316,6 +3328,12 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
+ test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
+
+ test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
  mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
@@ -4288,6 +4306,8 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_multicore_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_multicore_am275x-evm_c75ss1-0_freertos_ti-c7000_scrub
@@ -5060,6 +5080,12 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
+ test_mcasp_slot_word_playback_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
+
+ test_mcasp_slot_word_playback_am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
  mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub

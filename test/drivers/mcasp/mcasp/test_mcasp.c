@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 Texas Instruments Incorporated
+ * Copyright (C) 2025-2026 Texas Instruments Incorporated
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -45,6 +45,7 @@
 #include "ti_drivers_open_close.h"
 #include "ti_board_open_close.h"
 #include <drivers/mcasp/v1/mcasp.h>
+#include <drivers/mcasp/v1/mcasp_priv.h>
 #include <string.h>
 #include <unity.h>
 #include <kernel/dpl/TaskP.h>
@@ -229,8 +230,8 @@ static void TestMcasp_dmaFifoWaterLevelMultipleInitDoneZero(void *args);
 static void TestMcasp_dmaInitDoneZeroFifoDisabledLoopjobMismatch(void *args);
 static void TestMcasp_dmaInitDoneOneLoopjobAndWaterLevelNegative(void *args);
 static void TestMcasp_dmaChannelReset(void *args);
-static int32_t TestMcasp_compareInstance0(uint8_t *tx, uint8_t *rx, uint32_t msgSize);
-static int32_t TestMcasp_compareInstance1(uint8_t *tx, uint8_t *rx, uint32_t msgSize);
+static int32_t TestMcasp_compareInstance0(uint8_t *tx, uint8_t *rx, uint32_t msgSize, uint32_t wbc);
+static int32_t TestMcasp_compareInstance1(uint8_t *tx, uint8_t *rx, uint32_t msgSize, uint32_t wbc);
 static int32_t TestMcasp_compareInstance2(uint8_t *tx, uint8_t *rx, uint32_t msgSize);
 static void TestMcasp_withdrawQueuedBuff(void *args);
 static void TestMcasp_fifoDisable(void *args);
@@ -258,6 +259,8 @@ static void TestMcasp_invalidBufferFormat(void *args);
 static void TestMcasp_syncStart_negativeNullHandle(void *args);
 static void TestMcasp_syncStart_negativeExceedMaxInstances(void *args);
 static void TestMcasp_syncStartStaggered_negativeNullHandle(void *args);
+/* Packed data transfer tests (test_mcasp_packed_data.c) */
+extern void TestMcasp_packedDataTests(void);
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -344,6 +347,12 @@ void test_main(void *args)
     RUN_TEST(TestMcasp_syncStart_negativeNullHandle,            13732, NULL);
     RUN_TEST(TestMcasp_syncStart_negativeExceedMaxInstances,    13733, NULL);
     RUN_TEST(TestMcasp_syncStartStaggered_negativeNullHandle,   13734, NULL);
+
+
+    /* Multi-instance tests and packed data tests require large buffers - exclude AM275x secondary R5F cores with 512KB OCRAM */
+    #if !defined(MCASP_EXCLUDE_LARGE_TESTS)
+    TestMcasp_packedDataTests();
+    #endif
 
     UNITY_END();
     return;
@@ -3318,6 +3327,7 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181B0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x413U; /* MCASP_RXFMCTL */
                 attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFU;
+                attrs->isPackedData       = 1U;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181B6U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x413U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[0].tisciDevice = TISCI_DEV_MCASP0;
@@ -3373,6 +3383,7 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x18170U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x113U; /* MCASP_RXFMCTL */
                 attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFU;
+                attrs->isPackedData       = 1U;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x18174U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x113U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[2].tisciDevice = TISCI_DEV_MCASP1;
@@ -3423,8 +3434,10 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 gMcaspOpenParams[instance].txSlotCount = 4;
                 attrs->rxSlotSize         = 32;
                 attrs->txSlotSize         = 32;
+                attrs->hwCfg.rx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181F0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x213U; /* MCASP_RXFMCTL */
+                attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181F0U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x213U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[4].tisciDevice = TISCI_DEV_MCASP2;
@@ -3447,8 +3460,10 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 gMcaspOpenParams[instance].txSlotCount = 2;
                 attrs->rxSlotSize         = 32;
                 attrs->txSlotSize         = 32;
+                attrs->hwCfg.rx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181F0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x113U; /* MCASP_RXFMCTL */
+                attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181F0U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x113U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[4].tisciDevice = TISCI_DEV_MCASP2;
@@ -3484,6 +3499,7 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181B0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x413U; /* MCASP_RXFMCTL */
                 attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFU;
+                attrs->isPackedData       = 1U;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181B6U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x413U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[0].tisciDevice = TISCI_DEV_MCASP0;
@@ -3529,6 +3545,7 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x18170U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x113U; /* MCASP_RXFMCTL */
                 attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFU;
+                attrs->isPackedData       = 1U;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x18174U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x113U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[1] .tisciDevice = TISCI_DEV_MCASP1;
@@ -3570,8 +3587,10 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 gMcaspOpenParams[instance].txSlotCount = 4;
                 attrs->rxSlotSize         = 32;
                 attrs->txSlotSize         = 32;
+                attrs->hwCfg.rx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181F0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x213U; /* MCASP_RXFMCTL */
+                attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181F0U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x213U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[2] .tisciDevice = TISCI_DEV_MCASP2;
@@ -3589,8 +3608,10 @@ static void TestMcasp_configMultiInstance(int instance, int32_t flag,MCASP_OpenP
                 gMcaspOpenParams[instance].txSlotCount = 2;
                 attrs->rxSlotSize         = 32;
                 attrs->txSlotSize         = 32;
+                attrs->hwCfg.rx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.rx.fmt       = (uint32_t)0x181F0U; /* MCASP_RXFMT */
                 attrs->hwCfg.rx.frSyncCtl = (uint32_t)0x113U; /* MCASP_RXFMCTL */
+                attrs->hwCfg.tx.mask      = (uint32_t)0xFFFFFFFFU;
                 attrs->hwCfg.tx.fmt       = (uint32_t)0x181F0U; /* MCASP_TXFMT */
                 attrs->hwCfg.tx.frSyncCtl = (uint32_t)0x113U; /* MCASP_TXFMCTL */
                 gMcaspAuxClkConfig[2].tisciDevice = TISCI_DEV_MCASP2;
@@ -3626,6 +3647,11 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
     const uint32_t msgCount     = TEST_MCASP_APP_MSG_COUNT;
     const uint32_t msgSize      = TEST_MCASP_APP_MSGSIZE;
     const uint32_t testCount    = TEST_MCASP_APP_TEST_COUNT_MT;
+
+    /* Per-instance word byte count (from the mask) and the number of buffer
+     * bytes actually transferred (a multiple of wbc * FIFO water level) */
+    uint32_t instWbc[TEST_MCASP_NUM_INSTANCES_MT];
+    uint32_t instBytes[TEST_MCASP_NUM_INSTANCES_MT];
 
     /* Per-instance TX/RX counters */
     static volatile uint32_t TestMcasp_instanceCntTx[TEST_MCASP_NUM_INSTANCES_MT];
@@ -3673,6 +3699,14 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
 
     for (i = 0; i < numInstances; i++)
     {
+        const MCASP_Attrs *a = (const MCASP_Attrs *)gMcaspConfig[i].attrs;
+        uint32_t waterLevel  = (a->txFifoWaterLevel > a->rxFifoWaterLevel) ?
+                               a->txFifoWaterLevel : a->rxFifoWaterLevel;
+        uint32_t unit;
+
+        instWbc[i] = MCASP_getTxWordByteCount(a);
+        unit       = instWbc[i] * ((waterLevel != 0U) ? waterLevel : 1U);
+        instBytes[i] = (msgSize / unit) * unit;
 
         gMcaspOpenParams[i].txCallbackFxn = TestMcasp_txcbMt;
         gMcaspOpenParams[i].rxCallbackFxn = TestMcasp_rxcbMt;
@@ -3682,11 +3716,18 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
 
         MCASP_Handle mh = gMcaspHandle[i];
 
+        /* The driver only accepts transactions whose count equals the loopjob
+         * count, so set both to this instance's packed transfer size first. */
+        status = MCASP_setTxTxnCount(mh, instBytes[i] / instWbc[i]);
+        TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_SUCCESS, status, "MCASP_setTxTxnCount failed in multi-instance loopback");
+        status = MCASP_setRxTxnCount(mh, instBytes[i] / instWbc[i]);
+        TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_SUCCESS, status, "MCASP_setRxTxnCount failed in multi-instance loopback");
+
         /* Submit TX */
         for (j = 0; j < msgCount; j++)
         {
             TestMcasp_txnBufferTx[i][j].buf     = &TestMcasp_instanceBufferTx[i][j][0];
-            TestMcasp_txnBufferTx[i][j].count   = msgSize / 4;
+            TestMcasp_txnBufferTx[i][j].count   = instBytes[i] / instWbc[i];
             TestMcasp_txnBufferTx[i][j].timeout = 0xFFFFFF;
             TestMcasp_txnBufferTx[i][j].args    = (void*)&TestMcasp_instanceCntTx[i];
 
@@ -3697,7 +3738,7 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
         for (j = 0; j < msgCount; j++)
         {
             TestMcasp_txnBufferRx[i][j].buf     = &TestMcasp_instanceBufferRx[i][j][0];
-            TestMcasp_txnBufferRx[i][j].count   = msgSize / 4;
+            TestMcasp_txnBufferRx[i][j].count   = instBytes[i] / instWbc[i];
             TestMcasp_txnBufferRx[i][j].timeout = 0xFFFFFF;
             TestMcasp_txnBufferRx[i][j].args    = (void*)&TestMcasp_instanceCntRx[i];
 
@@ -3751,17 +3792,17 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
             if (i == 0)
             {
                 cmp_result = TestMcasp_compareInstance0(TestMcasp_instanceBufferTx[i][j],
-                                               TestMcasp_instanceBufferRx[i][j], msgSize);
+                                               TestMcasp_instanceBufferRx[i][j], instBytes[i], instWbc[i]);
             }
             else if (i == 1)
             {
                 cmp_result = TestMcasp_compareInstance1(TestMcasp_instanceBufferTx[i][j],
-                                               TestMcasp_instanceBufferRx[i][j], msgSize);
+                                               TestMcasp_instanceBufferRx[i][j], instBytes[i], instWbc[i]);
             }
             else
             {
                 cmp_result = TestMcasp_compareInstance2(TestMcasp_instanceBufferTx[i][j],
-                                               TestMcasp_instanceBufferRx[i][j], msgSize);
+                                               TestMcasp_instanceBufferRx[i][j], instBytes[i]);
             }
 
             if (cmp_result)
@@ -3789,58 +3830,64 @@ static void TestMcasp_multiInstanceConfigTest(void *args)
  * \brief  Compare TX and RX buffers for MCASP instance 0.
  *
  * function compares the transmitted and received buffers for instance 0,
- * checking that the lower 24 bits of each transmitted word match the received word.
+ * checking that the lower 24 bits of each transmitted sample match the received
+ * sample. Samples are packed 'wbc' bytes each (3 bytes for the 24-bit mask).
  * Used by multi-instance configuration and loopback tests to validate data integrity.
  * Test case category: utility support function
  */
-static int32_t TestMcasp_compareInstance0(uint8_t *tx, uint8_t *rx, uint32_t msgSize)
+static int32_t TestMcasp_compareInstance0(uint8_t *tx, uint8_t *rx, uint32_t msgSize, uint32_t wbc)
 {
-    uint32_t tx_word, rx_word, j;
-    for (j = 0; j < msgSize; j += 4)
+    int32_t  result = 0;
+    uint32_t tx_word, rx_word, j, k;
+    for (j = 0; (j + wbc) <= msgSize; j += wbc)
     {
-        tx_word = (tx[j+3] << 24) |
-                  (tx[j+2] << 16) |
-                  (tx[j+1] << 8)  |
-                  (tx[j+0]);
-        rx_word = (rx[j+2] << 16) |
-                  (rx[j+1] << 8)  |
-                  (rx[j+0]);
+        tx_word = 0U;
+        rx_word = 0U;
+        for (k = 0; k < wbc; k++)
+        {
+            tx_word |= ((uint32_t)tx[j + k]) << (8U * k);
+            rx_word |= ((uint32_t)rx[j + k]) << (8U * k);
+        }
 
         if ((tx_word & 0x00FFFFFF) != rx_word)
         {
-            return 1;
+            result = 1;
+            break;
         }
     }
-    return 0;
+    return result;
 }
 
 /**
  * \brief  Compare TX and RX buffers for MCASP instance 1.
  *
  *  This function compares the transmitted and received buffers for instance 1,
- *  checking that the lower 16 bits of each transmitted word match the received word.
+ *  checking that the lower 16 bits of each transmitted sample match the received
+ *  sample. Samples are packed 'wbc' bytes each (2 bytes for the 16-bit mask).
  *  Used by multi-instance configuration and loopback tests to validate data integrity.
  *  Test case category: utility support function
  */
-static int32_t TestMcasp_compareInstance1(uint8_t *tx, uint8_t *rx, uint32_t msgSize)
+static int32_t TestMcasp_compareInstance1(uint8_t *tx, uint8_t *rx, uint32_t msgSize, uint32_t wbc)
 {
-    uint32_t tx_word, rx_word, j;
-    for (j = 0; j < msgSize; j += 4)
+    int32_t  result = 0;
+    uint32_t tx_word, rx_word, j, k;
+    for (j = 0; (j + wbc) <= msgSize; j += wbc)
     {
-        tx_word = (tx[j+3] << 24) |
-                  (tx[j+2] << 16) |
-                  (tx[j+1] << 8)  |
-                  (tx[j+0]);
-        rx_word = (rx[j+2] << 16) |
-                  (rx[j+1] << 8)  |
-                  (rx[j+0]);
+        tx_word = 0U;
+        rx_word = 0U;
+        for (k = 0; k < wbc; k++)
+        {
+            tx_word |= ((uint32_t)tx[j + k]) << (8U * k);
+            rx_word |= ((uint32_t)rx[j + k]) << (8U * k);
+        }
 
         if ((tx_word & 0x0000FFFF) != rx_word)
         {
-            return 1;
+            result = 1;
+            break;
         }
     }
-    return 0;
+    return result;
 }
 
 /**

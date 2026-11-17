@@ -36,6 +36,7 @@ endif
 
 FILES_common := \
 	test_mcasp.c \
+	test_mcasp_packed_data.c \
 	main.c \
 	ti_drivers_config.c \
 	ti_drivers_open_close.c \

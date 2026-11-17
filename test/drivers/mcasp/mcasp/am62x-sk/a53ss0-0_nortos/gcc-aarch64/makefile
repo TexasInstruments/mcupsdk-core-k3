@@ -47,6 +47,7 @@ ATF_BUILD_PATH:=$(MCU_PLUS_SDK_PATH)/source/atf/lib/soc/am62x
 
 FILES_common := \
 	test_mcasp.c \
+	test_mcasp_packed_data.c \
 	main.c \
 	ti_drivers_config.c \
 	ti_drivers_open_close.c \

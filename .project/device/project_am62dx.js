@@ -299,6 +299,7 @@ const example_file_list = [
 	"test/drivers/mcasp/mcasp_multiinst_loopback/.project/project.js",
     "test/drivers/mcasp/mcasp_low_latency/.project/project.js",
     "test/drivers/mcasp/mcasp_presentation_time/.project/project_am62dx.js",
+    "test/drivers/mcasp/mcasp_slot_word_playback/.project/project.js",
     "test/drivers/mcasp/mcasp_start_stop_test/.project/project.js",
     "test/drivers/mcasp/mcasp_sync_start/.project/project.js",
     "test/drivers/mcasp/mcasp_system_load/.project/project.js",

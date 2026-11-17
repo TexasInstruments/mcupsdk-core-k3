@@ -5,6 +5,7 @@ let device = "am275x";
 const files = {
     common: [
         "test_mcasp.c",
+        "test_mcasp_packed_data.c",
         "main.c",
     ],
 };
@@ -193,7 +194,7 @@ const robot_template_freertos = {
         testCaseIds: "SITSW-8343 SITSW-8344 SITSW-8345 SITSW-8346 SITSW-8347 SITSW-8348 SITSW-8349 SITSW-8350 SITSW-8451 SITSW-8452 SITSW-8453" +
             " SITSW-8729 SITSW-8730 SITSW-8731 SITSW-8732 SITSW-8733 SITSW-8734 SITSW-8735 SITSW-8736 SITSW-8738 SITSW-8739 SITSW-9075 SITSW-9076" +
             " SITSW-9077 SITSW-9078 SITSW-9079 SITSW-9080 SITSW-9081 SITSW-9082 SITSW-9083 SITSW-9084 SITSW-9086 SITSW-9263 SITSW-9264" +
-            " SITSW-9265 SITSW-9266 SITSW-9267 SITSW-9268 SITSW-9298 SITSW-13732 SITSW-13733 SITSW-13734",
+            " SITSW-9265 SITSW-9266 SITSW-9267 SITSW-9268 SITSW-9298 SITSW-13723 SITSW-13722 SITSW-13721 SITSW-13732 SITSW-13733 SITSW-13734",
         timeout: 3600,
         expectTimeout: 300,
     },
@@ -209,7 +210,7 @@ const robot_template_nortos = {
         testCaseIds: "SITSW-8343 SITSW-8344 SITSW-8345 SITSW-8347 SITSW-8348 SITSW-8349 SITSW-8350 SITSW-8453 SITSW-8729 SITSW-8730 SITSW-8731" +
             " SITSW-8732 SITSW-8733 SITSW-8734 SITSW-8735 SITSW-8736 SITSW-8738 SITSW-8739 SITSW-9075 SITSW-9076 SITSW-9077 SITSW-9078 SITSW-9079 SITSW-9080" +
             " SITSW-9081 SITSW-9082 SITSW-9083 SITSW-9084 SITSW-9086 SITSW-9263 SITSW-9264 SITSW-9265 SITSW-9266 SITSW-9267" +
-            " SITSW-9298 SITSW-13732 SITSW-13733 SITSW-13734",
+            " SITSW-9298 SITSW-13723 SITSW-13722 SITSW-13721 SITSW-13732 SITSW-13733 SITSW-13734",
         timeout: 3600,
         expectTimeout: 600,
     },
@@ -258,6 +259,16 @@ function getComponentBuildProperty(buildOption) {
             build_property.libs = libs_freertos_r5f;
             build_property.templates = templates_freertos_r5f;
             build_property.cflags = cflags_free_rtos;
+
+            // Exclude large tests on AM275x secondary R5F cores (512KB OCRAM)
+            if (["r5fss0-1", "r5fss1-0", "r5fss1-1"].includes(buildOption.cpu)) {
+                build_property.cflags = {
+                    common: [
+                        ...cflags_free_rtos.common,
+                        "-DMCASP_EXCLUDE_LARGE_TESTS",
+                    ],
+                };
+            }
 
         }
         else if (buildOption.os.match(/nortos*/)) {

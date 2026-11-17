@@ -20,6 +20,9 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_loopback_multiinst_am62dx-evm
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_build
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_build
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_build
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_build
@@ -87,6 +90,15 @@ all-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_PRIVATE_ALL)
  mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_build:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
 
+ test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_build:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_build:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec all
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_build:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec all
+
  mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_build:
 	$(MAKE) -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
 
@@ -134,6 +146,9 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_loopback_multiinst_am62dx-evm
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
@@ -201,6 +216,15 @@ clean-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_PRIVATE_ALL)
  mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
 
+ test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec clean
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec clean
+
  mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
 
@@ -248,6 +272,9 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_loopback_multiinst_am62dx-ev
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_loopback_multiinst_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_export
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_export
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_export
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_start_stop_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_export
@@ -315,6 +342,15 @@ export-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_PRIVATE_ALL)
  mcasp_low_latency_am62dx-evm_c75ss0-0_freertos_ti-c7000_export:
 	$(MAKE) -C drivers/mcasp/mcasp_low_latency/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
 
+ test_mcasp_slot_word_playback_am62dx-evm_c75ss0-0_freertos_ti-c7000_export:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_export:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec export
+
+ test_mcasp_slot_word_playback_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_export:
+	$(MAKE) -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec export
+
  mcasp_start_stop_am62dx-evm_c75ss0-0_freertos_ti-c7000_export:
 	$(MAKE) -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
 
@@ -378,6 +414,9 @@ help:
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_multiinst_loopback/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_multiinst_loopback/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_low_latency/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec [export all clean]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_slot_word_playback/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_start_stop_test/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile_projectspec [export all clean]

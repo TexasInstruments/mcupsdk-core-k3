@@ -107,6 +107,8 @@
 /* Critical section control */
     extern void vPortEnterCritical( void );
     extern void vPortExitCritical( void );
+    extern uint32_t ulPortInterruptNesting;
+    #define portASSERT_IF_IN_ISR() configASSERT( ulPortInterruptNesting == 0 )
     #define portENTER_CRITICAL()                      vPortEnterCritical()
     #define portEXIT_CRITICAL()                       vPortExitCritical()
     #define portDISABLE_INTERRUPTS()                  __asm__ volatile ( "CPSID	i" ::: "memory" )

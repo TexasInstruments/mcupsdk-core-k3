@@ -5,6 +5,72 @@ let clocking = system.getScript("/drivers/mcasp/v1/mcasp_clocking/mcasp_clocking
 const EXTERNAL_CLOCK = 0;
 const INTERNAL_CLOCK = 1;
 
+/*
+ * Compute XROT/RROT encoded field value (0-7, each step = 4-bit rotation right).
+ * Formula from AM275x TRM Table 12-12 (MCASP TFU TDM Mode Settings),
+ * integer internal representation, data right-justified in XBUF.
+ *
+ * slotSize  : slot size in bits (XSSZ)
+ * wordSize  : significant data bits — rounded UP to nearest multiple of 4 for
+ *             XROT because the rotate-right unit only supports multiples of 4
+ * msbFirst  : true = MSB first (XRVRS=1), false = LSB first (XRVRS=0)
+ * leftAlign : true = left-aligned in TDM stream, false = right-aligned
+ *
+ * Note: pass the raw (possibly non-multiple-of-4) word size; the rounding is
+ * applied internally here, matching the TRM note that WORD = "word size rounded
+ * up to the nearest multiple of 4" in the XROT formula.
+ */
+function computeRotationTx(slotSize, wordSize, msbFirst, leftAlign) {
+    /* Rotation unit constraint: round word size UP to nearest multiple of 4 */
+    let WORD = Math.ceil(wordSize / 4) * 4;
+    let SLOT = slotSize;
+    let rotBits;
+
+    if (msbFirst) {
+        rotBits = leftAlign ? WORD : SLOT;
+    } else {
+        rotBits = leftAlign ? 0 : ((32 - (SLOT - WORD)) % 32);
+    }
+
+    /* Encoded XROT = rotation_bits / 4.  Modulo 8 since 32-bit rotation = no-op. */
+    return (rotBits / 4) % 8;
+}
+
+/*
+ * Derive the effective word size from XMASK/RMASK by counting set bits (popcount).
+ * Works correctly for standard contiguous masks (right- or left-aligned).
+ * Returns 32 if mask is 0 (no data bits masked → full slot treated as data).
+ */
+function wordSizeFromMask(mask) {
+    if (mask === 0) return 32;
+    let count = 0;
+    let m = mask >>> 0;  /* treat as unsigned 32-bit */
+    while (m) { count += m & 1; m >>>= 1; }
+    return count;
+}
+
+/*
+ * Compute RROT encoded field value for the RX path.
+ * Formula from AM275x TRM Table 12-14 (MCASP RFU TDM Mode Settings),
+ * integer internal representation, data right-justified in RBUF.
+ * RX formulas differ from TX — use this function for all RX rotation computation.
+ */
+function computeRotationRx(slotSize, wordSize, msbFirst, leftAlign) {
+    /* Rotation unit constraint: round word size UP to nearest multiple of 4 */
+    let WORD = Math.ceil(wordSize / 4) * 4;
+    let SLOT = slotSize;
+    let rotBits;
+
+    if (msbFirst) {
+        rotBits = leftAlign ? (SLOT - WORD) : 0;
+    } else {
+        rotBits = leftAlign ? (32 - SLOT) : (32 - WORD);
+    }
+
+    /* Encoded RROT = rotation_bits / 4.  Modulo 8 since 32-bit rotation = no-op. */
+    return (rotBits / 4) % 8;
+}
+
 function getConfigArr() {
     return soc.getConfigArr();
 }
@@ -586,6 +652,19 @@ Then MCASP_Open can be called from application after clock configurations are do
             ],
         },
         {
+            name: "dataPacking",
+            displayName: "Data Packing",
+            default: "UNPACKED",
+            options: [
+                { name: "UNPACKED", displayName: "Unpacked" },
+                { name: "PACKED", displayName: "Packed" },
+            ],
+            description: "Unpacked: every sample occupies a 32-bit word in memory. Packed: sample size in memory follows the Tx/Rx data bitmask.",
+            longDescription:
+`Unpacked (default): each sample is stored in a 32-bit word in memory regardless of the data bitmask.
+Packed: each sample is stored in ceil(N/8) bytes, where N is the number of bits set in the Tx/Rx data bitmask (e.g. 24-bit mask = 3 bytes per sample).`,
+        },
+        {
             name: "xmtConfig",
             displayName: "MCASP Transmit Configuration",
             collapsed: true,
@@ -609,7 +688,9 @@ Then MCASP_Open can be called from application after clock configurations are do
                             ui.txBitClkPolarity.hidden = false;
                             ui.txBufferFormat.hidden = false;
                             ui.TxSlotSize.hidden = false;
+
                             ui.txDataMask.hidden = false;
+                            ui.txDataAlignment.hidden = false;
                             ui.txActiveSlotMask.hidden = false;
                             ui.txFsSource.hidden = false;
                             ui.txAclkSource.hidden = false;
@@ -635,7 +716,9 @@ Then MCASP_Open can be called from application after clock configurations are do
                             ui.txBitClkPolarity.hidden = true;
                             ui.txBufferFormat.hidden =true;
                             ui.TxSlotSize.hidden = true;
+
                             ui.txDataMask.hidden = true;
+                            ui.txDataAlignment.hidden = true;
                             ui.txActiveSlotMask.hidden = true;
                             ui.txFsSource.hidden = true;
                             ui.txAclkSource.hidden = true;
@@ -723,6 +806,11 @@ Then MCASP_Open can be called from application after clock configurations are do
                         { name: 1, displayName: "MSB First"},
                     ],
                     description: "Configure McASP to send MSB first or LSB first",
+                    onChange: function (inst, ui) {
+                        inst.txDataRotation = computeRotationTx(inst.TxSlotSize,
+                            wordSizeFromMask(inst.txDataMask),
+                            inst.txDataOrder == 1, inst.txDataAlignment == 1);
+                    },
                 },
                 {
                     name: "txPaddingMode",
@@ -872,6 +960,9 @@ Then MCASP_Open can be called from application after clock configurations are do
                     description: "Number of bits in a slot",
                     onChange: function (inst, ui) {
                         inst.txClkApplyAlert = true;
+                        inst.txDataRotation = computeRotationTx(inst.TxSlotSize,
+                            wordSizeFromMask(inst.txDataMask),
+                            inst.txDataOrder == 1, inst.txDataAlignment == 1);
                     }
                 },
                 {
@@ -879,7 +970,34 @@ Then MCASP_Open can be called from application after clock configurations are do
                     displayName: "Transmit Data Bitmask",
                     default: 0,
                     displayFormat: "hex",
-                    description: "Configure on which bits of the slot to send out data",
+                    description: "Bit = 1: transmit this bit from XBUF. Bit = 0: replace with pad value. " +
+                                 "Set the lowest N bits for an N-bit word (e.g. 0xFFFFFF for 24 bits).",
+                    longDescription: "Bit = 1: transmit this bit from XBUF. Bit = 0: replace with pad value. " +
+                                 "The mask is applied before the rotation and the data is right-justified in XBUF, " +
+                                 "so set the lowest N bits for an N-bit word (e.g. 0xFFFFFF for 24 bits). " +
+                                 "XROT is auto-computed from the popcount of this mask, the slot size, " +
+                                 "the bit order and the Transmit Data Alignment setting.",
+                    onChange: function (inst, ui) {
+                        inst.txDataRotation = computeRotationTx(inst.TxSlotSize,
+                            wordSizeFromMask(inst.txDataMask),
+                            inst.txDataOrder == 1, inst.txDataAlignment == 1);
+                    },
+                },
+                {
+                    name: "txDataAlignment",
+                    displayName: "Tx Data Alignment",
+                    default: 0,
+                    options: [
+                        { name: 0, displayName: "Right aligned"},
+                        { name: 1, displayName: "Left aligned"},
+                    ],
+                    description: "Position of the word inside the slot when the word is smaller than the slot " +
+                                 "(no effect when word size equals slot size). Sets the XROT rotation value.",
+                    onChange: function (inst, ui) {
+                        inst.txDataRotation = computeRotationTx(inst.TxSlotSize,
+                            wordSizeFromMask(inst.txDataMask),
+                            inst.txDataOrder == 1, inst.txDataAlignment == 1);
+                    },
                 },
                 {
                     name: "txActiveSlotMask",
@@ -1177,7 +1295,9 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                             ui.rxBitClkPolarity.hidden = false;
                             ui.rxBufferFormat.hidden = false;
                             ui.RxSlotSize.hidden = false;
+
                             ui.rxDataMask.hidden = false;
+                            ui.rxDataAlignment.hidden = false;
                             ui.rxActiveSlotMask.hidden = false;
                             ui.rxFsSource.hidden = false;
                             ui.rxAclkSource.hidden = false;
@@ -1203,7 +1323,9 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                             ui.rxBitClkPolarity.hidden = true;
                             ui.rxBufferFormat.hidden = true;
                             ui.RxSlotSize.hidden = true;
+
                             ui.rxDataMask.hidden = true;
+                            ui.rxDataAlignment.hidden = true;
                             ui.rxActiveSlotMask.hidden = true;
                             ui.rxFsSource.hidden = true;
                             ui.rxAclkSource.hidden = true;
@@ -1290,7 +1412,12 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                         { name: 0, displayName: "LSB First"},
                         { name: 1, displayName: "MSB First"},
                     ],
-                    description: "Configure McASP to send MSB first or LSB first",
+                    description: "Configure McASP to receive MSB first or LSB first",
+                    onChange: function (inst, ui) {
+                        inst.rxDataRotation = computeRotationRx(inst.RxSlotSize,
+                            wordSizeFromMask(inst.rxDataMask),
+                            inst.rxDataOrder == 1, inst.rxDataAlignment == 1);
+                    },
                 },
                 {
                     name: "rxPaddingMode",
@@ -1429,7 +1556,7 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                     default: 32,
                     displayFormat: "dec",
                     options: [
-                        { name: 8, displayName: "8"},
+                        { name: 8,  displayName: "8"},
                         { name: 12, displayName: "12"},
                         { name: 16, displayName: "16"},
                         { name: 20, displayName: "20"},
@@ -1440,6 +1567,9 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                     description: "Number of bits in a slot",
                     onChange: function (inst, ui) {
                         inst.rxClkApplyAlert = true;
+                        inst.rxDataRotation = computeRotationRx(inst.RxSlotSize,
+                            wordSizeFromMask(inst.rxDataMask),
+                            inst.rxDataOrder == 1, inst.rxDataAlignment == 1);
                     }
                 },
                 {
@@ -1447,7 +1577,34 @@ Note: This buffer will be declared as extern "Extern Transmit Loopjob";`,
                     displayName: "Receive Data Bitmask",
                     default: 0,
                     displayFormat: "hex",
-                    description: "Configure on which bits of the slot to receive data",
+                    description: "Bit = 1: receive this bit into RBUF. Bit = 0: replace with pad value. " +
+                                 "Set the lowest N bits for an N-bit word (e.g. 0xFFFFFF for 24 bits).",
+                    longDescription: "Bit = 1: receive this bit into RBUF. Bit = 0: replace with pad value. " +
+                                 "The mask is applied after the rotation and the data is right-justified in RBUF, " +
+                                 "so set the lowest N bits for an N-bit word (e.g. 0xFFFFFF for 24 bits). " +
+                                 "RROT is auto-computed from the popcount of this mask, the slot size, " +
+                                 "the bit order and the Receive Data Alignment setting.",
+                    onChange: function (inst, ui) {
+                        inst.rxDataRotation = computeRotationRx(inst.RxSlotSize,
+                            wordSizeFromMask(inst.rxDataMask),
+                            inst.rxDataOrder == 1, inst.rxDataAlignment == 1);
+                    },
+                },
+                {
+                    name: "rxDataAlignment",
+                    displayName: "Rx Data Alignment",
+                    default: 0,
+                    options: [
+                        { name: 0, displayName: "Right aligned"},
+                        { name: 1, displayName: "Left aligned"},
+                    ],
+                    description: "Position of the word inside the slot when the word is smaller than the slot " +
+                                 "(no effect when word size equals slot size). Sets the RROT rotation value.",
+                    onChange: function (inst, ui) {
+                        inst.rxDataRotation = computeRotationRx(inst.RxSlotSize,
+                            wordSizeFromMask(inst.rxDataMask),
+                            inst.rxDataOrder == 1, inst.rxDataAlignment == 1);
+                    },
                 },
                 {
                     name: "rxActiveSlotMask",
@@ -1772,6 +1929,51 @@ function validate(inst, report) {
         }
     }
 
+    /* The loopjob length is programmed in words, so it must be a whole number of words. */
+    let loopjobs = [
+        { en: inst.enableMcaspTx && inst.txLoopjobEnable, mask: inst.txDataMask, len: inst.txLoopjobBufLength, name: "txLoopjobBufLength", dir: "Transmit" },
+        { en: inst.enableMcaspRx && inst.rxLoopjobEnable, mask: inst.rxDataMask, len: inst.rxLoopjobBufLength, name: "rxLoopjobBufLength", dir: "Receive" },
+    ];
+    for (let l of loopjobs) {
+        let wbc = (inst.dataPacking == "PACKED") ? Math.ceil(wordSizeFromMask(l.mask) / 8) : 4;
+        if (l.en && (l.len % wbc) !== 0) {
+            report.logError(`${l.dir} loopjob buffer length must be a multiple of the word size (${wbc} bytes)`, inst, l.name);
+        }
+    }
+
+    /*
+     * The XROT/RROT value is computed from the word size (popcount of the data
+     * mask) and the slot size, so the word must fit in the slot. This applies
+     * to packed and unpacked configurations.
+     */
+    let dirs = [
+        { en: inst.enableMcaspTx, mask: inst.txDataMask, slot: inst.TxSlotSize, name: "txDataMask", dir: "Transmit" },
+        { en: inst.enableMcaspRx, mask: inst.rxDataMask, slot: inst.RxSlotSize, name: "rxDataMask", dir: "Receive" },
+    ];
+    for (let d of dirs) {
+        if (d.en && (wordSizeFromMask(d.mask) > Number(d.slot))) {
+            report.logError(`${d.dir} word size (${wordSizeFromMask(d.mask)} bits) exceeds the slot size (${d.slot} bits)`, inst, d.name);
+        }
+    }
+
+    /*
+     * Packed data: the DMA/PDMA element size (1..4 bytes) is derived from the
+     * data mask, so the mask must be the low N bits. Unpacked configurations
+     * always use 32-bit words and are not checked.
+     */
+    if (inst.dataPacking == "PACKED") {
+        for (let d of dirs) {
+            if (!d.en) continue;
+            let m = d.mask >>> 0;
+            if (m === 0) {
+                report.logError(`${d.dir} data bitmask must not be 0 when data packing is enabled`, inst, d.name);
+            }
+            else if (((m + 1) & m) !== 0) {
+                report.logError(`${d.dir} data bitmask must be the lowest N bits (e.g. 0xFFFFFF) when data packing is enabled`, inst, d.name);
+            }
+        }
+    }
+
     if (inst.txHclkSource == EXTERNAL_CLOCK && inst.txHclkSourceMux == 16)
     {
         report.logError(`Choose a valid external clock source`, inst, "txHclkSourceMux")
@@ -1804,6 +2006,19 @@ function validate(inst, report) {
         ((inst.rxCallbackFxn == "NULL") ||
             (inst.rxCallbackFxn == ""))) {
         report.logError("Callback function MUST be provided", inst, "rxCallbackFxn");
+    }
+
+    /* When packed data is enabled, the slot size must be one of the
+     * standard audio sizes (8, 16, 24, or 32 bits). The hardware only
+     * supports these slot sizes with packed data transfers. */
+    if (inst.dataPacking == "PACKED") {
+        let validSlotSizes = [8, 16, 24, 32];
+        if (inst.enableMcaspTx && !validSlotSizes.includes(Number(inst.TxSlotSize))) {
+            report.logError(`Transmit slot size must be 8, 16, 24, or 32 bits when data packing is enabled`, inst, "TxSlotSize");
+        }
+        if (inst.enableMcaspRx && !validSlotSizes.includes(Number(inst.RxSlotSize))) {
+            report.logError(`Receive slot size must be 8, 16, 24, or 32 bits when data packing is enabled`, inst, "RxSlotSize");
+        }
     }
 
     if((inst.enableMcaspTx == true) && (inst.txLoopjobEnable == true)) {

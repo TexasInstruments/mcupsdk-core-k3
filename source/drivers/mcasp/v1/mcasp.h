@@ -774,6 +774,8 @@ typedef struct
     /**< Peripheral data port base address */
     uint8_t isSynchronous;
     /**< Tx and Rx is operating in synchronous mode */
+    uint8_t isPackedData;
+    /**< 1: DMA word size follows XMASK/RMASK (packed); 0: always 32-bit words (unpacked) */
     uint16_t numOfSerializers;
     /**< Number of serializers */
     uint16_t serStatus[16];

@@ -174,13 +174,23 @@ MCASP_OpenParams gMcaspOpenParams[CONFIG_MCASP_NUM_INSTANCES] =
         % }
         .txLoopjobEnable = `config.txLoopjobEnable`,
         % if(config.enableMcaspTx == true && config.txLoopjobEnable == true) {
+        % /* Derive TX word byte count from XMASK popcount (bit=1 means data bit) */
+        % let txMaskVal = instance.txDataMask >>> 0;
+        % let txBitCnt = 0;
+        % { let m = txMaskVal; while (m) { txBitCnt += m & 1; m >>>= 1; } }
+        % let txWbc = (config.dataPacking != "PACKED") ? 4 : Math.ceil(txBitCnt / 8);
         .txLoopjobBuf = (uint8_t *) `instance.txLoopjobBuf`,
-        .txLoopjobBufLength = `instance.txLoopjobBufLength / 4`,
+        .txLoopjobBufLength = `Math.floor(instance.txLoopjobBufLength / txWbc)`,
         .rxLoopjobEnable = `config.rxLoopjobEnable`,
         % }
         % if(config.enableMcaspRx == true && config.rxLoopjobEnable == true) {
+        % /* Derive RX word byte count from RMASK popcount */
+        % let rxMaskVal = instance.rxDataMask >>> 0;
+        % let rxBitCnt = 0;
+        % { let m = rxMaskVal; while (m) { rxBitCnt += m & 1; m >>>= 1; } }
+        % let rxWbc = (config.dataPacking != "PACKED") ? 4 : Math.ceil(rxBitCnt / 8);
         .rxLoopjobBuf = (uint8_t *) `instance.rxLoopjobBuf`,
-        .rxLoopjobBufLength = `instance.rxLoopjobBufLength / 4`,
+        .rxLoopjobBufLength = `Math.floor(instance.rxLoopjobBufLength / rxWbc)`,
         % }
         % if(config.transferMode == "DMA") {
         .dmaChCfg = &gMcasp`i`_DmaChCfg[0],

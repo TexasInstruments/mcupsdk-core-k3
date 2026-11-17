@@ -104,7 +104,7 @@ static int32_t MCASP_bitSetGblCtlMulti(MCASP_Handle *handles,
                                         uint32_t count);
 static int32_t MCASP_validateTransaction (MCASP_Handle handle, MCASP_Transaction *txn, uint8_t isTx);
 static int32_t MCASP_getBufferOffset(MCASP_TransferObj *xfrObj, uint8_t serIdx, uint32_t* pOffset);
-static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle);
+static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle, uint32_t wordByteCount);
 
 #ifdef ENABLE_MCASP_FAULT_INJECTION
 void Test_Mcasp_FaultInjectStubHandler(uint32_t side, uint32_t *statusReg);
@@ -200,6 +200,12 @@ MCASP_Handle MCASP_open(uint32_t index, const MCASP_OpenParams *openParams)
         if(TRUE == obj->isOpen)
         {
             /* Handle already opened */
+            status = SystemP_FAILURE;
+        }
+        else if(((0U != openParams->txSerUsedCount) && (0U == MCASP_getTxWordByteCount(attrs))) ||
+                ((0U != openParams->rxSerUsedCount) && (0U == MCASP_getRxWordByteCount(attrs))))
+        {
+            /* Packed data needs a non-zero data mask for each direction in use */
             status = SystemP_FAILURE;
         }
     }
@@ -518,7 +524,10 @@ static int32_t MCASP_validateTransaction (MCASP_Handle handle, MCASP_Transaction
 
         if(object->transferMode == MCASP_TRANSFER_MODE_DMA)
         {
-            status = MCASP_prepareDmaIcnts(handle, (uint64_t)(txn->count)*WORD_BYTE_COUNT, isTx);
+            const MCASP_Attrs *attrs = ((MCASP_Config *)handle)->attrs;
+            uint32_t wbc = isTx ? MCASP_getTxWordByteCount(attrs)
+                                : MCASP_getRxWordByteCount(attrs);
+            status = MCASP_prepareDmaIcnts(handle, (uint64_t)(txn->count) * (uint64_t)wbc, isTx);
         }
     }
     return status;
@@ -1886,7 +1895,11 @@ int32_t MCASP_setTxTxnCount(MCASP_Handle handle, uint32_t txnCount)
 
         object->txDmaIcnt.initDone = MCASP_TXN_COUNT_OVERRIDE;
 
-        status = MCASP_prepareDmaIcnts(handle, (uint64_t)((uint64_t)txnCount*(uint64_t)4U), 1U);
+        {
+            const MCASP_Attrs *attrs = ((MCASP_Config *)handle)->attrs;
+            uint32_t wbc = MCASP_getTxWordByteCount(attrs);
+            status = MCASP_prepareDmaIcnts(handle, (uint64_t)txnCount * (uint64_t)wbc, 1U);
+        }
     }
 
     return status;
@@ -1908,7 +1921,11 @@ int32_t MCASP_setRxTxnCount(MCASP_Handle handle, uint32_t txnCount)
 
         object->rxDmaIcnt.initDone = MCASP_TXN_COUNT_OVERRIDE;
 
-        status = MCASP_prepareDmaIcnts(handle, (uint64_t)((uint64_t)txnCount*(uint64_t)4U), 0U);
+        {
+            const MCASP_Attrs *attrs = ((MCASP_Config *)handle)->attrs;
+            uint32_t wbc = MCASP_getRxWordByteCount(attrs);
+            status = MCASP_prepareDmaIcnts(handle, (uint64_t)txnCount * (uint64_t)wbc, 0U);
+        }
     }
 
     return status;
@@ -1917,9 +1934,9 @@ int32_t MCASP_setRxTxnCount(MCASP_Handle handle, uint32_t txnCount)
 /**
  * Returns total bytes pending in a queue.
  * All MCASP buffers in a queue are the same size, so:
- * total = QueueP_getSize() * head->count * WORD_BYTE_COUNT
+ * total = QueueP_getSize() * head->count * wordByteCount
  */
-static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle)
+static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle, uint32_t wordByteCount)
 {
     MCASP_Transaction *head = (MCASP_Transaction *)QueueP_peekHead(queueHandle);
 
@@ -1928,7 +1945,7 @@ static uint32_t MCASP_getQueueBytes(QueueP_Handle queueHandle)
         return 0U;
     }
 
-    return (QueueP_getSize(queueHandle) * head->count) * WORD_BYTE_COUNT;
+    return (QueueP_getSize(queueHandle) * head->count) * wordByteCount;
 }
 
 int32_t MCASP_getTxQueueStatus(MCASP_Handle handle, MCASP_QueueStatus *qStatus)
@@ -1952,7 +1969,9 @@ int32_t MCASP_getTxQueueStatus(MCASP_Handle handle, MCASP_QueueStatus *qStatus)
 
     if (SystemP_SUCCESS == status)
     {
-        uint32_t totalBytes = MCASP_getQueueBytes(object->reqQueueHandleTx);
+        const MCASP_Attrs *attrs = ((MCASP_Config *)handle)->attrs;
+        uint32_t totalBytes = MCASP_getQueueBytes(object->reqQueueHandleTx,
+                                                  MCASP_getTxWordByteCount(attrs));
 
         qStatus->numPendingBufs = QueueP_getSize(object->reqQueueHandleTx);
 
@@ -1969,6 +1988,7 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
     int32_t status = SystemP_SUCCESS;
     MCASP_Object *object = NULL;
     uint32_t queueBytes = 0U;
+    uint32_t txWbc = WORD_BYTE_COUNT;
 
     if ((NULL == handle) || (NULL == pTime))
     {
@@ -1998,21 +2018,24 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
         uint32_t dmaPacketCnt    = 0U;
         uint32_t trpdUserPending = 0U;
 
+        const MCASP_Attrs *ptAttrs = ((MCASP_Config *)handle)->attrs;
+        txWbc = MCASP_getTxWordByteCount(ptAttrs);
+
         uintptr_t key = HwiP_disable();
 
-        queueBytes = MCASP_getQueueBytes(object->reqQueueHandleTx);
+        queueBytes = MCASP_getQueueBytes(object->reqQueueHandleTx, txWbc);
 
         if (object->lastFilled != MCASP_INVALID_TXN_IDX && object->dmaChCfg != NULL)
         {
             MCASP_Transaction **cbParams  = (MCASP_Transaction **)object->dmaChCfg->txCbParams;
-            uint32_t loopjobBytes = (uint32_t)object->XmtObj.txnLoopjob.count * WORD_BYTE_COUNT;
+            uint32_t loopjobBytes = (uint32_t)object->XmtObj.txnLoopjob.count * txWbc;
             uint32_t slot = (object->lastPlayed + 1U) % MCASP_TX_DMA_TR_COUNT;
             uint32_t end  = (object->lastFilled + 1U) % MCASP_TX_DMA_TR_COUNT;
             while (slot != end)
             {
                 if (cbParams[slot] != NULL)
                 {
-                    trpdUserPending += (uint32_t)cbParams[slot]->count * WORD_BYTE_COUNT;
+                    trpdUserPending += (uint32_t)cbParams[slot]->count * txWbc;
                 }
                 else
                 {
@@ -2044,7 +2067,7 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
         if (object->txSampleRate > 0U)
         {
             uint32_t totalBytes;
-            uint32_t bytesPerSec = (object->txSampleRate * object->XmtObj.slotCount * WORD_BYTE_COUNT);
+            uint32_t bytesPerSec = (object->txSampleRate * object->XmtObj.slotCount * txWbc);
 
             if ((queueBytes > 0U) || (trpdUserPending > 0U))
             {
@@ -2072,7 +2095,7 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
                  */
                 {
                     uint32_t loopjobBytes = (uint32_t)object->XmtObj.txnLoopjob.count *
-                                            WORD_BYTE_COUNT;
+                                            txWbc;
                     uint32_t currentSlot  = (object->lastPlayed + 1U) %
                                             MCASP_TX_DMA_TR_COUNT;
                     uint32_t nextCandidate;
@@ -2124,7 +2147,7 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
         {
             pTime->offsetUs = 0U;
         }
-        pTime->samplesRemaining = queueBytes / WORD_BYTE_COUNT;
+        pTime->samplesRemaining = queueBytes / txWbc;
     }
 
     return status;

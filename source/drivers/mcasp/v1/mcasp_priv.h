@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2023 Texas Instruments Incorporated
+ *  Copyright (C) 2023-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -55,6 +55,37 @@ extern "C" {
 
 #define MCASP_TXN_COUNT_OVERRIDE            (0xA5U)
 #define MCASP_INVALID_TXN_IDX               (0xDEADBEEFU)
+
+/*
+ * Derive the DMA word byte count from XMASK/RMASK.
+ * bit=1 in the mask means data bit; popcount gives significant bits.
+ * Returns 0 if the mask is 0 (invalid); callers must treat 0 as an error.
+ */
+static inline uint32_t MCASP_getWordByteCountFromMask(uint32_t mask)
+{
+    uint32_t wordBits = 0U;
+    uint32_t m = mask;
+    while (m != 0U)
+    {
+        wordBits += m & 1U;
+        m >>= 1U;
+    }
+    return (wordBits + 7U) / 8U;
+}
+
+/*
+ * Per-direction DMA word byte count for an instance. Unpacked instances
+ * always move full 32-bit words; packed instances derive it from XMASK/RMASK.
+ */
+static inline uint32_t MCASP_getTxWordByteCount(const MCASP_Attrs *attrs)
+{
+    return (0U != attrs->isPackedData) ? MCASP_getWordByteCountFromMask(attrs->hwCfg.tx.mask) : 4U;
+}
+
+static inline uint32_t MCASP_getRxWordByteCount(const MCASP_Attrs *attrs)
+{
+    return (0U != attrs->isPackedData) ? MCASP_getWordByteCountFromMask(attrs->hwCfg.rx.mask) : 4U;
+}
 
 /* ========================================================================== */
 /*                          Function Declarations */

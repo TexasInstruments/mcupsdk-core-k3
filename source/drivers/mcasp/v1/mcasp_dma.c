@@ -77,6 +77,9 @@
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
+
+static int32_t MCASP_pdmaElemSize(uint32_t wordByteCount, uint32_t *elemSize);
+
 static void MCASP_udmaIsrTx(Udma_EventHandle eventHandle, uint32_t eventType,
                                                     void *args);
 
@@ -90,6 +93,36 @@ static int32_t MCASP_primeRxTrpd(MCASP_Config *config);
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
+
+/*
+ * Map word byte count to the UDMA PDMA element size enum.
+ * PDMA supports 8, 16, 24 and 32 bit elements only; any other byte count
+ * returns SystemP_FAILURE and leaves *elemSize untouched.
+ */
+static int32_t MCASP_pdmaElemSize(uint32_t wordByteCount, uint32_t *elemSize)
+{
+    int32_t status = SystemP_SUCCESS;
+
+    switch (wordByteCount)
+    {
+        case 1U:
+            *elemSize = UDMA_PDMA_ES_8BITS;
+            break;
+        case 2U:
+            *elemSize = UDMA_PDMA_ES_16BITS;
+            break;
+        case 3U:
+            *elemSize = UDMA_PDMA_ES_24BITS;
+            break;
+        case 4U:
+            *elemSize = UDMA_PDMA_ES_32BITS;
+            break;
+        default:
+            status = SystemP_FAILURE;
+            break;
+    }
+    return status;
+}
 
 int32_t MCASP_openDma(MCASP_Config *config, MCASP_DmaChConfig *dmaChCfg)
 {
@@ -300,12 +333,13 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
     uint64_t txnByteCnt = 0U;
     uint32_t tempIcntX = 0U;
     uint16_t waterLevel = 0U;
-
+    uint32_t txWordByteCount = WORD_BYTE_COUNT;
     if(config != NULL)
     {
         obj = config->object;
         attrs = config->attrs;
         pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+        txWordByteCount = MCASP_getTxWordByteCount(attrs);
     }
     else
     {
@@ -341,7 +375,7 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
 
                 pTr->addr = (uint64_t)Udma_virtToPhyFxn(obj->XmtObj.txnLoopjob.buf, drvHandle, txChHandle);
 
-                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, ((uint64_t)obj->XmtObj.txnLoopjob.count * (uint64_t)WORD_BYTE_COUNT),
+                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, ((uint64_t)obj->XmtObj.txnLoopjob.count * (uint64_t)txWordByteCount),
                                                                 1U);
                 DebugP_assert(status == SystemP_SUCCESS);
 
@@ -378,9 +412,9 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
                 }
                 /* Dest */
                 pTr->daddr = (uint64_t)((uint8_t *)pReg + 0x8000U);
-                pTr->dicnt0 = WORD_BYTE_COUNT;
+                pTr->dicnt0 = txWordByteCount;
                 pTr->dicnt1 = waterLevel;
-                txnByteCnt = ((uint64_t)obj->XmtObj.txnLoopjob.count * (uint64_t)WORD_BYTE_COUNT);
+                txnByteCnt = ((uint64_t)obj->XmtObj.txnLoopjob.count * (uint64_t)txWordByteCount);
                 tempIcntX = (uint32_t)(txnByteCnt/((uint64_t)pTr->dicnt0*(uint64_t)pTr->dicnt1));
                 if(tempIcntX < MCASP_ICNT2_MAX)
                 {
@@ -432,11 +466,11 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
                             
                             pTr = UdmaUtils_getTrpdTr15Pointer((uint8_t *)obj->dmaChCfg->txTrpdMem, obj->lastFilled);
                             
-                            txCnt = (uint32_t)(txn->count*WORD_BYTE_COUNT);
+                            txCnt = (uint32_t)(txn->count*txWordByteCount);
 
                             status = MCASP_prepareDmaIcnts((MCASP_Handle)config, (txCnt),
                                                                     1U);
-                                                                    
+
                             DebugP_assert(status == SystemP_SUCCESS);
                                                                     
                             pTr->addr =(uint64_t)Udma_virtToPhyFxn(txn->buf, drvHandle, txChHandle);
@@ -482,10 +516,14 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
     uint32_t i = 0;
     MCASP_Transaction **txCbParam;
     Udma_DrvHandle drvHandle;
+    const MCASP_Attrs *attrs = NULL;
+    uint32_t txWordByteCount = WORD_BYTE_COUNT;
 
     if(config != NULL)
     {
         obj = config->object;
+        attrs = config->attrs;
+        txWordByteCount = MCASP_getTxWordByteCount(attrs);
     }
     else
     {
@@ -522,7 +560,7 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
 
                 pTr->addr = (uint64_t)Udma_virtToPhyFxn(obj->XmtObj.txnLoopjob.buf, drvHandle, txChHandle);
 
-                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, (obj->XmtObj.txnLoopjob.count * WORD_BYTE_COUNT),
+                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, (obj->XmtObj.txnLoopjob.count * txWordByteCount),
                                                                 1U);
                 DebugP_assert(status == SystemP_SUCCESS);
 
@@ -565,7 +603,7 @@ static int32_t MCASP_primeTxTrpd(MCASP_Config *config)
 
                         pTr = UdmaUtils_getTrpdTr3Pointer((uint8_t *)obj->dmaChCfg->txTrpdMem, obj->lastFilled);
 
-                        txCnt = (uint32_t)(txn->count*WORD_BYTE_COUNT);
+                        txCnt = (uint32_t)(txn->count*txWordByteCount);
 
                         status = MCASP_prepareDmaIcnts((MCASP_Handle)config, (txCnt),
                                                                 1U);
@@ -788,44 +826,47 @@ int32_t MCASP_enableDmaTx(MCASP_Config *config)
 
         /* Config PDMA channel */
         UdmaChPdmaPrms_init(&pdmaPrms);
-        pdmaPrms.elemSize = UDMA_PDMA_ES_32BITS;
-
-        /* Number of words received in each transfer */
-        if(obj->txFifoEnable == 1U)
+        uint32_t txWordByteCount = MCASP_getTxWordByteCount(attrs);
+        status = MCASP_pdmaElemSize(txWordByteCount, &pdmaPrms.elemSize);
+        if(status == SystemP_SUCCESS)
         {
-            pdmaPrms.elemCnt = attrs->txFifoWaterLevel;
+            /* Number of words received in each transfer */
+            if(obj->txFifoEnable == 1U)
+            {
+                pdmaPrms.elemCnt = attrs->txFifoWaterLevel;
+            }
+            else
+            {
+                pdmaPrms.elemCnt = 1;
+            }
+
+            pdmaPrms.acc32 = (pdmaPrms.elemSize == UDMA_PDMA_ES_32BITS) ? 1U : 0U;
+            pdmaPrms.burst = 1U;
+
+            status = MCASP_primeTxTrpd(config);
+            DebugP_assert(status == SystemP_SUCCESS);
+
+            uint32_t txnByteCnt = obj->txDmaIcnt.txnByteCnt;
+            pdmaPrms.fifoCnt = txnByteCnt/(txWordByteCount * pdmaPrms.elemCnt);
+
+            status = Udma_chConfigPdma(txChHandle, &pdmaPrms);
+            DebugP_assert(SystemP_SUCCESS == status);
+
+            status = Udma_chEnable(txChHandle);
+            DebugP_assert(status == SystemP_SUCCESS);
+
+            obj->lastPlayed = MCASP_TX_DMA_TR_COUNT-1U;
+
+            /* Reset BCDMA RT Pkt Count */
+            do {
+                status += Udma_chGetStats(txChHandle, &chStats);
+
+                /* Reset/Decrement the number of processed packets */
+                status += Udma_chDecStats(txChHandle, &chStats);
+
+                status += Udma_chGetStats(txChHandle, &chStats);
+            }while(chStats.packetCnt != 0U);
         }
-        else
-        {
-            pdmaPrms.elemCnt = 1;
-        }
-
-        pdmaPrms.acc32 = 1U;
-        pdmaPrms.burst = 1U;
-
-        status = MCASP_primeTxTrpd(config);
-        DebugP_assert(status == SystemP_SUCCESS);
-
-        uint32_t txnByteCnt = obj->txDmaIcnt.txnByteCnt;
-        pdmaPrms.fifoCnt = txnByteCnt/(WORD_BYTE_COUNT * pdmaPrms.elemCnt);
-
-        status = Udma_chConfigPdma(txChHandle, &pdmaPrms);
-        DebugP_assert(SystemP_SUCCESS == status);
-
-        status = Udma_chEnable(txChHandle);
-        DebugP_assert(status == SystemP_SUCCESS);
-
-        obj->lastPlayed = MCASP_TX_DMA_TR_COUNT-1U;
-
-        /* Reset BCDMA RT Pkt Count */
-        do {
-            status += Udma_chGetStats(txChHandle, &chStats);
-
-            /* Reset/Decrement the number of processed packets */
-            status += Udma_chDecStats(txChHandle, &chStats);
-
-            status += Udma_chGetStats(txChHandle, &chStats);
-        }while(chStats.packetCnt != 0U);
     }
 
     return status;
@@ -857,44 +898,47 @@ int32_t MCASP_enableDmaRx(MCASP_Config *config)
 
         /* Config PDMA channel */
         UdmaChPdmaPrms_init(&pdmaPrms);
-        pdmaPrms.elemSize = UDMA_PDMA_ES_32BITS;
-
-        /* Number of words received in each transfer */
-        if(obj->rxFifoEnable == 1U)
+        uint32_t rxWordByteCount = MCASP_getRxWordByteCount(attrs);
+        status = MCASP_pdmaElemSize(rxWordByteCount, &pdmaPrms.elemSize);
+        if(status == SystemP_SUCCESS)
         {
-            pdmaPrms.elemCnt = attrs->rxFifoWaterLevel;
+            /* Number of words received in each transfer */
+            if(obj->rxFifoEnable == 1U)
+            {
+                pdmaPrms.elemCnt = attrs->rxFifoWaterLevel;
+            }
+            else
+            {
+                pdmaPrms.elemCnt = 1;
+            }
+
+            pdmaPrms.acc32 = (pdmaPrms.elemSize == UDMA_PDMA_ES_32BITS) ? 1U : 0U;
+            pdmaPrms.burst = 1U;
+
+            status = MCASP_primeRxTrpd(config);
+            DebugP_assert(SystemP_SUCCESS == status);
+
+            uint32_t txnByteCnt = obj->rxDmaIcnt.txnByteCnt;
+            pdmaPrms.fifoCnt = txnByteCnt/(rxWordByteCount * pdmaPrms.elemCnt);
+
+            status = Udma_chConfigPdma(rxChHandle, &pdmaPrms);
+            DebugP_assert(SystemP_SUCCESS == status);
+
+            status = Udma_chEnable(rxChHandle);
+            DebugP_assert(SystemP_SUCCESS == status);
+
+            obj->lastReceived = MCASP_RX_DMA_TR_COUNT-1U;
+
+            /* Reset BCDMA RT Pkt Count */
+            do {
+                status += Udma_chGetStats(rxChHandle, &chStats);
+
+                /* Reset/Decrement the number of processed packets */
+                status += Udma_chDecStats(rxChHandle, &chStats);
+
+                status += Udma_chGetStats(rxChHandle, &chStats);
+            }while(chStats.packetCnt != 0U);
         }
-        else
-        {
-            pdmaPrms.elemCnt = 1;
-        }
-
-        pdmaPrms.acc32 = 1U;
-        pdmaPrms.burst = 1U;
-
-        status = MCASP_primeRxTrpd(config);
-        DebugP_assert(SystemP_SUCCESS == status);
-
-        uint32_t txnByteCnt = obj->rxDmaIcnt.txnByteCnt;
-        pdmaPrms.fifoCnt = txnByteCnt/(WORD_BYTE_COUNT * pdmaPrms.elemCnt);
-
-        status = Udma_chConfigPdma(rxChHandle, &pdmaPrms);
-        DebugP_assert(SystemP_SUCCESS == status);
-
-        status = Udma_chEnable(rxChHandle);
-        DebugP_assert(SystemP_SUCCESS == status);
-
-        obj->lastReceived = MCASP_RX_DMA_TR_COUNT-1U;
-
-        /* Reset BCDMA RT Pkt Count */
-        do {
-            status += Udma_chGetStats(rxChHandle, &chStats);
-
-            /* Reset/Decrement the number of processed packets */
-            status += Udma_chDecStats(rxChHandle, &chStats);
-
-            status += Udma_chGetStats(rxChHandle, &chStats);
-        }while(chStats.packetCnt != 0U);
     }
 
     return status;
@@ -908,10 +952,14 @@ static int32_t MCASP_primeRxTrpd(MCASP_Config *config)
     uint32_t i = 0;
     MCASP_Transaction **rxCbParam;
     Udma_DrvHandle drvHandle;
+    const MCASP_Attrs *attrs = NULL;
+    uint32_t rxWordByteCount = WORD_BYTE_COUNT;
 
     if(config != NULL)
     {
         obj = config->object;
+        attrs = config->attrs;
+        rxWordByteCount = MCASP_getRxWordByteCount(attrs);
     }
     else
     {
@@ -947,8 +995,15 @@ static int32_t MCASP_primeRxTrpd(MCASP_Config *config)
                 pTr->flags |= CSL_FMK(UDMAP_TR_FLAGS_EOP, 1U);  /* Errata i2431: EOP flag required to prevent BCDMA RX channel lockup */
                 pTr->addr = (uint64_t)Udma_virtToPhyFxn(obj->RcvObj.txnLoopjob.buf, drvHandle, rxChHandle);
 
-                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, ((uint64_t)obj->RcvObj.txnLoopjob.count * (uint64_t)WORD_BYTE_COUNT),
+                status = MCASP_prepareDmaIcnts((MCASP_Handle)config, ((uint64_t)obj->RcvObj.txnLoopjob.count * (uint64_t)rxWordByteCount),
                                                                 0U);
+                if(status != SystemP_SUCCESS)
+                {
+                    DebugP_logError("RX loopjob prime failed: loopjob.count=%u wbc=%u wl=%u ser=%u slots=%u fmt=%u mask=0x%08X\r\n",
+                        (uint32_t)obj->RcvObj.txnLoopjob.count, rxWordByteCount, (uint32_t)attrs->rxFifoWaterLevel,
+                        (uint32_t)obj->RcvObj.serCount, (uint32_t)obj->RcvObj.slotCount,
+                        (uint32_t)obj->RcvObj.bufferFormat, attrs->hwCfg.rx.mask);
+                }
                 DebugP_assert(status == SystemP_SUCCESS);
 
                 pTr->icnt0 = obj->rxDmaIcnt.icnt0;
@@ -988,10 +1043,16 @@ static int32_t MCASP_primeRxTrpd(MCASP_Config *config)
 
                         pTr = UdmaUtils_getTrpdTr3Pointer((uint8_t *)obj->dmaChCfg->rxTrpdMem, obj->lastRecQueued);
 
-                        txCnt = (uint32_t)(txn->count * WORD_BYTE_COUNT);
+                        txCnt = (uint32_t)(txn->count * rxWordByteCount);
 
                         status = MCASP_prepareDmaIcnts((MCASP_Handle)config, (txCnt),
                                                                 0U);
+                        if(status != SystemP_SUCCESS)
+                        {
+                            DebugP_logError("RX txn prime failed: txn bytes=%u loopjob.count=%u wbc=%u wl=%u\r\n",
+                                txCnt, (uint32_t)obj->RcvObj.txnLoopjob.count, rxWordByteCount,
+                                (uint32_t)attrs->rxFifoWaterLevel);
+                        }
 
                         DebugP_assert(status == SystemP_SUCCESS);
 
@@ -1654,6 +1715,8 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
     uint32_t tempIcntX = 0U;
     uint16_t waterLevel = 0U;
     uint32_t frameCount = 0U;
+    uint32_t txWordByteCount = WORD_BYTE_COUNT;
+    uint32_t rxWordByteCount = WORD_BYTE_COUNT;
 
     if ((NULL == handle))
     {
@@ -1663,6 +1726,8 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
     {
         object = ((MCASP_Config *)handle)->object;
         attrs = ((MCASP_Config *)handle)->attrs;
+        txWordByteCount = MCASP_getTxWordByteCount(attrs);
+        rxWordByteCount = MCASP_getRxWordByteCount(attrs);
     }
 
     if(status == SystemP_SUCCESS)
@@ -1681,14 +1746,14 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                         break;
                     }
 
-                    if((object->XmtObj.txnLoopjob.count*WORD_BYTE_COUNT) != byteCnt)
+                    if((object->XmtObj.txnLoopjob.count*txWordByteCount) != byteCnt)
                     {
                         DebugP_logError("Keep the transaction count same as loopjob count \r\n");
                         status = SystemP_FAILURE;
                         break;
                     }
 
-                    if((attrs->txFifoWaterLevel != 0U) && ((byteCnt % (WORD_BYTE_COUNT * attrs->txFifoWaterLevel))!= 0U))
+                    if((attrs->txFifoWaterLevel != 0U) && ((byteCnt % (txWordByteCount * attrs->txFifoWaterLevel))!= 0U))
                     {
                         DebugP_logError("Keep the transaction count multiple of fifo water level \r\n");
                         status = SystemP_FAILURE;
@@ -1700,15 +1765,17 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                     if(attrs->txFifoWaterLevel != 0U)
                     {
                         waterLevel = attrs->txFifoWaterLevel;
+
                     }
                     else
                     {
                         waterLevel = 1U;
+
                     }
 
                     if(object->txDmaIcnt.initDone != MCASP_TXN_COUNT_OVERRIDE)
                     {
-                        if((object->XmtObj.txnLoopjob.count*WORD_BYTE_COUNT) != byteCnt)
+                        if((object->XmtObj.txnLoopjob.count*txWordByteCount) != byteCnt)
                         {
                             DebugP_logError("Keep the transaction count same as loopjob count \r\n");
                             status = SystemP_FAILURE;
@@ -1717,10 +1784,10 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                     }
                     else
                     {
-                        object->XmtObj.txnLoopjob.count = byteCnt/(WORD_BYTE_COUNT);
+                        object->XmtObj.txnLoopjob.count = byteCnt/(txWordByteCount);
                     }
 
-                    if((byteCnt % (WORD_BYTE_COUNT * waterLevel)) != 0U)
+                    if((byteCnt % (txWordByteCount * waterLevel)) != 0U)
                     {
                         DebugP_logError("Keep the transaction count multiple of fifo water level \r\n");
                         status = SystemP_FAILURE;
@@ -1750,10 +1817,10 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                              *   icnt1*icnt2 should equal waterLevel to ensure proper DMA synchronization
                              *   with McASP FIFO thresholds for optimal audio streaming performance
                              */
-                            object->txDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->txDmaIcnt.icnt0   = txWordByteCount;
                             object->txDmaIcnt.icnt1   = (uint16_t)waterLevel;
                             object->txDmaIcnt.icnt2   = (uint16_t)((uint32_t)waterLevel / (uint32_t)(object->txDmaIcnt.icnt1));  /* Always equals 1 */
-                            
+
                             tempIcntX   = (uint32_t)((uint32_t)(txnByteCnt/((uint64_t)object->txDmaIcnt.icnt0*(uint64_t)object->txDmaIcnt.icnt1*(uint64_t)object->txDmaIcnt.icnt2)));
                             if(tempIcntX < MCASP_ICNT2_MAX)
                             {
@@ -1771,7 +1838,7 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
 
                             break;
                         }
-                        
+
                         case MCASP_AUDBUFF_FORMAT_MULTISER_MULTISLOT_SEMI_INTERLEAVED_2:
                         {
                             /* For semi-interleaved type 2: data is organized by serializer groups */
@@ -1786,7 +1853,7 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                                     break;
                                 }
-                                object->txDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                                object->txDmaIcnt.icnt0   = txWordByteCount;
                                 object->txDmaIcnt.icnt1   = (uint16_t)waterLevel;
                                 object->txDmaIcnt.icnt2   = (uint16_t)((uint32_t)object->XmtObj.serCount / (uint32_t)waterLevel);
                                 tempIcntX   = (uint32_t)frameCount * (uint32_t)object->XmtObj.slotCount;
@@ -1800,17 +1867,17 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                                 }
 
-                                object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)WORD_BYTE_COUNT);
-                                object->txDmaIcnt.dim2    = (int32_t)((int32_t)waterLevel * (int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)WORD_BYTE_COUNT);
-                                object->txDmaIcnt.dim3    = (int32_t)WORD_BYTE_COUNT;
+                                object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)txWordByteCount);
+                                object->txDmaIcnt.dim2    = (int32_t)((int32_t)waterLevel * (int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)txWordByteCount);
+                                object->txDmaIcnt.dim3    = (int32_t)txWordByteCount;
                                 object->txDmaIcnt.trigType = (uint8_t)CSL_UDMAP_TR_FLAGS_TRIGGER_TYPE_ICNT2_DEC;
                                 break;
                             }
 
-                            object->txDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->txDmaIcnt.icnt0   = txWordByteCount;
                             object->txDmaIcnt.icnt1   = (uint16_t)(object->XmtObj.serCount);
                             object->txDmaIcnt.icnt2   = (uint16_t)((((uint32_t)waterLevel / (uint32_t)object->txDmaIcnt.icnt1) == 0U) ? 1U : ((uint32_t)waterLevel / (uint32_t)object->txDmaIcnt.icnt1));
-                            
+
                             tempIcntX   = (uint32_t)((uint32_t)(txnByteCnt /((uint64_t)object->txDmaIcnt.icnt0*(uint64_t)object->txDmaIcnt.icnt1*(uint64_t)object->txDmaIcnt.icnt2)));
                             if(tempIcntX < MCASP_ICNT2_MAX)
                             {
@@ -1822,9 +1889,9 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                             }
 
-                            object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)WORD_BYTE_COUNT);
-                            object->txDmaIcnt.dim2    = (int32_t)WORD_BYTE_COUNT;
-                            object->txDmaIcnt.dim3    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)(object->txDmaIcnt.icnt2));
+                            object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->XmtObj.slotCount * (int32_t)txWordByteCount);
+                            object->txDmaIcnt.dim2    = (int32_t)txWordByteCount;
+                            object->txDmaIcnt.dim3    = (int32_t)((int32_t)txWordByteCount * (int32_t)(object->txDmaIcnt.icnt2));
 
                             break;
                         }
@@ -1845,7 +1912,7 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                                     break;
                                 }
-                                object->txDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                                object->txDmaIcnt.icnt0   = txWordByteCount;
                                 object->txDmaIcnt.icnt1   = (uint16_t)waterLevel;
                                 object->txDmaIcnt.icnt2   = (uint16_t)(txFrameWords / (uint32_t)waterLevel);
                                 tempIcntX   = frameCount;
@@ -1859,14 +1926,14 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                                 }
 
-                                object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)WORD_BYTE_COUNT);
-                                object->txDmaIcnt.dim2    = (int32_t)((int32_t)waterLevel * (int32_t)frameCount * (int32_t)WORD_BYTE_COUNT);
-                                object->txDmaIcnt.dim3    = (int32_t)WORD_BYTE_COUNT;
+                                object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)txWordByteCount);
+                                object->txDmaIcnt.dim2    = (int32_t)((int32_t)waterLevel * (int32_t)frameCount * (int32_t)txWordByteCount);
+                                object->txDmaIcnt.dim3    = (int32_t)txWordByteCount;
                                 object->txDmaIcnt.trigType = (uint8_t)CSL_UDMAP_TR_FLAGS_TRIGGER_TYPE_ICNT2_DEC;
                                 break;
                             }
 
-                            object->txDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->txDmaIcnt.icnt0   = txWordByteCount;
                             object->txDmaIcnt.icnt1   = (uint16_t)(object->XmtObj.serCount * object->XmtObj.slotCount);
                             object->txDmaIcnt.icnt2   = (uint16_t)((((uint32_t)waterLevel / (uint32_t)(object->txDmaIcnt.icnt1)) == 0U) ? 1U : ((uint32_t)waterLevel / (uint32_t)(object->txDmaIcnt.icnt1)));
                             tempIcntX   = (uint32_t)((uint32_t)(txnByteCnt /((uint64_t)object->txDmaIcnt.icnt0*(uint64_t)object->txDmaIcnt.icnt1*(uint64_t)object->txDmaIcnt.icnt2)));
@@ -1880,9 +1947,9 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                             }
                             
-                            object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)WORD_BYTE_COUNT);
-                            object->txDmaIcnt.dim2    = (int32_t)WORD_BYTE_COUNT;
-                            object->txDmaIcnt.dim3    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)(object->txDmaIcnt.icnt2));
+                            object->txDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)txWordByteCount);
+                            object->txDmaIcnt.dim2    = (int32_t)txWordByteCount;
+                            object->txDmaIcnt.dim3    = (int32_t)((int32_t)txWordByteCount * (int32_t)(object->txDmaIcnt.icnt2));
 
                             break;
                         }
@@ -1911,14 +1978,14 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                         break;
                     }
 
-                    if((object->RcvObj.txnLoopjob.count*WORD_BYTE_COUNT) != txnByteCnt)
+                    if((object->RcvObj.txnLoopjob.count*rxWordByteCount) != txnByteCnt)
                     {
                         DebugP_logError("Keep the transaction count same as loopjob count \r\n");
                         status = SystemP_FAILURE;
                         break;
                     }
 
-                    if((attrs->rxFifoWaterLevel != 0U) && ((byteCnt % (WORD_BYTE_COUNT * attrs->rxFifoWaterLevel)) != 0U))
+                    if((attrs->rxFifoWaterLevel != 0U) && ((byteCnt % (rxWordByteCount * attrs->rxFifoWaterLevel)) != 0U))
                     {
                         DebugP_logError("Keep the transaction count multiple of fifo water level \r\n");
                         status = SystemP_FAILURE;
@@ -1938,7 +2005,7 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
 
                     if(object->rxDmaIcnt.initDone != MCASP_TXN_COUNT_OVERRIDE)
                     {
-                        if((object->RcvObj.txnLoopjob.count*WORD_BYTE_COUNT) != txnByteCnt)
+                        if((object->RcvObj.txnLoopjob.count*rxWordByteCount) != txnByteCnt)
                         {
                             DebugP_logError("Keep the transaction count same as loopjob count \r\n");
                             status = SystemP_FAILURE;
@@ -1947,10 +2014,10 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                     }
                     else
                     {
-                        object->RcvObj.txnLoopjob.count = byteCnt/(WORD_BYTE_COUNT);
+                        object->RcvObj.txnLoopjob.count = byteCnt/(rxWordByteCount);
                     }
 
-                    if((byteCnt % (WORD_BYTE_COUNT * waterLevel)) != 0U)
+                    if((byteCnt % (rxWordByteCount * waterLevel)) != 0U)
                     {
                         DebugP_logError("Keep the transaction count multiple of fifo water level \r\n");
                         status = SystemP_FAILURE;
@@ -1975,10 +2042,10 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                              *   icnt1*icnt2 should equal waterLevel to ensure proper DMA synchronization
                              *   with McASP FIFO thresholds for optimal audio streaming performance
                              */
-                            object->rxDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->rxDmaIcnt.icnt0   = rxWordByteCount;
                             object->rxDmaIcnt.icnt1   = (uint16_t)waterLevel;
                             object->rxDmaIcnt.icnt2   = (uint16_t)((uint32_t)waterLevel / (uint32_t)(object->rxDmaIcnt.icnt1));  /* Always equals 1 */
-                            
+
                             tempIcntX   = (uint32_t)((uint32_t)txnByteCnt / ((uint64_t)object->rxDmaIcnt.icnt0 * (uint64_t)object->rxDmaIcnt.icnt1 * (uint64_t)object->rxDmaIcnt.icnt2));
                             if(tempIcntX < MCASP_ICNT2_MAX)
                             {
@@ -1990,9 +2057,9 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                             }
 
-                            object->rxDmaIcnt.dim1    = (int32_t)WORD_BYTE_COUNT;
-                            object->rxDmaIcnt.dim2    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)object->rxDmaIcnt.icnt1);
-                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)object->rxDmaIcnt.icnt1 * (int32_t)object->rxDmaIcnt.icnt2);
+                            object->rxDmaIcnt.dim1    = (int32_t)rxWordByteCount;
+                            object->rxDmaIcnt.dim2    = (int32_t)((int32_t)rxWordByteCount * (int32_t)object->rxDmaIcnt.icnt1);
+                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)rxWordByteCount * (int32_t)object->rxDmaIcnt.icnt1 * (int32_t)object->rxDmaIcnt.icnt2);
 
                             break;
                         }
@@ -2000,10 +2067,10 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                         case MCASP_AUDBUFF_FORMAT_MULTISER_MULTISLOT_SEMI_INTERLEAVED_2:
                         {
                             /* For semi-interleaved type 2: data is organized by serializer groups */
-                            object->rxDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->rxDmaIcnt.icnt0   = rxWordByteCount;
                             object->rxDmaIcnt.icnt1   = (uint16_t)(object->RcvObj.serCount);
                             object->rxDmaIcnt.icnt2   = (uint16_t)((((uint32_t)waterLevel / (uint32_t)object->rxDmaIcnt.icnt1) == 0U) ? 1U : ((uint32_t)waterLevel / (uint32_t)object->rxDmaIcnt.icnt1));
-                            
+
                             tempIcntX   = (uint32_t)((uint32_t)txnByteCnt/((uint64_t)object->rxDmaIcnt.icnt0*(uint64_t)object->rxDmaIcnt.icnt1*(uint64_t)object->rxDmaIcnt.icnt2));
                             if(tempIcntX < MCASP_ICNT2_MAX)
                             {
@@ -2015,9 +2082,9 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                             }
 
-                            object->rxDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->RcvObj.slotCount * (int32_t)WORD_BYTE_COUNT);
-                            object->rxDmaIcnt.dim2    = (int32_t)WORD_BYTE_COUNT;
-                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)(object->rxDmaIcnt.icnt2));
+                            object->rxDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)object->RcvObj.slotCount * (int32_t)rxWordByteCount);
+                            object->rxDmaIcnt.dim2    = (int32_t)rxWordByteCount;
+                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)rxWordByteCount * (int32_t)(object->rxDmaIcnt.icnt2));
 
                             break;
                         }
@@ -2025,7 +2092,7 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                         case MCASP_AUDBUFF_FORMAT_1SER_MULTISLOT_NON_INTERLEAVED:
                         case MCASP_AUDBUFF_FORMAT_MULTISER_MULTISLOT_NON_INTERLEAVED:
                         {
-                            object->rxDmaIcnt.icnt0   = WORD_BYTE_COUNT;
+                            object->rxDmaIcnt.icnt0   = rxWordByteCount;
                             object->rxDmaIcnt.icnt1   = (uint16_t)(object->RcvObj.serCount * object->RcvObj.slotCount);
                             object->rxDmaIcnt.icnt2   = (uint16_t)(((uint32_t)waterLevel / (uint32_t)(object->rxDmaIcnt.icnt1)) == 0U ? 1U : ((uint32_t)waterLevel / (uint32_t)(object->rxDmaIcnt.icnt1)));
                             tempIcntX   = (uint32_t)((uint32_t)txnByteCnt/((uint64_t)object->rxDmaIcnt.icnt0*(uint64_t)object->rxDmaIcnt.icnt1*(uint64_t)object->rxDmaIcnt.icnt2));
@@ -2039,9 +2106,9 @@ int32_t MCASP_prepareDmaIcnts(MCASP_Handle handle, uint64_t byteCnt, uint8_t isT
                                     status = SystemP_FAILURE;
                             }
 
-                            object->rxDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)WORD_BYTE_COUNT);
-                            object->rxDmaIcnt.dim2    = (int32_t)WORD_BYTE_COUNT;
-                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)WORD_BYTE_COUNT * (int32_t)(object->rxDmaIcnt.icnt2));
+                            object->rxDmaIcnt.dim1    = (int32_t)((int32_t)frameCount * (int32_t)rxWordByteCount);
+                            object->rxDmaIcnt.dim2    = (int32_t)rxWordByteCount;
+                            object->rxDmaIcnt.dim3    = (int32_t)((int32_t)rxWordByteCount * (int32_t)(object->rxDmaIcnt.icnt2));
 
                             break;
                         }
@@ -2070,6 +2137,7 @@ void MCASP_getTxDmaProgress(MCASP_Config *config,
                             uint32_t *pPacketCnt)
 {
     MCASP_Object       *obj      = config->object;
+    uint32_t            txWordByteCount = MCASP_getTxWordByteCount(config->attrs);
     Udma_ChHandle       txCh     = (Udma_ChHandle)obj->dmaChCfg->txChHandle;
     MCASP_Transaction **cbParams = (MCASP_Transaction **)obj->dmaChCfg->txCbParams;
     Udma_ChStats        stats    = { 0U };
@@ -2093,13 +2161,13 @@ void MCASP_getTxDmaProgress(MCASP_Config *config,
      * Walk those slots and sum bytes for both user and loopjob TRs.
      */
     {
-        uint32_t loopjobBytes = (uint32_t)obj->XmtObj.txnLoopjob.count * WORD_BYTE_COUNT;
+        uint32_t loopjobBytes = (uint32_t)obj->XmtObj.txnLoopjob.count * txWordByteCount;
         for (i = 0U; i < stats.packetCnt; i++)
         {
             slot = (obj->lastPlayed + 1U + i) % MCASP_TX_DMA_TR_COUNT;
             if (cbParams[slot] != NULL)
             {
-                *pProcessedBytes += (uint32_t)(cbParams[slot]->count) * WORD_BYTE_COUNT;
+                *pProcessedBytes += (uint32_t)(cbParams[slot]->count) * txWordByteCount;
             }
             else
             {
@@ -2118,13 +2186,13 @@ void MCASP_getTxDmaProgress(MCASP_Config *config,
     {
         uint32_t completedTrBytes = (uint32_t)stats.packetCnt *
                                     (uint32_t)obj->XmtObj.txnLoopjob.count *
-                                    WORD_BYTE_COUNT;
+                                    txWordByteCount;
 
         const MCASP_Attrs   *attrs   = config->attrs;
         const CSL_McaspRegs *pReg    = (const CSL_McaspRegs *)attrs->baseAddr;
         uint32_t             afifoWords = CSL_REG32_RD(&pReg->WFIFOSTS) &
                                           CSL_AFIFO_WFIFOSTS_WLVL_MASK;
-        uint32_t             afifoBytes = afifoWords * WORD_BYTE_COUNT;
+        uint32_t             afifoBytes = afifoWords * txWordByteCount;
 
         if (stats.completedByteCnt >= (completedTrBytes + afifoBytes))
         {

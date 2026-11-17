@@ -873,8 +873,12 @@ int32_t Sciclient_ProcessPmMessage(const uint32_t reqFlags, void *tx_msg)
                     }
                 }
                 else
-#endif
+                {
                     ret = get_device_handler((uint32_t*)tx_msg);
+                }
+#else
+                ret = get_device_handler((uint32_t*)tx_msg);
+#endif
             }
             break;
 #ifdef CONFIG_GET_DEVICE_MULTIPLE

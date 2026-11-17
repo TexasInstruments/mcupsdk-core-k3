@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025, Texas Instruments Incorporated
+ * Copyright (c) 2023-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -193,7 +193,7 @@ typedef struct {
 /* ========================================================================== */
 
 static int32_t board_config_pm_handler(uint32_t *msg_recv);
-__attribute__((optnone)) static uint16_t boardcfgRmFindCertSize(uint32_t *msg);
+__attribute__((optnone)) static uint16_t boardcfgRmFindCertSize(uint32_t *msg_recv);
 static int32_t boardcfg_RmAdjustReq(uint32_t *msg, uint16_t adjSize);
 static int32_t Sciclient_pmSetMsgProxy(uint32_t *msg_recv, uint32_t reqFlags,
                                       uint8_t procId);

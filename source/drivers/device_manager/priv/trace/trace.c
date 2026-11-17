@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021, Texas Instruments Incorporated
+ * Copyright (c) 2021-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -121,9 +121,9 @@ static void trace_print_internal(uint8_t level, const uint8_t *fmt, sbool raise_
     }
 }
 
-void trace_print(u8 level, const u8 *fmt)
+void trace_print(u8 trace_level, const u8 *fmt)
 {
-    trace_print_internal(level, fmt, STRUE);
+    trace_print_internal(trace_level, fmt, STRUE);
 }
 
 static void trace_print_arg_internal(uint8_t level, const uint8_t *fmt, uint32_t arg, sbool raise_priv)
@@ -142,9 +142,9 @@ static void trace_print_arg_internal(uint8_t level, const uint8_t *fmt, uint32_t
     }
 }
 
-void trace_print_arg(u8 level, const u8 *fmt, u32 arg)
+void trace_print_arg(u8 trace_level, const u8 *fmt, u32 arg)
 {
-    trace_print_arg_internal(level, fmt, arg, STRUE);
+    trace_print_arg_internal(trace_level, fmt, arg, STRUE);
 }
 
 static int32_t trace_print_output_char_internal(uint8_t ch, sbool raise_priv)

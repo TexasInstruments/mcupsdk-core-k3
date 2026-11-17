@@ -6,7 +6,7 @@
  *
  *  \par
  *  ============================================================================
- *  @n   (C) Copyright 2017-2019, Texas Instruments, Inc.
+ *  @n   (C) Copyright 2017-2026, Texas Instruments, Inc.
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -182,7 +182,7 @@ void CSL_secProxyAccessTarget( CSL_SecProxyCfg *pSecProxyCfg, uint32_t threadNum
     }
 }
 
-int32_t CSL_secProxyGetThreadStatus( const CSL_SecProxyCfg *pSecProxyCfg, uint32_t threadNum, CSL_SecProxyThreadStatus *pThreadStatus )
+int32_t CSL_secProxyGetThreadStatus( const CSL_SecProxyCfg *pSecProxyCfg, uint32_t threadNum, CSL_SecProxyThreadStatus *pStatus )
 {
     int32_t retVal = 0;
 
@@ -191,10 +191,10 @@ int32_t CSL_secProxyGetThreadStatus( const CSL_SecProxyCfg *pSecProxyCfg, uint32
         uint32_t regVal;
 
         regVal = CSL_REG32_RD( &pSecProxyCfg->pSecProxyRtRegs->THREAD[threadNum].STATUS );
-        pThreadStatus->error     = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_ERROR );
-        pThreadStatus->curMsgCnt = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_CUR_CNT );
-        pThreadStatus->dir       = CSL_SEC_PROXY_THREAD_STATUS_UNAVAILABLE;
-        pThreadStatus->maxMsgCnt = CSL_SEC_PROXY_THREAD_STATUS_UNAVAILABLE;
+        pStatus->error     = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_ERROR );
+        pStatus->curMsgCnt = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_CUR_CNT );
+        pStatus->dir       = CSL_SEC_PROXY_THREAD_STATUS_UNAVAILABLE;
+        pStatus->maxMsgCnt = CSL_SEC_PROXY_THREAD_STATUS_UNAVAILABLE;
         /*---------------------------------------------------------------------
          *  Thread status direction and max count features are only available
          *  in secure proxy IP rev 1.0.7.x and later. Also check to make sure
@@ -203,15 +203,15 @@ int32_t CSL_secProxyGetThreadStatus( const CSL_SecProxyCfg *pSecProxyCfg, uint32
 #if defined(CSL_SEC_PROXY_RT_THREAD_STATUS_DIR_MASK) && defined(CSL_SEC_PROXY_RT_THREAD_STATUS_MAX_CNT_MASK)
         if( CSL_secProxyIpfeatEncodePidVal( CSL_secProxyGetRevision(pSecProxyCfg) ) >= CSL_secProxyIpfeatEncodeRevVals( (uint32_t)1U, (uint32_t)0U, (uint32_t)7U) )
         {
-            pThreadStatus->dir = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_DIR );
-            if( pThreadStatus->dir == (uint32_t)0U )
+            pStatus->dir = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_DIR );
+            if( pStatus->dir == (uint32_t)0U )
             {
                 /* maxMsgCnt is valid only when dir == 0 */
-                pThreadStatus->maxMsgCnt = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_MAX_CNT );
+                pStatus->maxMsgCnt = CSL_FEXT( regVal, SEC_PROXY_RT_THREAD_STATUS_MAX_CNT );
             }
             else
             {
-                pThreadStatus->maxMsgCnt = 0;
+                pStatus->maxMsgCnt = 0;
             }
         }
 #endif

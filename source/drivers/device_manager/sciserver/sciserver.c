@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025, Texas Instruments Incorporated
+ * Copyright (c) 2020-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -99,7 +99,7 @@ typedef struct {
 static int32_t Sciserver_MsgVerifyHost(uint32_t *msg, uint8_t known_host);
 static int32_t Sciserver_UserProcessMsg(uint32_t *msg_recv,
                                         int32_t *pRespMsgSize,
-                                        uint8_t hw_host);
+                                        uint8_t hw_host_id);
 
 static int32_t Sciserver_TisciMsgResponse(uint8_t   response_host,
                                    uint32_t  *response,

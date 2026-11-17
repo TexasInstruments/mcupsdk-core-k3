@@ -88,7 +88,7 @@ void Sciserver_tirtosUserMsgTask(void* arg0);
 
 static int32_t Sciserver_tirtosInitHwis(void);
 static int32_t Sciserver_tirtosInitSemaphores(void);
-static int32_t Sciserver_tirtosInitUserTasks(Sciserver_TirtosCfgPrms_t *pPrms);
+static int32_t Sciserver_tirtosInitUserTasks(Sciserver_TirtosCfgPrms_t *sciserverCfg);
 
 /* ========================================================================== */
 /*                            Global Variables                                */
@@ -110,12 +110,12 @@ TaskP_Params gSciserverUserTaskParams[SCISERVER_TASK_MAX_CNT];
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
-int32_t Sciserver_tirtosInit(Sciserver_TirtosCfgPrms_t *pAppPrms)
+int32_t Sciserver_tirtosInit(Sciserver_TirtosCfgPrms_t *pPrms)
 {
     Sciserver_CfgPrms_t prms;
     int32_t ret = CSL_PASS;
 
-    if (pAppPrms == NULL)
+    if (pPrms == NULL)
     {
         ret = CSL_EBADARGS;
     }
@@ -139,7 +139,7 @@ int32_t Sciserver_tirtosInit(Sciserver_TirtosCfgPrms_t *pAppPrms)
 
     /* user task initialization */
     if (ret == CSL_PASS) {
-        ret = Sciserver_tirtosInitUserTasks(pAppPrms);
+        ret = Sciserver_tirtosInitUserTasks(pPrms);
     }
 
 #if defined(CONFIG_DM2TIFS_INTERRUPT_MODE)

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2024, Texas Instruments Incorporated
+ * Copyright (c) 2018-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -899,7 +899,7 @@ int32_t Sciclient_copyLPMFSStubToLocalMem(void);
  *
  * \return None
  */
-void Sciclient_initLPMSusResHook(LPMSuspendHook suspend_hook, LPMResumeHook resume_hook);
+void Sciclient_initLPMSusResHook(LPMSuspendHook suspendHook, LPMResumeHook resumeHook);
 
 /**
  * \brief API to suspend the application that is running along with DM

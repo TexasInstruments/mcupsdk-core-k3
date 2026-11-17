@@ -26,15 +26,15 @@ XLIB supported by C7X
 
    * - Library
      - Description
-   * - AUDIOLIB
+   * - `AUDIOLIB <../../audiolib_docs/user_guide/index.html>`__
      - AUDIOLIB is a software library implementing low-level Audio related Digital Signal Processing (DSP) functions using the C7x ISA.
-   * - DSPLIB
+   * - `DSPLIB <../../dsplib_docs/user_guide/index.html>`__
      - DSPLIB is a software library implementing low-level Digital Signal Processing (DSP) functions using the C7x ISA.
-   * - FFTLIB
+   * - `FFTLIB <../../fftlib_docs/user_guide/index.html>`__
      - FFTLIB implements low-level Fast Fourier Transform (FFT) functions using the MMA and C7x ISA.
-   * - MATHLIB
+   * - `MATHLIB <../../mathlib_docs/user_guide/index.html>`__
      - MATHLIB implements various math operators such as trigonometric, power, exponent, utilizing C7x ISA.
-   * - VXLIB
+   * - `VXLIB <../../vxlib_docs/user_guide/index.html>`__
      - VXLIB implements low-level image processing functions using the C7x ISA.
-   * - TISP
+   * - `TISP <../../tisp_docs/user_guide/index.html>`__
      - TISP (TI Signal Processing) abstracts the software and hardware complexity of programming the C7x.

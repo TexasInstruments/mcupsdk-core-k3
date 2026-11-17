@@ -1277,9 +1277,19 @@ int32_t Sciclient_boardCfgParseHeader (
      */
     if (CSL_PASS == ret)
     {
-        if (memcmp(pX509Table->magic_word,
-            gcSciclientDirectExtBootX509MagicWord,
-            sizeof(gcSciclientDirectExtBootX509MagicWord)) == 0)
+        uint32_t k = 0U;
+        uint32_t magicMismatch = 0U;
+
+        /* Compare the fixed length binary magic word byte by byte */
+        for (k = 0U; k < SCICLIENT_DIRECT_EXTBOOT_X509_MAGIC_WORD_LEN; k++)
+        {
+            if (pX509Table->magic_word[k] != gcSciclientDirectExtBootX509MagicWord[k])
+            {
+                magicMismatch = 1U;
+            }
+        }
+
+        if (magicMismatch == 0U)
         {
             ret = CSL_PASS;
         }

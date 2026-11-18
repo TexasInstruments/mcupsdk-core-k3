@@ -115,6 +115,14 @@ See also [FreeRTOS](../os/freertos.md), [NO RTOS](../os/nortos.md) for list of u
 - On C75,
   - The C75 CPU supports 64 interrupts.
   - The CLEC event ID can be mapped to any of C75 interrupts.
+  - The C75 interrupt number is allocated from a pool of interrupt numbers 1 to 63 (0 is reserved).
+    The interrupt number passed in `HwiP_Params.intNum` is used if it is free,
+    otherwise the lowest free number is used.
+  - `HwiP_construct` updates `HwiP_Params.intNum` with the interrupt number that was actually allocated.
+    Use this updated value with `HwiP_enableInt`, `HwiP_disableInt`, `HwiP_clearInt` and `HwiP_post`.
+    It differs from the requested number only when that number was already in use.
+  - `HwiP_construct` returns `SystemP_FAILURE` if no free interrupt number is left in the pool.
+  - The interrupt number is returned to the pool by `HwiP_destruct`.
   - If you are configuring software interrupt, then set eventId to HWIP_INVALID_EVENT_ID.
   - While mapping CLEC event ID to interrupt number, refer the below table and avoid overlapping interrupts.
     Module    | Interrupt number used    |
@@ -143,6 +151,14 @@ See also [FreeRTOS](../os/freertos.md), [NO RTOS](../os/nortos.md) for list of u
 - On C75,
   - The C75 CPU supports 64 interrupts.
   - The CLEC event ID can be mapped to any of C75 interrupts.
+  - The C75 interrupt number is allocated from a pool of interrupt numbers 1 to 63 (0 is reserved).
+    The interrupt number passed in `HwiP_Params.intNum` is used if it is free,
+    otherwise the lowest free number is used.
+  - `HwiP_construct` updates `HwiP_Params.intNum` with the interrupt number that was actually allocated.
+    Use this updated value with `HwiP_enableInt`, `HwiP_disableInt`, `HwiP_clearInt` and `HwiP_post`.
+    It differs from the requested number only when that number was already in use.
+  - `HwiP_construct` returns `SystemP_FAILURE` if no free interrupt number is left in the pool.
+  - The interrupt number is returned to the pool by `HwiP_destruct`.
   - If you are configuring software interrupt, then set eventId to HWIP_INVALID_EVENT_ID.
   - While mapping CLEC event ID to interrupt number, refer the below table and avoid overlapping interrupts.
     Module    | Interrupt number used    |

@@ -44,6 +44,8 @@
 #include "HwiP_c75.h"
 #include <drivers/hw_include/cslr_soc.h>
 #include <kernel/nortos/dpl/c75/csl_clec.h>
+#include <kernel/dpl/SemaphoreP.h>
+#include <kernel/dpl/DebugP.h>
 #include <c75_clec_base_address.h>
 
 /* Object__sizingError */
@@ -66,6 +68,18 @@ extern  char _stack[0x10001];
 #define  HWIP_USE_DEFAULT_PRIORITY   (~((uint8_t)0))
 #define DPL_C7X_CONFIGNUM_HWI      (64U)
 #define KEEP_LOOPING               (1U)
+
+/* CLEC routes an SoC event to one of C7x interrupt numbers 1..63 (0 is reserved).
+ * The numbers are handed out at run time from this pool.
+ */
+#define HWIP_CLEC_POOL_FIRST_INT   (1U)
+#define HWIP_CLEC_POOL_LAST_INT    (63U)
+
+/* bit n set => C7x interrupt number n is in use */
+static uint64_t gHwiPClecPoolUsed = 0U;
+/* serializes pool search + CLEC programming between tasks */
+static SemaphoreP_Object gHwiPClecPoolSem;
+static bool gHwiPClecPoolSemReady = false;
 
 #if Hwi_bootToNonSecure__D
 extern void Hwi_switchToNS(void);
@@ -674,7 +688,128 @@ void HwiP_Params_init(HwiP_Params *params)
     params->isPulse = 1;
 }
 
-int32_t HwiP_configClec(uint16_t eventId, uint32_t intNum, uint8_t isPulse)
+/*
+ * Pool lock. Tasks serialize on a semaphore; before the scheduler runs (or in
+ * ISR context, or if HwiP_init() has not been called) an interrupt disable
+ * critical section is used since the semaphore cannot be pended on.
+ */
+static uintptr_t Hwi_clecPoolLock(bool *isSemTaken)
+{
+    uintptr_t key = 0U;
+
+    *isSemTaken = false;
+    if ((HwiP_isSchedulerRunning() != 0U) && (HwiP_inISR() == 0U))
+    {
+        if (gHwiPClecPoolSemReady == false)
+        {
+            /* The kernel is not up when HwiP_init() runs, so create the lock on first use.
+             * The mutex is built from the static storage in gHwiPClecPoolSem, so creation does not
+             * allocate or block and is safe inside the interrupt-disable section. That section
+             * also keeps two tasks from both creating it. C7x DPL runs on a single core.
+             */
+            key = HwiP_disable();
+            if ((gHwiPClecPoolSemReady == false) &&
+                (SemaphoreP_constructMutex(&gHwiPClecPoolSem) == SystemP_SUCCESS))
+            {
+                gHwiPClecPoolSemReady = true;
+            }
+            HwiP_restore(key);
+        }
+
+        if ((gHwiPClecPoolSemReady == true) &&
+            (SemaphoreP_pend(&gHwiPClecPoolSem, SystemP_WAIT_FOREVER) == SystemP_SUCCESS))
+        {
+            *isSemTaken = true;
+        }
+    }
+
+    if (*isSemTaken == false)
+    {
+        key = HwiP_disable();
+    }
+
+    return key;
+}
+
+static void Hwi_clecPoolUnlock(bool isSemTaken, uintptr_t key)
+{
+    if (isSemTaken == true)
+    {
+        SemaphoreP_post(&gHwiPClecPoolSem);
+    }
+    else
+    {
+        HwiP_restore(key);
+    }
+}
+
+static bool Hwi_clecIsIntFree(uint32_t intNum)
+{
+    return (((gHwiPClecPoolUsed & (1UL << intNum)) == 0UL) &&
+            (Hwi_Module_state.dispatchTable[intNum] == NULL));
+}
+
+/*
+ * Pick a free C7x interrupt number in 1..63. The number the caller asked for is
+ * used if it is free, otherwise the lowest free number is used.
+ * Must be called with the pool lock held.
+ */
+static int32_t Hwi_clecAllocInt(uint32_t requestedInt, uint32_t *allocInt)
+{
+    int32_t  status = SystemP_FAILURE;
+    uint32_t i;
+
+    if ((requestedInt >= HWIP_CLEC_POOL_FIRST_INT) &&
+        (requestedInt <= HWIP_CLEC_POOL_LAST_INT) &&
+        (Hwi_clecIsIntFree(requestedInt) == true))
+    {
+        *allocInt = requestedInt;
+        status = SystemP_SUCCESS;
+    }
+    else
+    {
+        for (i = HWIP_CLEC_POOL_FIRST_INT; i <= HWIP_CLEC_POOL_LAST_INT; i++)
+        {
+            if (Hwi_clecIsIntFree(i) == true)
+            {
+                *allocInt = i;
+                status = SystemP_SUCCESS;
+                break;
+            }
+        }
+    }
+
+    if (status == SystemP_SUCCESS)
+    {
+        gHwiPClecPoolUsed |= (1UL << *allocInt);
+    }
+
+    return status;
+}
+
+/* Return a number taken by HwiP_configClec() to the pool. */
+void HwiP_releaseClecInt(uint32_t intNum)
+{
+    bool      isSemTaken;
+    uintptr_t key;
+
+    if ((intNum >= HWIP_CLEC_POOL_FIRST_INT) && (intNum <= HWIP_CLEC_POOL_LAST_INT))
+    {
+        key = Hwi_clecPoolLock(&isSemTaken);
+        gHwiPClecPoolUsed &= ~(1UL << intNum);
+        Hwi_clecPoolUnlock(isSemTaken, key);
+    }
+}
+
+/*
+ * Route CLEC event 'eventId' to a free C7x interrupt number from the pool 1..63.
+ *
+ * *intNum is the number the caller asked for; on success it holds the number that
+ * was actually allocated, which differs if the requested one is taken. The caller
+ * must use the returned number for all later HwiP_*Int() calls.
+ * If eventId is HWIP_INVALID_EVENT_ID the CLEC is not used and *intNum is untouched.
+ */
+int32_t HwiP_configClec(uint16_t eventId, uint32_t *intNum, uint8_t isPulse)
 {
     int32_t status = SystemP_SUCCESS;
     uint32_t level;
@@ -682,37 +817,73 @@ int32_t HwiP_configClec(uint16_t eventId, uint32_t intNum, uint8_t isPulse)
     if(eventId != HWIP_INVALID_EVENT_ID)
     {
         CSL_ClecEventConfig   cfgClec;
+        CSL_CLEC_EVTRegs     *clecBaseAddr;
+        uint32_t              reqIntNum = *intNum;
+        uint32_t              allocIntNum = 0U;
+        bool                  isSemTaken;
+        uintptr_t             key;
+
 #if (CSL_C7X256V_CLEC_MAIN_CNT == 1U)
-        CSL_CLEC_EVTRegs     *clecBaseAddr = (CSL_CLEC_EVTRegs*)CSL_C7X256V0_CLEC_BASE;
-#elif (CSL_C7X256V_CLEC_MAIN_CNT > 1U)
-        CSL_CLEC_EVTRegs     *clecBaseAddr = Hwip_getClecBaseAddr();
+        clecBaseAddr = (CSL_CLEC_EVTRegs*)CSL_C7X256V0_CLEC_BASE;
+#else
+        clecBaseAddr = Hwip_getClecBaseAddr();
         if (clecBaseAddr == (CSL_CLEC_EVTRegs*) NULL)
         {
             status = SystemP_FAILURE;
         }
+#endif
+        if ((SystemP_SUCCESS == status) && (reqIntNum >= Hwi_NUM_INTERRUPTS))
+        {
+            status = SystemP_FAILURE;
+        }
+
         if (SystemP_SUCCESS == status)
         {
-#endif
-            /* Configure CLEC */
-            cfgClec.secureClaimEnable = FALSE;
-            cfgClec.evtSendEnable     = TRUE;
-            cfgClec.rtMap             = CSL_CLEC_RTMAP_CPU_ALL;
-            cfgClec.extEvtNum         = 0;
-            cfgClec.c7xEvtNum         = intNum;
-            CSL_clecClearEvent(clecBaseAddr, eventId);
-            if (isPulse==1U)
+            key = Hwi_clecPoolLock(&isSemTaken);
+
+            if (Hwi_clecAllocInt(reqIntNum, &allocIntNum) != SystemP_SUCCESS)
             {
-                level=0U;
+                /* all of 1..63 are in use */
+                status = SystemP_FAILURE;
             }
             else
             {
-                level=1U;
+                /* Configure CLEC */
+                cfgClec.secureClaimEnable = FALSE;
+                cfgClec.evtSendEnable     = TRUE;
+                cfgClec.rtMap             = CSL_CLEC_RTMAP_CPU_ALL;
+                cfgClec.extEvtNum         = 0;
+                cfgClec.c7xEvtNum         = allocIntNum;
+                CSL_clecClearEvent(clecBaseAddr, eventId);
+                if (isPulse==1U)
+                {
+                    level=0U;
+                }
+                else
+                {
+                    level=1U;
+                }
+                CSL_clecConfigEventLevel(clecBaseAddr, eventId, level); /* configure interrupt as pulse/level */
+                status = CSL_clecConfigEvent(clecBaseAddr, eventId, &cfgClec);
+
+                if (status != SystemP_SUCCESS)
+                {
+                    gHwiPClecPoolUsed &= ~(1UL << allocIntNum);
+                }
             }
-            CSL_clecConfigEventLevel(clecBaseAddr, eventId, level); /* configure interrupt as pulse/level */
-            status = CSL_clecConfigEvent(clecBaseAddr, eventId, &cfgClec);
-#if (CSL_C7X256V_CLEC_MAIN_CNT > 1U)
+
+            Hwi_clecPoolUnlock(isSemTaken, key);
         }
-#endif
+
+        if (SystemP_SUCCESS == status)
+        {
+            *intNum = allocIntNum;
+        }
+        else
+        {
+            DebugP_logError("[HWI] No free C7x interrupt (1..63) to route CLEC event %d (requested %d)\r\n",
+                            eventId, reqIntNum);
+        }
     }
 
     return status;

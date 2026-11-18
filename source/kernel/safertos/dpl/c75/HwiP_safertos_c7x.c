@@ -113,6 +113,8 @@ int32_t HwiP_construct(HwiP_Object *object, HwiP_Params *params)
     uintptr_t         key;
     HwiP_safertos      *hwiPool;
     uint32_t          maxHwi;
+    uint32_t          intNum;
+    bool              isClecAllocFailed = false;
     int32_t status;
     int iStat;
 
@@ -155,9 +157,21 @@ int32_t HwiP_construct(HwiP_Object *object, HwiP_Params *params)
 
     if (handle != NULL_PTR)
     {
-        status =  HwiP_configClec(params->eventId, params->intNum, params->isPulse);
+        /* intNum is the number asked for, CLEC pool hands back the one actually used */
+        intNum = params->intNum;
+        status =  HwiP_configClec(params->eventId, &intNum, params->isPulse);
 
-        if(status == SystemP_SUCCESS)
+        if(status != SystemP_SUCCESS)
+        {
+            /* no free interrupt number, give the pool slot back */
+            key = HwiP_disable();
+            handle->used = false;
+            gOsalHwiAllocCnt--;
+            HwiP_restore(key);
+            handle = (HwiP_safertos *) NULL_PTR;
+            isClecAllocFailed = true;
+        }
+        else
         {
             Hwi_Params_init(&hwiParams);
             hwiParams.arg = (uintptr_t)(params->args);
@@ -176,20 +190,47 @@ int32_t HwiP_construct(HwiP_Object *object, HwiP_Params *params)
             hwiParams.eventId        = (int32_t)params->eventId;
             hwiParams.enableInt      = true;
             hwiParams.maskSetting    = Hwi_MaskingOption_SELF;
-            iStat = Hwi_construct(&handle->hwi, params->intNum, (Hwi_FuncPtr)(params->callback), &hwiParams);
+            iStat = Hwi_construct(&handle->hwi, intNum, (Hwi_FuncPtr)(params->callback), &hwiParams);
 
             if (iStat != 0)
             {
                 /* Free the allocated memory and return null */
+                key = HwiP_disable();
                 handle->used = false;
+                gOsalHwiAllocCnt--;
+                HwiP_restore(key);
                 handle = (HwiP_safertos *) NULL_PTR;
+                if (params->eventId != HWIP_INVALID_EVENT_ID)
+                {
+                    HwiP_releaseClecInt(intNum);
+                }
+                /* number already released, so HwiP_destruct must not release it again */
+                isClecAllocFailed = true;
             }
         }
     }
+    else
+    {
+        intNum = params->intNum;
+        isClecAllocFailed = true;
+    }
 
-    obj->intNum = params->intNum;
+    if (isClecAllocFailed == true)
+    {
+        /* no free C7x interrupt number in 1..63, or Hwi_construct failed */
+        status = SystemP_FAILURE;
+    }
+    else
+    {
+        /* hand the allocated number back so later HwiP_*Int() calls use it */
+        params->intNum = intNum;
+        obj->intNum    = intNum;
+        obj->hasClec   = (params->eventId != HWIP_INVALID_EVENT_ID) ? 1U : 0U;
 
-    return SystemP_SUCCESS;
+        status = SystemP_SUCCESS;
+    }
+
+    return status;
 }
 
 void HwiP_destruct(HwiP_Object *handle)
@@ -208,6 +249,12 @@ void HwiP_destruct(HwiP_Object *handle)
     }
 
     HwiP_restore(key);
+
+    if (obj->hasClec != 0U)
+    {
+        HwiP_releaseClecInt(obj->intNum);
+        obj->hasClec = 0U;
+    }
 
     return;
 }
@@ -242,6 +289,11 @@ void HwiP_restore(uintptr_t key)
     }
 
     return;
+}
+
+uint32_t HwiP_isSchedulerRunning(void)
+{
+    return (pdFALSE != xTaskIsSchedulerStarted()) ? 1U : 0U;
 }
 
 uint32_t HwiP_inISR(void)

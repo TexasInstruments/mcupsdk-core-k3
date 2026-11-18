@@ -147,7 +147,8 @@ struct Hwi_Params {
 };
 
 typedef struct HwiP_Struct_s {
-    uint32_t intNum;
+    uint32_t intNum;    /* C7x interrupt number in use (allocated from the CLEC pool) */
+    uint32_t hasClec;   /* 1: intNum was allocated from the CLEC pool */
 } HwiP_Struct;
 
 /*
@@ -245,7 +246,13 @@ int Hwi_postInit( Hwi_Object *hwi);
 /* Params_init */
 void Hwi_Params_init(Hwi_Params *prms);
 
-int32_t HwiP_configClec(uint16_t eventId, uint32_t intNum, uint8_t isPulse);
+int32_t HwiP_configClec(uint16_t eventId, uint32_t *intNum, uint8_t isPulse);
+
+/* Give back an interrupt number taken by HwiP_configClec() */
+void HwiP_releaseClecInt(uint32_t intNum);
+
+/* Returns non zero once the OS scheduler is running, implemented by the OS port */
+uint32_t HwiP_isSchedulerRunning(void);
 
 /* Initializes CLEC*/
 void HwiP_configClecAccessCtrl(void);

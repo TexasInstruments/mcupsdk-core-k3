@@ -14,6 +14,8 @@ This page lists all the examples related to usage of signal-processing applicati
    -# \subpage EXAMPLES_DRIVERS_CALCRATIO_MEASUREMENT
 -# SWASRC
    -# \subpage EXAMPLES_DRIVERS_SWASRC_MULTICHANNEL_PLAYBACK
+-# TISP_SIGCHAIN_RT
+   -# \subpage EXAMPLES_TISP_SIGCHAIN_TOP
 \endcond
 
 	

@@ -6,6 +6,8 @@ Secondary Bootloader (SBL)
    :hidden:
    :titlesonly:
 
+   drivers/sbl_dfu
+   drivers/sbl_dfu_uniflash
    drivers/sbl_emmc_linux_multistage
    drivers/sbl_emmc_multistage
    drivers/sbl_gpmc_nand_linux_multistage
@@ -69,6 +71,8 @@ This page lists all the examples related to secondary bootloader and bootloader 
 
 .. only:: SOC_AM275X
 
+   - :doc:`SBL DFU  <drivers/sbl_dfu>`
+   - :doc:`SBL DFU UNIFLASH <drivers/sbl_dfu_uniflash>`
    - :doc:`SBL EMMC <drivers/sbl_emmc>`
    - :doc:`SBL JTAG Uniflash <drivers/sbl_jtag_uniflash>`
    - :doc:`SBL NULL <drivers/sbl_null>`

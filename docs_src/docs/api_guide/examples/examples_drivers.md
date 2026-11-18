@@ -410,6 +410,11 @@ This page lists all the examples related to usage of SOC and board peripheral dr
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_INTERRUPT
    -# \subpage EXAMPLES_DRIVERS_UDMA_MEMCPY_POLLING
    -# \subpage EXAMPLES_DRIVERS_UDMA_SW_TRIGGER
+-# USB
+   -# \subpage EXAMPLES_DRIVERS_USB_AUDIO_MIC
+   -# \subpage EXAMPLES_DRIVERS_USB_AUDIO_SPEAKER
+   -# \subpage EXAMPLES_DRIVERS_USB_CDC_ECHO
+   -# \subpage EXAMPLES_DRIVERS_USB_DFU
 -# WATCHDOG
    -# \subpage EXAMPLES_DRIVERS_WATCHDOG_INTERRUPT_MODE
 \endcond

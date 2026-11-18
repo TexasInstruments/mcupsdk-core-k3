@@ -57,6 +57,8 @@ This page lists all the examples related to secondary bootloader and bootloader 
 \endcond
 
 \cond SOC_AM275X
+   -# \subpage EXAMPLES_DRIVERS_SBL_DFU
+   -# \subpage EXAMPLES_DRIVERS_SBL_DFU_UNIFLASH
    -# \subpage EXAMPLES_DRIVERS_SBL_EMMC
    -# \subpage EXAMPLES_DRIVERS_SBL_JTAG_UNIFLASH
    -# \subpage EXAMPLES_DRIVERS_SBL_NULL

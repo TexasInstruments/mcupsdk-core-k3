@@ -36,6 +36,7 @@ SOC Peripheral Drivers
    spinlock
    UART <uart>
    UDMA <udma>
+   USB <usb>
    WATCHDOG <watchdog>
 
 This module contains APIs for different device drivers for peripherals on the SOC that are supported on |VAR_SOC_NAME|.
@@ -179,6 +180,7 @@ It consists of below sub-modules
    - :doc:`SPINLOCK <spinlock>`
    - :doc:`UART <uart>`
    - :doc:`UDMA <udma>`
+   - :doc:`USB <usb>`
    - :doc:`WATCHDOG <watchdog>`
 
 .. only:: SOC_AM62LX

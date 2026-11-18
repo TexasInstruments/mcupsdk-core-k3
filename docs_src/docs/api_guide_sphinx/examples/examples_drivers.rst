@@ -88,6 +88,10 @@ SOC and Board Peripheral Drivers
    drivers/uart_echo_dma_multi_instance
    drivers/uart_echo_low_latency_interrupt
    drivers/uart_echo_low_latency_polling
+   drivers/usb_audio_mic
+   drivers/usb_audio_speaker
+   drivers/usb_cdc_echo
+   drivers/usb_dfu 
    drivers/watchdog_interrupt_mode
    drivers/csirx_capture_test
    drivers/csirx_imx219_test
@@ -498,6 +502,12 @@ This page lists all the examples related to usage of SOC and board peripheral dr
       - :doc:`UDMA Memcpy Interrupt <drivers/udma_memcpy_interrupt>`
       - :doc:`UDMA Memcpy Polling <drivers/udma_memcpy_polling>`
       - :doc:`UDMA SW Trigger <drivers/udma_sw_trigger>`
+
+   **USB**
+      - :doc:`USB Audio Mic <drivers/usb_audio_mic>`
+      - :doc:`USB Audio Speaker <drivers/usb_audio_speaker>`
+      - :doc:`USB CDC Echo <drivers/usb_cdc_echo>`
+      - :doc:`USB DFU <drivers/usb_dfu>`
 
    **WATCHDOG**
       - :doc:`Watchdog interrupt mode <drivers/watchdog_interrupt_mode>`

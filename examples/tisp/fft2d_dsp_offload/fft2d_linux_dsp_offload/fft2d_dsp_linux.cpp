@@ -185,6 +185,23 @@ void fft2d_dsp_linux_main(void *args)
 
     DebugP_log("Creating graph....\r\n");
     myGraph = create_graph((void *)msg->dataBuffer);
+    if (myGraph == NULL)
+    {
+        DebugP_logError("[2D FFT DSP OFFLOAD] Graph creation failed !!!\r\n");
+
+        /* Nothing can be processed; wait for the shutdown request from Linux */
+        while (gbShutdown == 0u)
+        {
+            recvMsgSize = IPC_RPMESSAGE_MAX_MSG_SIZE;
+            (void)RPMessage_recv(
+                &gRecvMsgObject,
+                (char *)&gRecvMsg, &recvMsgSize,
+                &remoteCoreId, &remoteCoreEndPt,
+                SystemP_WAIT_FOREVER);
+        }
+        fft2d_coreShutdown();
+        return;
+    }
 
     while (1U)
     {

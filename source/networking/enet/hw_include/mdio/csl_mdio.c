@@ -399,7 +399,11 @@ int32_t CSL_MDIO_phyInitiateRegWriteC45(CSL_mdioHandle hMdioRegs,
     int32_t retVal = CSL_PASS;
 
     /* Initiate register write if no other transaction is still going on */
-    if (CSL_MDIO_USER_GROUP_USER_ACCESS_REG_GO_EN_0x0 ==
+    if (userGroup >= (sizeof(hMdioRegs->USER_GROUP) / sizeof(hMdioRegs->USER_GROUP[0])))
+    {
+        retVal = CSL_EINVALID_PARAMS;
+    }
+    else if (CSL_MDIO_USER_GROUP_USER_ACCESS_REG_GO_EN_0x0 ==
         CSL_FEXT(hMdioRegs->USER_GROUP[userGroup].USER_ACCESS_REG, MDIO_USER_GROUP_USER_ACCESS_REG_GO))
     {
         if (userGroup == 0U)
@@ -436,7 +440,11 @@ int32_t CSL_MDIO_phyInitiateRegReadC45(CSL_mdioHandle hMdioRegs,
     int32_t retVal = CSL_PASS;
 
     /* Initiate register read if no other transaction is still going on */
-    if (CSL_MDIO_USER_GROUP_USER_ACCESS_REG_GO_EN_0x0 ==
+    if (userGroup >= (sizeof(hMdioRegs->USER_GROUP) / sizeof(hMdioRegs->USER_GROUP[0])))
+    {
+        retVal = CSL_EINVALID_PARAMS;
+    }
+    else if (CSL_MDIO_USER_GROUP_USER_ACCESS_REG_GO_EN_0x0 ==
         CSL_FEXT(hMdioRegs->USER_GROUP[userGroup].USER_ACCESS_REG, MDIO_USER_GROUP_USER_ACCESS_REG_GO))
     {
         if (userGroup == 0U)

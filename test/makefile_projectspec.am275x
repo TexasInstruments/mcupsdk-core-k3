@@ -10,6 +10,7 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_gtc_am275x-evm_wkup-r5fss0-0_f
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_300Hz_am275x-evm_c75ss0-0_freertos_ti-c7000_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_build
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_build
@@ -64,8 +65,12 @@ all-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_PRIVATE_ALL)
 
  mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_build:
 	$(MAKE) -C drivers/mcasp/mcasp_auxclk_sel/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
+
  mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_build:
 	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
+
+ mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_build:
+	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge_ecap/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
 
  test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_build:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec all
@@ -167,6 +172,7 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_gtc_am275x-evm_wkup-r5fss0-0_f
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_300Hz_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_clean
@@ -221,8 +227,12 @@ clean-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_PRIVATE_ALL)
 
  mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_auxclk_sel/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
+
  mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
+
+ mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
+	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge_ecap/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
 
  test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec clean
@@ -324,6 +334,7 @@ BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_gtc_am275x-evm_wkup-r5fss0-0_
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_300Hz_am275x-evm_c75ss0-0_freertos_ti-c7000_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_export
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += test_mcasp_buffer_format_am275x-evm_r5fss0-0_freertos_ti-arm-clang_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += mcasp_low_latency_am275x-evm_c75ss0-0_freertos_ti-c7000_export
@@ -378,8 +389,12 @@ export-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_PRIVATE_ALL)
 
  mcasp_auxclk_sel_am275x-evm_c75ss0-0_freertos_ti-c7000_export:
 	$(MAKE) -C drivers/mcasp/mcasp_auxclk_sel/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
+
  mcasp_clk_nudge_am275x-evm_c75ss0-0_freertos_ti-c7000_export:
 	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
+
+ mcasp_clk_nudge_ecap_am275x-evm_c75ss0-0_freertos_ti-c7000_export:
+	$(MAKE) -C drivers/mcasp/mcasp_clk_nudge_ecap/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
 
  test_mcasp_buffer_format_am275x-evm_c75ss0-0_freertos_ti-c7000_export:
 	$(MAKE) -C drivers/mcasp/mcasp_buffer_format/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec export
@@ -497,6 +512,7 @@ help:
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_300Hz/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_auxclk_sel/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_clk_nudge/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
+	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_clk_nudge_ecap/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_buffer_format/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_buffer_format/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/mcasp/mcasp_low_latency/am275x-evm/c75ss0-0_freertos/ti-c7000 -f makefile_projectspec [export all clean]

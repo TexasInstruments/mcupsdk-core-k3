@@ -291,6 +291,7 @@ const example_file_list = [
     "test/drivers/mcasp/mcasp/.project/project.js",
     "test/drivers/mcasp/mcasp_300Hz/.project/project.js",
     "test/drivers/mcasp/mcasp_auxclk_sel/.project/project.js",
+    "test/drivers/mcasp/mcasp_clk_nudge/.project/project.js",
     "test/drivers/mcasp/mcasp_buffer_format/.project/project.js",
     "test/drivers/mcasp/mcasp_low_latency/.project/project.js",
     "test/drivers/mcasp/mcasp_multicore/.project/project.js",

@@ -1686,3 +1686,138 @@ int32_t MCASP_getTxPresentationTime(MCASP_Handle handle,
 
     return status;
 }
+
+int32_t MCASP_clkAdjEnable(MCASP_Handle handle)
+{
+    int32_t status = SystemP_SUCCESS;
+    const MCASP_Attrs *attrs = NULL;
+    const CSL_McaspRegs *pReg = NULL;
+
+    if (NULL == handle)
+    {
+        status = SystemP_FAILURE;
+    }
+    else
+    {
+        attrs = ((MCASP_Config *)handle)->attrs;
+        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+
+        if((NULL != attrs) && (NULL != pReg))
+        {
+            CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
+                       CSL_MCASP_CLKADJEN_ENABLE_ENABLE);
+        }
+        else
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+
+    return status;
+}
+
+int32_t MCASP_clkAdjDisable(MCASP_Handle handle)
+{
+    int32_t status = SystemP_SUCCESS;
+    const MCASP_Attrs *attrs = NULL;
+    const CSL_McaspRegs *pReg = NULL;
+
+    if (NULL == handle)
+    {
+        status = SystemP_FAILURE;
+    }
+    else
+    {
+        attrs = ((MCASP_Config *)handle)->attrs;
+        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+
+        if((NULL != attrs) && (NULL != pReg))
+        {
+            CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
+                        CSL_MCASP_CLKADJEN_ENABLE_DISABLE);
+        }
+        else
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+
+    return status;
+}
+
+int32_t MCASP_clkAdjSet(MCASP_Handle handle, uint32_t dir, uint32_t sel, uint32_t adj)
+{
+    int32_t status = SystemP_SUCCESS;
+    const volatile uint32_t *pCtl = NULL;
+    uint32_t busyMask, adjMask, adjShift;
+    uint32_t timeout = MCASP_CLK_ADJ_BUSY_TIMEOUT;
+    uint32_t regVal;
+    const MCASP_Attrs *attrs = NULL;
+    const CSL_McaspRegs *pReg = NULL;
+    uintptr_t key;
+
+    if ((NULL == handle) ||
+        ((MCASP_CLK_ADJ_DIR_TX != dir) && (MCASP_CLK_ADJ_DIR_RX != dir)) ||
+        ((MCASP_CLK_ADJ_SEL_HCLK != sel) && (MCASP_CLK_ADJ_SEL_ACLK != sel)) ||
+        ((MCASP_CLK_ADJ_NONE != adj) && (MCASP_CLK_ADJ_MINUS_ONE != adj) &&
+         (MCASP_CLK_ADJ_PLUS_ONE != adj)) ||
+        (TRUE != ((MCASP_Config *)handle)->object->isOpen))
+    {
+        status = SystemP_FAILURE;
+    }
+    else
+    {
+        attrs = ((MCASP_Config *)handle)->attrs;
+        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+
+        if((NULL == attrs) || (NULL == pReg))
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+
+    if (SystemP_SUCCESS == status)
+    {
+        attrs = ((MCASP_Config *)handle)->attrs;
+        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+
+        /* ADJBUSY and ADJ field position is the same in all 4 control registers */
+        busyMask = CSL_MCASP_ACLKXCTL_ADJBUSY_MASK;
+        adjMask  = CSL_MCASP_ACLKXCTL_CLKXADJ_MASK;
+        adjShift = CSL_MCASP_ACLKXCTL_CLKXADJ_SHIFT;
+
+        if (MCASP_CLK_ADJ_DIR_TX == dir)
+        {
+            pCtl = (MCASP_CLK_ADJ_SEL_HCLK == sel) ? &pReg->AHCLKXCTL : &pReg->ACLKXCTL;
+        }
+        else
+        {
+            pCtl = (MCASP_CLK_ADJ_SEL_HCLK == sel) ? &pReg->AHCLKRCTL : &pReg->ACLKRCTL;
+        }
+
+        key = HwiP_disable();
+
+        /* Wait for the previous one-shot adjust to complete */
+        regVal = CSL_REG32_RD(pCtl);
+        while ((0U != (regVal & busyMask)) && (timeout > 0U))
+        {
+            regVal = CSL_REG32_RD(pCtl);
+            timeout--;
+        }
+
+        if (0U == timeout)
+        {
+            status = SystemP_FAILURE;
+        }
+        else
+        {
+            regVal &= ~(adjMask | busyMask);
+            regVal |= ((adj << adjShift) & adjMask);
+            CSL_REG32_WR(pCtl, regVal);
+        }
+
+        HwiP_restore(key);
+    }
+
+    return status;
+}

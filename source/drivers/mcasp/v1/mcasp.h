@@ -1025,6 +1025,81 @@ int32_t MCASP_getTxQueueStatus(MCASP_Handle handle, MCASP_QueueStatus *qStatus);
  */
 int32_t MCASP_getTxPresentationTime(MCASP_Handle handle, MCASP_PresentationTime *pTime);
 
+/**
+ *  \anchor MCASP_ClkAdj
+ *  \name Clock nudge (one-shot clock adjust) parameters
+ *
+ *  Used with \ref MCASP_clkAdjSet.
+ *
+ *  @{
+ */
+/** \brief Adjust the transmit clocks */
+#define MCASP_CLK_ADJ_DIR_TX            (0U)
+/** \brief Adjust the receive clocks */
+#define MCASP_CLK_ADJ_DIR_RX            (1U)
+
+/** \brief Adjust the high-rate clock (AHCLKX/AHCLKR) by one AUXCLK period */
+#define MCASP_CLK_ADJ_SEL_HCLK          (0U)
+/** \brief Adjust the bit clock (ACLKX/ACLKR) by one high-rate clock period */
+#define MCASP_CLK_ADJ_SEL_ACLK          (1U)
+
+/** \brief No adjustment */
+#define MCASP_CLK_ADJ_NONE              (0U)
+/** \brief Remove one clock period, frame sync arrives earlier */
+#define MCASP_CLK_ADJ_MINUS_ONE         (1U)
+/** \brief Add one clock period, frame sync arrives later */
+#define MCASP_CLK_ADJ_PLUS_ONE          (2U)
+/** @} */
+
+/** \brief Retry count while waiting for a one-shot clock adjust to complete */
+#define MCASP_CLK_ADJ_BUSY_TIMEOUT      (30000U)
+
+/**
+ * \brief   Function to enable the clock adjust (nudge) feature
+ *
+ *          Must be called once before \ref MCASP_clkAdjSet.
+ *
+ * \param handle MCASP_Handle
+ *
+ * \return  Success/Failure for configuration
+ */
+int32_t MCASP_clkAdjEnable(MCASP_Handle handle);
+
+/**
+ * \brief   Function to disable the clock adjust (nudge) feature
+ *
+ * \param handle MCASP_Handle
+ *
+ * \return  Success/Failure for configuration
+ */
+int32_t MCASP_clkAdjDisable(MCASP_Handle handle);
+
+/**
+ * \brief   Function to apply a one-shot clock adjust (nudge)
+ *
+ *          Shifts the McASP frame sync by one clock period without
+ *          stopping the transfer. This is used to align the frame sync of this
+ *          McASP with that of another one, for example before a glitch free
+ *          switch of the AUXCLK source. Call it repeatedly, once per
+ *          required period of shift.
+ *
+ *          Waits for the previous adjust to finish, then starts the new one.
+ *          The wait is bounded and does not use any OS service, so this API
+ *          can be called from ISR context.
+ *
+ * \param handle MCASP_Handle
+ * \param dir    \ref MCASP_CLK_ADJ_DIR_TX or \ref MCASP_CLK_ADJ_DIR_RX
+ * \param sel    \ref MCASP_CLK_ADJ_SEL_HCLK or \ref MCASP_CLK_ADJ_SEL_ACLK
+ * \param adj    \ref MCASP_CLK_ADJ_NONE, \ref MCASP_CLK_ADJ_MINUS_ONE or
+ *               \ref MCASP_CLK_ADJ_PLUS_ONE
+ *
+ * \return  SystemP_SUCCESS, or SystemP_FAILURE for invalid arguments, a handle
+ *          that is not open, or if the previous adjust did not complete in time
+ *
+ * Caution: \ref MCASP_clkAdjEnable must have been called.
+ */
+int32_t MCASP_clkAdjSet(MCASP_Handle handle, uint32_t dir, uint32_t sel, uint32_t adj);
+
 /* ========================================================================== */
 /*                       Static Function Definitions */
 /* ========================================================================== */

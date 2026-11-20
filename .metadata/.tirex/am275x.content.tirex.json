@@ -7926,9 +7926,9 @@
         "resourceSubClass": [
             "example.general"
         ],
-        "description": "A Cdce Crf Master Example. CPU is R5FSS0-0 running FREERTOS.",
-        "name": "cdce_crf_master",
-        "location": "../../source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "description": "A Crf Master Example. CPU is R5FSS0-0 running FREERTOS.",
+        "name": "crf_master",
+        "location": "../../source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
         "devtools": [
             "AUDIO-AM275-EVM"
         ],
@@ -7946,8 +7946,8 @@
             "core",
             "examples",
             "tsn",
-            "cdce_crf",
-            "cdce_crf_master",
+            "media_clock_recovery_demo",
+            "crf_master",
             "r5fss0-0_freertos"
         ],
         "mainCategories": [
@@ -7965,9 +7965,9 @@
         "resourceSubClass": [
             "example.general"
         ],
-        "description": "A Cdce Crf Slave Example. CPU is R5FSS0-0 running FREERTOS.",
-        "name": "cdce_crf_slave",
-        "location": "../../source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "description": "A Crf Slave Example. CPU is R5FSS0-0 running FREERTOS.",
+        "name": "crf_slave",
+        "location": "../../source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang/example.projectspec",
         "devtools": [
             "AUDIO-AM275-EVM"
         ],
@@ -7985,8 +7985,8 @@
             "core",
             "examples",
             "tsn",
-            "cdce_crf",
-            "cdce_crf_slave",
+            "media_clock_recovery_demo",
+            "crf_slave",
             "r5fss0-0_freertos"
         ],
         "mainCategories": [

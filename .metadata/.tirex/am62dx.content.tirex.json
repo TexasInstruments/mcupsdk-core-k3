@@ -11939,72 +11939,6 @@
         "resourceSubClass": [
             "example.general"
         ],
-        "description": "biquad cascade signal chain CPU is C75SS0-0 running FREERTOS.",
-        "name": "sigchain_biquad_cascade",
-        "location": "../../examples/tisp/sigchain_dsp_rt/sigchain_biquad_cascade/am62dx-evm/c75ss0-0_freertos/ti-c7000/example.projectspec",
-        "devtools": [
-            "AUDIO-AM62D-EVM"
-        ],
-        "kernel": [
-            "freertos"
-        ],
-        "compiler": [
-            "ccs"
-        ],
-        "subCategories": [
-            "tisp",
-            "sigchain_dsp_rt",
-            "sigchain_biquad_cascade",
-            "c75ss0-0_freertos"
-        ],
-        "mainCategories": [
-            [
-                "Examples",
-                "Development Tools"
-            ]
-        ]
-    },
-    {
-        "resourceType": "project.ccs",
-        "resourceClass": [
-            "example"
-        ],
-        "resourceSubClass": [
-            "example.general"
-        ],
-        "description": "biquad cascade signal chain CPU is MCU-R5FSS0-0 running FREERTOS.",
-        "name": "sigchain_biquad_cascade",
-        "location": "../../examples/tisp/sigchain_dsp_rt/sigchain_biquad_cascade/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
-        "devtools": [
-            "AUDIO-AM62D-EVM"
-        ],
-        "kernel": [
-            "freertos"
-        ],
-        "compiler": [
-            "ticlang"
-        ],
-        "subCategories": [
-            "tisp",
-            "sigchain_dsp_rt",
-            "sigchain_biquad_cascade",
-            "mcu-r5fss0-0_freertos"
-        ],
-        "mainCategories": [
-            [
-                "Examples",
-                "Development Tools"
-            ]
-        ]
-    },
-    {
-        "resourceType": "project.ccs",
-        "resourceClass": [
-            "example"
-        ],
-        "resourceSubClass": [
-            "example.general"
-        ],
         "description": "A IPC Notify echo example System project.",
         "name": "ipc_notify_echo",
         "location": "../../examples/drivers/ipc/ipc_notify_echo/am62dx-evm/system_freertos_nortos/system.projectspec",
@@ -12164,36 +12098,6 @@
             "edge-ai",
             "tvm",
             "system_freertos"
-        ],
-        "mainCategories": [
-            [
-                "Examples",
-                "Development Tools"
-            ]
-        ]
-    },
-    {
-        "resourceType": "project.ccs",
-        "resourceClass": [
-            "example"
-        ],
-        "resourceSubClass": [
-            "example.general"
-        ],
-        "description": "biquad cascade signal chain System project.",
-        "name": "sigchain_biquad_cascade",
-        "location": "../../examples/tisp/sigchain_dsp_rt/sigchain_biquad_cascade/am62dx-evm/system_freertos_nortos/system.projectspec",
-        "devtools": [
-            "AUDIO-AM62D-EVM"
-        ],
-        "kernel": [
-            "freertos"
-        ],
-        "subCategories": [
-            "tisp",
-            "sigchain_dsp_rt",
-            "sigchain_biquad_cascade",
-            "system_freertos_nortos"
         ],
         "mainCategories": [
             [

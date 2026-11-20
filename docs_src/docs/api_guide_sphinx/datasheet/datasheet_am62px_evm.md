@@ -39,6 +39,23 @@ Read          | 279
 Write         | 309
 Total         | 588
 
+### EARLY SPLASH SCREEN
+
+#### SBL OSPI NOR
+
+- Software/Application used        : sbl_ospi_linux_multistage, ipc_rpmsg_echo_linux, dss_display_share, linux and HSM App Images
+- Cores booted by stage1 SBL       : wkup-r5f0-0
+- Cores booted by stage2 SBL       : hsm-m4f0-0 mcu-r5f0-0 a530-0
+- Size of images loaded by stage1  : 243 KB
+- Size of images loaded by stage2  : 1089 KB
+- Boot Media Clock                 : 166.667 MHz
+
+Early splash screen feature for AM62P HMI and cluster applications. 
+
+Splash Displayed From Boot Flow | Time Taken (ms)
+--------------------------------|----------------
+Splash from SBL in SBL flow     | 320
+
 ### EMMC
 
 Mode   | Data size(MiB) | Write speed(MiBps) | Read speed(MiBps)

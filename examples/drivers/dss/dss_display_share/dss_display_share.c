@@ -199,6 +199,21 @@ void dss_display_share_main(void *args)
     return;
 }
 
+#ifdef EARLY_SPLASH_SCREEN_ENABLE
+
+void gpio_set_high(void *args) {
+    uint32_t gpioBaseAddr, pinNum;
+    DebugP_log("GPIO LED started ...\r\n");
+   
+    /* Get address after translation translate */
+    gpioBaseAddr = (uint32_t) AddrTranslateP_getLocalAddr(GPIO_LED_BASE_ADDR); 
+    pinNum = GPIO_LED_PIN;
+    GPIO_setDirMode(gpioBaseAddr, pinNum, GPIO_LED_DIR);
+    GPIO_pinWriteHigh(gpioBaseAddr, pinNum);
+    DebugP_log("GPIO LED HIGH!!\r\n");
+}
+#endif
+
 void DispApp_splashThread(void *args)
 {
     int32_t status = SystemP_SUCCESS;
@@ -484,6 +499,114 @@ static void DispApp_deInit(Dss_Object *appObj)
     return;
 }
 
+#ifdef EARLY_SPLASH_SCREEN_ENABLE
+static int32_t DispApp_runTest(Dss_Object *appObj)
+{
+    int32_t retVal = FVID2_SOK;
+    int32_t status = SystemP_SUCCESS;
+    Dss_InstObject *instObj;
+    TaskP_Params taskParams;
+    ClockP_Params clockParams;
+
+    /* Create driver */
+    DispApp_create(appObj);
+
+    DebugP_log("Starting display ... !!!\r\n");
+    DebugP_log("Display in progress ... DO NOT HALT !!!\r\n");
+
+    /* Create splash thread */
+    TaskP_Params_init(&taskParams);
+    taskParams.name = "DispApp_splashThread";
+    taskParams.stackSize = DISPLAY_TASK_SIZE;
+    taskParams.stack = &gDisplaySplashTaskStack[0];
+    taskParams.priority = TASK_PRI_SPLASH_THREAD;
+    taskParams.args = (void*)&gDssObjects[CONFIG_DSS0];
+    taskParams.taskMain = DispApp_splashThread;
+
+    status = TaskP_construct(&gDisplaySplashTask, &taskParams);
+
+    status += SemaphoreP_constructBinary(&gSplashTimeoutSem, 0);
+
+    if(status == SystemP_SUCCESS)
+    {
+
+        /* Create timer for splash thread timeout */
+        ClockP_Params_init(&clockParams);
+        clockParams.timeout = DISP_SPLASH_TIMEOUT_TICKS;
+        clockParams.period = 0;
+        clockParams.callback = DispApp_splashTimeoutCbFxn;
+        clockParams.args = &gSplashTimeoutSem;
+        status = ClockP_construct(&gSplashClockObj, &clockParams);
+
+        if(status == SystemP_SUCCESS)
+        {
+            /* Update frame buffers for the pipeline before starting display */
+            DispApp_updateSplashFrameBuffer((void*)&gFirstPipelineFrameBuf[0], DISP_SPLASH_IMAGE_XPOSTION, \
+                                    DISP_SPLASH_IMAGE_YPOSTION, DISP_SPLASH_IMAGE_WIDTH, \
+                                    DISP_SPLASH_IMAGE_HEIGHT, DISP_BYTES_PER_PIXEL);
+
+            DispApp_updateSplashFrameBuffer((void*)&gFirstPipelineFrameBuf[1], DISP_SPLASH_IMAGE_XPOSTION, \
+                        DISP_SPLASH_IMAGE_YPOSTION, DISP_SPLASH_IMAGE_WIDTH, \
+                        DISP_SPLASH_IMAGE_HEIGHT, DISP_BYTES_PER_PIXEL);
+
+            instObj = &appObj->instObj[0];
+
+            /* Start display driver */
+            retVal = Fvid2_start(instObj->drvHandle, NULL);
+
+            if(retVal != FVID2_SOK)
+            {
+                DebugP_log("Display Start Failed!!!\r\n");
+            }
+            else
+            {
+                /* Start splash thread timeout */
+                ClockP_start(&gSplashClockObj);
+
+                /* Pend for splash thread timeout */
+                SemaphoreP_pend(&gSplashTimeoutSem, SystemP_WAIT_FOREVER);
+                SemaphoreP_destruct(&gSplashTimeoutSem);
+
+                /* Kill splash thread only when there is some frame queued in display driver */
+                SemaphoreP_pend(&instObj->syncSem, SystemP_WAIT_FOREVER);
+                TaskP_destruct(&gDisplaySplashTask);
+            }
+
+            if(retVal == FVID2_SOK)
+            {
+                /* Create display share thread */
+                TaskP_Params_init(&taskParams);
+                taskParams.name = "DispApp_displayShareThread";
+                taskParams.stackSize = DISPLAY_TASK_SIZE;
+                taskParams.stack = &gDisplayShareTaskStack[0];
+                taskParams.priority = TASK_PRI_SHARE_THREAD;
+                taskParams.args = (void*)&gDssObjects[CONFIG_DSS0];
+                taskParams.taskMain = DispApp_displayShareThread;
+
+                status = TaskP_construct(&gDisplayShareTask, &taskParams);
+
+                if(status == SystemP_FAILURE)
+                {
+                    DebugP_log("Display share task failed!!!\r\n");
+                }
+            }
+
+        }
+    }
+
+    if(status != SystemP_SUCCESS)
+    {
+        ClockP_destruct(&gSplashClockObj);
+        SemaphoreP_destruct(&gSplashTimeoutSem);
+        TaskP_destruct(&gDisplaySplashTask);
+        TaskP_destruct(&gDisplayShareTask);
+        DebugP_log("Display start failed!!!\r\n");
+    }
+
+    return retVal;
+}
+
+#else
 static int32_t DispApp_runTest(Dss_Object *appObj)
 {
     int32_t retVal = FVID2_SOK;
@@ -553,6 +676,8 @@ static int32_t DispApp_runTest(Dss_Object *appObj)
 
     return retVal;
 }
+
+#endif /* EARLY_SPLASH_SCREEN_ENABLE */
 
 static void DispApp_initDssParams(Dss_Object *appObj)
 {

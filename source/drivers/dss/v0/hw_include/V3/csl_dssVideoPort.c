@@ -183,6 +183,10 @@ void CSL_dssVpEnable(CSL_dss_vpRegs *vpRegs, uint32_t enable)
     CSL_REG32_WR(&vpRegs->CONTROL, regVal);
 }
 
+#ifdef EARLY_SPLASH_SCREEN_ENABLE
+extern void gpio_set_high(void *args);
+#endif
+
 void CSL_dssVpSetGoBit(CSL_dss_vpRegs *vpRegs)
 {
     uint32_t regVal;
@@ -192,6 +196,9 @@ void CSL_dssVpSetGoBit(CSL_dss_vpRegs *vpRegs)
              DSS_VP1_CONTROL_GOBIT,
              CSL_DSS_VP1_CONTROL_GOBIT_VAL_UFPSR);
     CSL_REG32_WR(&vpRegs->CONTROL, regVal);
+#ifdef EARLY_SPLASH_SCREEN_ENABLE
+    gpio_set_high(NULL);
+#endif
 }
 
 void CSL_dssVpSetLcdTdmConfig(CSL_dss_vpRegs *vpRegs,

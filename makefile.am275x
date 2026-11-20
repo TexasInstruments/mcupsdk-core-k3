@@ -347,7 +347,9 @@ help:
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/aafpcm_audio_demo/central_compute/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/aafpcm_audio_demo/central_compute/am275x-evm-dp83tg721/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/auto_amplifier/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/central_compute/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/central_compute/am275x-evm-dp83867/am275x-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
@@ -1102,7 +1104,9 @@ BUILD_COMBO_EXAMPLE_ALL += central_compute_audio_app_am275x-evm-dp83867/am275x-e
 BUILD_COMBO_EXAMPLE_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_c75ss0-0_freertos_ti-c7000
@@ -1833,8 +1837,14 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
 
+ crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
+
  crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
+
+ crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
 
  autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/auto_amplifier/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
@@ -2160,7 +2170,9 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += central_compute_audio_app_am275x-evm-dp83867/am
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_c75ss0-0_freertos_ti-c7000_clean
@@ -2887,8 +2899,14 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
+ crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
  crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
+ crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
  autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/auto_amplifier/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
@@ -3214,7 +3232,9 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += central_compute_audio_app_am275x-evm-dp83867/am
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += central_compute_audio_app_am275x-evm-dp83tg721/am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += central_ring_audio_app_am275x-evm-dp83867/am275x-evm_c75ss0-0_freertos_ti-c7000_scrub
@@ -3941,8 +3961,14 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  crf_master_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
+ crf_master_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
  crf_slave_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
+ crf_slave_am275x-evm-dp83tg721/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83tg721/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
  autoamp_ring_audio_app_am275x-evm-dp83867/am275x-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C source/networking/enet/core/examples/tsn/aafpcm_audio_etherring_demo/auto_amplifier/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub

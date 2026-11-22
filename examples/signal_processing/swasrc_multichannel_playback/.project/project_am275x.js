@@ -6,6 +6,8 @@ const files = {
 	common: [
         "board.c",
 		"swasrc_multichannel_playback.c",
+		"swasrc.c",
+		"swasrc_ctrl.c",
 		"main.c",
 	],
 };
@@ -17,6 +19,7 @@ const filedirs = {
 	common: [
 		"..",       /* core_os_combo base */
 		"../../..", /* Example base */
+		"../../../swasrc", /* SWASRC module */
         "../../",   /* Board base */
 	],
 };
@@ -53,8 +56,12 @@ const includes_freertos_c75 = {
         "${MCU_PLUS_SDK_PATH}/source/audiolib/src",
         "${MCU_PLUS_SDK_PATH}/source/dsplib/src",
         "${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_asrc",
+        "${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_ssrc",
+        "${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_typeConversion",
         "${MCU_PLUS_SDK_PATH}/source/audiolib/common",
         "${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src",
+        "${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback",
+        "${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc",
     ],
 };
 

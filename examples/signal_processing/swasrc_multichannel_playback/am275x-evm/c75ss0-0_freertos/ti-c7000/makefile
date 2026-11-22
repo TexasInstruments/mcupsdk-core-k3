@@ -37,6 +37,8 @@ endif
 FILES_common := \
 	board.c \
 	swasrc_multichannel_playback.c \
+	swasrc.c \
+	swasrc_ctrl.c \
 	main.c \
 	ti_drivers_config.c \
 	ti_drivers_open_close.c \
@@ -49,6 +51,7 @@ FILES_common := \
 FILES_PATH_common = \
 	.. \
 	../../.. \
+	../../../swasrc \
 	../../ \
 	generated \
 
@@ -61,8 +64,12 @@ INCLUDES_common := \
 	-I${MCU_PLUS_SDK_PATH}/source/audiolib/src \
 	-I${MCU_PLUS_SDK_PATH}/source/dsplib/src \
 	-I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_asrc \
+	-I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_ssrc \
+	-I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_typeConversion \
 	-I${MCU_PLUS_SDK_PATH}/source/audiolib/common \
 	-I${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src \
+	-I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback \
+	-I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc \
 	-Igenerated \
 
 DEFINES_common := \

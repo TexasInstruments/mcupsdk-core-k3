@@ -30,293 +30,150 @@
  *  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/* Use this file to edit the AASRC Params */
-
-#ifndef SWASRC_CONFIG_H
-#define SWASRC_CONFIG_H
-
-/* User editable parameters start  */
-
-/**
- * \brief These values are used by the Calcratio-initialisation routine.
+/*
+ * Settings of the SWASRC example (ADC -> SWASRC -> DAC on one McASP).
  *
- * \param[in] INPUT_FRAME_SYNC_CLOCK  – exact input sample-rate(fs) (Hz)
- * \param[in] OUTPUT_FRAME_SYNC_CLOCK – exact output sample-rate(fs) (Hz)
+ * To change the sample rate conversion, edit only the USER CONFIGURATION
+ * section below and follow its steps. Everything after it is fixed by the
+ * board setup or derived automatically.
  *
+ * The SWASRC module itself is configured at runtime through SwAsrc_Config
+ * (swasrc/swasrc.h); swasrc_multichannel_playback.c fills it from this file.
  */
-#if defined (SOC_AM275X)
-#define INPUT_FRAME_SYNC_CLOCK              (32000) /* Internal clock (Hz)*/
-#define OUTPUT_FRAME_SYNC_CLOCK             (48000) /* External clock (Hz)*/
+
+#ifndef SWASRC_CONFIG_H_
+#define SWASRC_CONFIG_H_
+
+/* ========================================================================== */
+/*                                                                            */
+/*                   USER CONFIGURATION: modify this section                  */
+/*                                                                            */
+/* ========================================================================== */
+
+/*
+ * STEP 1  Input (ADC) and output (DAC) sample rates in Hz. Any of:
+ *           8000 11025 12000 16000 22050 24000 32000 44100
+ *           48000 64000 88200 96000 128000 176400 192000
+ *         (limited by what the McASP clocks can produce, see STEP 2)
+ */
+#define SWASRC_IN_RATE                  (16000U)
+#define SWASRC_OUT_RATE                 (96000U)
+
+/*
+ * STEP 2  Set the McASP bit clock dividers in the board's example.syscfg
+ *         (CONFIG_MCASP0: rxClkDiv for the input rate, txClkDiv for the output
+ *         rate). The McASP is the clock master on both sides.
+ *
+ *           divider = HCLK / (slots x 32 x rate), a whole number 1..32
+ *
+ *            Rate   AM275x RX / TX   AM62Dx TX     AM62Dx RX
+ *                   24.576 MHz       24.576 MHz    25 MHz (internal)
+ *                   8 slots          2 slots       8 slots
+ *            8000      12              -           12  (real  8138 Hz)
+ *           12000       8             32            8  (real 12207 Hz)
+ *           16000       6             24            6  (real 16276 Hz)
+ *           24000       4             16            4  (real 24414 Hz)
+ *           32000       3             12            3  (real 32552 Hz)
+ *           48000       2              8            2  (real 48828 Hz)
+ *           64000       -              6            -
+ *           96000       1              4            1  (real 97656 Hz)
+ *          128000       -              3            -
+ *          192000       -              2            -
+ *
+ *         "-" = not possible with this HCLK and slot count.
+ *
+ *         HCLK sources: RX runs from an internal SoC clock (AM275x 24.576 MHz,
+ *         AM62Dx 25 MHz), TX from the external clock generator (24.576 MHz,
+ *         Board_clockgenConfig() in board.c). The 44.1 kHz family (11025 22050
+ *         44100 88200 176400) needs an HCLK that is a multiple of
+ *         44.1 kHz x slots x 32 (e.g. 22.5792 MHz) on the side that uses it:
+ *         for TX program the clock generator, for RX select such an HCLK
+ *         source in example.syscfg.
+ *
+ *         Default 16 kHz -> 96 kHz:  AM275x rxClkDiv = 6, txClkDiv = 1
+ *                                    AM62Dx rxClkDiv = 6, txClkDiv = 4
+ */
+
+/*
+ * STEP 3  AM62Dx only: the same rxClkDiv as in example.syscfg. AM62Dx RX runs
+ *         from an internal 25 MHz clock, so its real rate is a little off the
+ *         nominal rate (table above). SWASRC starts its drift estimate from
+ *         the real rate. Not used on AM275x.
+ */
+#define SWASRC_AM62DX_RX_CLK_DIV        (6U)
+
+/*
+ * STEP 4  Rebuild and run. The start-up log prints the stage plan and
+ *         "memory <used> of <size> B". If the memory block is too small, the
+ *         log prints the size needed: raise this value (worst case about
+ *         620 KB for 8 channels, 176.4 kHz -> 192 kHz).
+ */
+#define SWASRC_MEM_BYTES                (448U * 1024U)
+
+/* Optional: print the statistics every N control periods (100 = 10 s), 0 = off */
+#define SWASRC_STATS_LOG_TICKS          (100U)
+
+/*
+ * Optional: AUDIOLIB kernel implementation (ASRC, SSRC, type conversion)
+ *   1 = AUDIOLIB_FUNCTION_OPTIMIZED : optimized C7x kernels, real time (default)
+ *   0 = AUDIOLIB_FUNCTION_NATC      : natural C reference kernels, for debugging
+ *                                     and result checking only. Far too slow for
+ *                                     real-time audio: expect underruns (txUnd).
+ */
+#define SWASRC_AUDIOLIB_FUNCTION        (1U)
+
+/* ========================================================================== */
+/*                                                                            */
+/*          END OF USER CONFIGURATION: do not modify below this line          */
+/*                                                                            */
+/* ========================================================================== */
+
+/* ---- Fixed by the board setup (change only together with example.syscfg) - */
+
+/* Interleaved channels per McASP frame (also set up in the codecs, board.c):
+ *   AM275x  RX and TX: 8 TDM slots on one serializer
+ *   AM62Dx  RX: 8 TDM slots on one serializer, TX: 4 serializers x 2 I2S slots */
+#define SWASRC_NUM_CHANNELS             (8U)
+
+/* Control period, must match CONFIG_TIMER0 usecPerTick (100000) in example.syscfg */
+#define SWASRC_CTRL_PERIOD_SEC          (0.1f)
+
+#define SWASRC_SLOT_BYTES               (4U)    /* 32-bit TDM slots, Q31            */
+#define SWASRC_DMA_BUF_COUNT            (4U)    /* McASP buffers queued per direction */
+#define SWASRC_MCASP_FIFO_WATER_WORDS   (32U)   /* McASP AFIFO water level (SysConfig) */
+
+/* ---- Derived from the settings above -------------------------------------- */
+
+#if (SWASRC_AM62DX_RX_CLK_DIV < 1U) || (SWASRC_AM62DX_RX_CLK_DIV > 32U)
+#error "SWASRC_AM62DX_RX_CLK_DIV must be 1..32"
+#endif
+#if (SWASRC_AUDIOLIB_FUNCTION > 1U)
+#error "SWASRC_AUDIOLIB_FUNCTION must be 1 (optimized) or 0 (natural C)"
 #endif
 
+/* Frame-sync rates the McASP really produces (Hz), SWASRC's starting point */
 #if defined (SOC_AM62DX)
-#define INPUT_FRAME_SYNC_CLOCK              (32547) /* Internal clock (Hz)*/
-#define OUTPUT_FRAME_SYNC_CLOCK             (48000) /* External clock (Hz)*/
+#define SWASRC_HW_IN_RATE               (25000000.0f / (float)SWASRC_AM62DX_RX_CLK_DIV / \
+                                         (float)(SWASRC_NUM_CHANNELS * 32U))
+#else
+#define SWASRC_HW_IN_RATE               ((float)SWASRC_IN_RATE)
 #endif
+#define SWASRC_HW_OUT_RATE              ((float)SWASRC_OUT_RATE)
 
-/* User editable parameters end  */
-
-
-/* ========================================================================== */
-/*                          SWASRC Init Params                                */
-/* ========================================================================== */
-
-#define INPUT_SAMPLE_RATE                       (32000U)        /* Input sample rate in Hz */
-#define OUTPUT_SAMPLE_RATE                      (48000U)        /* Output sample rate in Hz */
-#define NUM_CHANNLES                            (8U)            /* number of channels */
-#define INPUT_BLOCKSIZE                         (256U)          /* number of samples per channel per processing SWASRC block */
-#define AUDIOLIB_FUNCTION                       (1U)            /* Library selection */
-#define BYTES_PER_SAMPLE_ASRC                   (4U)            /* 4 bytes for float32 */
-#define FRAME_MODULOFACTOR                      (4U)            /* Frame modulo factor, used to calculate the output sample count. */
-#define Q31_TO_FLOAT_SCALE                      (2147483648.0f) /* Define Q31 normalization factor (2^31) */
-#define FLOAT_TO_Q31_SCALE                      (2147483647.0f) /* Define Q31 normalization factor (2^31 - 1 for signed range) */
-#define AUDIOLIB_ASRC_DOUBLE_BUFFERING_FACTOR   (2U)
-
-/* ========================================================================== */
-/*                        SWASRC Buffer Management                            */
-/* ========================================================================== */
-/* ASRC Filter Coefficients
- * This array holds the FIR filter coefficients used by the ASRC
- * when converting from 32 kHz to 48 kHz sample rate.
- * The coefficients are included from a pre-generated header file.
+/*
+ * McASP DMA buffers. Length in frames: about 1 ms, rounded to the nearest
+ * multiple of SWASRC_DMA_FRAME_ALIGN frames, the smallest frame count whose
+ * word count is a multiple of the AFIFO water level, which the driver requires
+ * every transaction to be a multiple of. 8 channels: 4 frames.
+ * 16 kHz in -> 16 frames (512 B), 96 kHz out -> 96 frames (3072 B).
  */
-__attribute__((section(".sw_asrc"), aligned(AUDIOLIB_L2DATA_ALIGNMENT))) float audiolib_asrc_filter_coeff[] = {
-    #include "../src/AUDIOLIB_asrc/filt_coeffs/h32_32kHz_to_48kHz_rfmt.h"
-};
-
-/* Non-Interleaved Data Buffer */
-__attribute__((section(".sw_asrc"), aligned(4096)))
- float nonInterleavedDatabuf[(int32_t)NUM_CHANNLES * (int32_t)INPUT_BLOCKSIZE * (int32_t)AUDIOLIB_ASRC_DOUBLE_BUFFERING_FACTOR * BYTES_PER_SAMPLE_ASRC];
-
-/* SW ASRC Input Buffer */
-__attribute__((section(".sw_asrc")))
- float inbuf[INPUT_BLOCKSIZE * NUM_CHANNLES];
-
-/* Filter Remainder Buffer  */
-__attribute__((section(".sw_asrc")))
- float filterRembuffer[NUM_CHANNLES * (FRAME_MODULOFACTOR -1) * BYTES_PER_SAMPLE_ASRC];
-
-/* SW ASRC Output Buffer  */
- __attribute__((section(".sw_asrc"), aligned(512)))
-float outbuf[((OUTPUT_SAMPLE_RATE/INPUT_SAMPLE_RATE)* INPUT_BLOCKSIZE * NUM_CHANNLES)+ (INPUT_BLOCKSIZE*2) * NUM_CHANNLES];
-
-/* Temporary buffer used for holding ASRC input and output samples during processing */
-int32_t local_buf_rx_tx[((OUTPUT_SAMPLE_RATE/INPUT_SAMPLE_RATE) * INPUT_BLOCKSIZE*2)*(NUM_CHANNLES)];
-
-
-/* ========================================================================== */
-/*                       SWASRC Kernel Handle                   *             */
-/* ========================================================================== */
-
-/**
- * \brief Handle for the SW_ASRC processing kernel instance.
- *
- * This structure maintains internal context and state information
- * required by the SW_ASRC library during initialization and execution.
- */
-AUDIOLIB_kernelHandle handle;
-
-/**
- * \brief Input arguments for SW_ASRC execution.
- *
- * Defines the number of input samples per processing block.
- * This value determines the frame size passed to each `SW_ASRC_process()` call.
- *
- * \note Must be initialized with a valid `INPUT_BLOCKSIZE` before use.
- */
-AUDIOLIB_asrc_ExecInArgs  execInArgs  = {INPUT_BLOCKSIZE};
-/**
- * \brief ASRC Execution Output Arguments.
- *
- * Contains the results of the ASRC processing, including the number
- * of output samples generated.
- */
-AUDIOLIB_asrc_ExecOutArgs execOutArgs = {0};
-/**
- * @brief Global status variable for ASRC API operations.
- *
- * Tracks the result of initialization, configuration, and processing calls
- * made to the ASRC library functions.
- */
-AUDIOLIB_STATUS AUDIOLIB_status      = AUDIOLIB_SUCCESS;
-
-
-/* ========================================================================== */
-/*                       API Function Declarations                            */
-/* ========================================================================== */
-
-/**
- *  \brief Initializes the synchronization semaphores for RX and TX buffers.
- *
- *  This function constructs binary semaphores used to protect access to the
- *  shared circular audio buffers (RX and TX). It must be called once during
- *  system initialization before any buffer operations are performed.
- *
- *  \param  None
- *
- *  \return  None
- *
- */
-void buffer_init(void);
-
-/**
- *  \brief Returns the number of bytes currently filled in the McASP RX buffer.
- *
- *  This function provides a thread-safe snapshot of how much valid audio data
- *  is currently stored in the RX circular buffer. Useful for monitoring buffer
- *  occupancy or making flow-control decisions.
- *
- *  \param  None
- *
- *  \return  Number of bytes filled in the RX buffer (0 to BUFFER_SIZE)
- *
- *  \remarks
- *      - Protected by rxLock semaphore to prevent race conditions with
- *        mcasp_storeRxSamples() and mcasp_getRxSamples().
- *      - Value is based on bufferFilled_rx, which is updated atomically
- *        within locked sections.
- */
-int32_t mcasp_get_filled_space_rx(void);
-
-/**
- *  \brief Returns the amount of free space available in the McASP TX buffer.
- *
- *  This function returns how many bytes can still be written to the TX circular
- *  buffer without causing overflow. Useful for rate control or preventing
- *  dropped samples during transmission.
- *
- *  \param  None
- *
- *  \return  Number of free bytes in the TX buffer (0 to BUFFER_SIZE)
- *
- *  \remarks
- *      - Thread-safe access via txLock semaphore.
- *      - Calculated as BUFFER_SIZE - bufferFilled.
- *      - A return value of 0 indicates the TX buffer is full.
- */
-int32_t mcasp_tx_buffer_freespace(void);
-
-/**
- *  \brief Stores captured McASP RX audio samples into the circular receive buffer.
- *
- *  This function is called from the McASP RX callback to safely copy incoming audio
- *  samples into the shared circular buffer. It handles wrap-around and prevents buffer
- *  overflow using a semaphore for thread-safe access.
- *
- *  \param [in] sampleSize   Size of the audio sample block in bytes
- *  \param [in] sample       Pointer to the source audio sample data
- *
- *  \return  None
- *
- *  \remarks
- *      - If adding the new samples would cause overflow, the function returns early
- *        without modifying the buffer.
- *      - The buffer uses rx_head for writing and bufferFilled_rx to track occupancy.
- *      - Thread-safe via rxLock semaphore.
- */
-void mcasp_storeRxSamples(int32_t sampleSize, uint8_t *sample);
-
-/**
- *  \brief Retrieves processed samples from the RX buffer for ASRC input.
- *
- *  Copies the requested number of samples from the circular RX buffer to the destination
- *  pointer for further processing (e.g., input to ASRC). Handles wrap-around and prevents
- *  underflow.
- *
- *  \param [in]  totalSamplesToProcess  Number of bytes to copy from RX buffer
- *  \param [out] ptr                    Pointer to destination buffer
- *
- *  \return  1 on success, 0 if insufficient samples available (underflow)
- *
- *  \remarks
- *      - Uses rx_tail for reading and decrements bufferFilled_rx on success.
- *      - Thread-safe via rxLock semaphore.
- *      - Caller should check return value before using the data in ptr.
- */
-int32_t mcasp_getRxSamples(int32_t totalSamplesToProcess, uint8_t *ptr);
-
-/**
- *  \brief Stores processed (float-to-int converted) TX samples into the transmit buffer.
- *
- *  Called after ASRC output conversion to store integer samples into the TX circular
- *  buffer for playback via McASP. Handles wrap-around and prevents overflow.
- *
- *  \param [in] sampleSize   Size of the audio sample block in bytes
- *  \param [in] sample       Pointer to the source audio sample data (integer format)
- *
- *  \return  None
- *
- *  \remarks
- *      - If buffer is full, samples are dropped silently.
- *      - Uses tx_head for writing and bufferFilled to track occupancy.
- *      - Thread-safe via txLock semaphore.
- */
-void mcasp_storeTxSamples(int32_t sampleSize, uint8_t *sample);
-
-/**
- *  \brief Provides audio samples from TX buffer to McASP transmitter callback.
- *
- *  Supplies the McASP TX callback with the next block of audio samples from the
- *  circular transmit buffer. Handles wrap-around and underflow conditions.
- *
- *  \param [in]  totalSamplesToProcess  Number of bytes requested by McASP TX
- *  \param [out] ptr                    Pointer to destination buffer for McASP
- *
- *  \return  None
- *
- *  \remarks
- *      - If not enough samples are available, the function returns early (underflow).
- *      - Uses tx_tail for reading and decrements bufferFilled on success.
- *      - Thread-safe via txLock semaphore.
- *      - McASP may play silence or previous data if underflow occurs.
- */
-void mcasp_getTxSamples(int32_t totalSamplesToProcess, uint8_t *ptr);
-
-/**
- *  \brief Initializes the Software Asynchronous Sample Rate Converter (SWASRC) module.
- *
- *  Sets up internal state, filter coefficients, delay lines, and control parameters
- *  required for real-time rate conversion. Must be called once during system startup
- *  before any audio processing begins.
- *
- *  \param [in]  args  Pointer to configuration structure (SWASRC_Config_t) containing:
- *                     - input/output sample rates
- *                     - block size
- *                     - filter quality
- *                     - optional work buffer
- *
- *  \return  None
- *
- */
-void swasrc_init(void *args);
-
-/**
- *  @brief Executes the SWASRC processing on a block of input audio samples.
- *
- *  Core processing routine of the Software Asynchronous Sample Rate Converter
- *  (SWASRC). Takes captured input samples from the RX buffer, performs rate
- *  conversion and fractional delay, and outputs integer samples ready
- *  for McASP TX playback.
- *
- *  @param [in]  g_inbuf  Pointer to input buffer containing audio samples
- *                        (typically int32_t in Q31 format or raw integer)
- *
- *  @return  None
- *
- *  @remarks
- *      - Called from swasrc_RxTask() after retrieving a block via
- *        mcasp_getRxSamples().
- *      - Input buffer size must match the configured SW_ASRC block size.
- *      - Output is written directly to the TX circular buffer using
- *        mcasp_storeTxSamples().
- *      - Internally handles float conversion, filtering, interpolation/
- *        decimation, and integer dithering if enabled.
- *      - Must be highly efficient and reentrant for real-time execution.
- *      - Uses global SWASRC instance state (filter history, phase, ratio).
- */
-void swasrc_exec(int32_t *g_inbuf);
-
+#define SWASRC_FRAME_BYTES          (SWASRC_NUM_CHANNELS * SWASRC_SLOT_BYTES)
+#define SWASRC_DMA_FRAME_ALIGN      (SWASRC_MCASP_FIFO_WATER_WORDS / (SWASRC_NUM_CHANNELS & (0U - SWASRC_NUM_CHANNELS)))
+#define SWASRC_DMA_FRAMES(fs)       ((uint32_t)((((((fs) + 500U) / 1000U) + (SWASRC_DMA_FRAME_ALIGN / 2U)) / \
+                                                 SWASRC_DMA_FRAME_ALIGN) * SWASRC_DMA_FRAME_ALIGN))
+#define SWASRC_RX_DMA_FRAMES        SWASRC_DMA_FRAMES(SWASRC_IN_RATE)
+#define SWASRC_TX_DMA_FRAMES        SWASRC_DMA_FRAMES(SWASRC_OUT_RATE)
+#define SWASRC_RX_DMA_BYTES         (SWASRC_RX_DMA_FRAMES * SWASRC_FRAME_BYTES)
+#define SWASRC_TX_DMA_BYTES         (SWASRC_TX_DMA_FRAMES * SWASRC_FRAME_BYTES)
 
 #endif /* SWASRC_CONFIG_H_ */
-
-/** @} */

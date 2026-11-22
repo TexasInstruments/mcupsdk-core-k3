@@ -41,21 +41,28 @@
 
 #define MAIN_TASK_PRI  (configMAX_PRIORITIES-1)
 #define MAIN_RX_TASK_PRI    (configMAX_PRIORITIES-5)
+/* Ratio control loop and logging run below the ASRC task so a blocking UART
+ * log can never delay audio processing. */
+#define MAIN_CTRL_TASK_PRI  (configMAX_PRIORITIES-6)
 
 #define MAIN_TASK_SIZE (65536U/sizeof(configSTACK_DEPTH_TYPE))
 StackType_t gMainTaskStack[MAIN_TASK_SIZE] __attribute__((aligned(32)));
 StackType_t gRxTaskStack[MAIN_TASK_SIZE] __attribute__((aligned(32)));
+StackType_t gCtrlTaskStack[MAIN_TASK_SIZE] __attribute__((aligned(32)));
 
 
 StaticTask_t gMainTaskObj;
 StaticTask_t gRxTaskObj;
+StaticTask_t gCtrlTaskObj;
 
 TaskHandle_t gMainTask;
 TaskHandle_t gRx_Task;
+TaskHandle_t gCtrlTask;
 
-void swasrc_main(void *args);
-void swasrc_RxTask(void *args);
-void swasrc_init (void *args);
+/* swasrc_multichannel_playback.c */
+void swasrc_init(void *args);
+void swasrc_ctrlTask(void *args);
+void swasrc_procTask(void *args);
 
 void freertos_main(void *args)
 {
@@ -67,15 +74,20 @@ void freertos_main(void *args)
     status = Board_driversOpen();
     DebugP_assert(status==SystemP_SUCCESS);
 
-    /* Initialize SWASRC */
+    /* Create the SWASRC instance */
     swasrc_init(NULL);
 
-    swasrc_main(NULL);
-
-    /* Close board and flash drivers */
-    Board_driversClose();
-    /* Close drivers */
-    Drivers_close();
+    /* Board bring-up, McASP start and the SWASRC control loop in a low
+     * priority task. It never returns, so the drivers stay open for the
+     * lifetime of the application. */
+    gCtrlTask = xTaskCreateStatic( swasrc_ctrlTask,
+                                   "swasrc_ctrl",
+                                   MAIN_TASK_SIZE,
+                                   NULL,
+                                   MAIN_CTRL_TASK_PRI,
+                                   gCtrlTaskStack,
+                                   &gCtrlTaskObj );
+    configASSERT(gCtrlTask != NULL);
 
     vTaskDelete(NULL);
 }
@@ -97,9 +109,9 @@ int main()
                                   &gMainTaskObj ); /* pointer to statically allocated task object memory */
     configASSERT(gMainTask != NULL);
 
-    /* This task is created at lowest  priority, it should create more tasks and then delete itself */
-    gRx_Task = xTaskCreateStatic( swasrc_RxTask,   /* Pointer to the function that implements the task. */
-                                "swasrc_RxTask", /* Text name for the task.  This is to facilitate debugging only. */
+    /* SWASRC processing task, woken by the McASP RX callback */
+    gRx_Task = xTaskCreateStatic( swasrc_procTask,   /* Pointer to the function that implements the task. */
+                                "swasrc_proc",   /* Text name for the task.  This is to facilitate debugging only. */
                                  MAIN_TASK_SIZE,  /* Stack depth in units of StackType_t typically uint32_t on 32b CPUs */
                                  NULL,            /* We are not using the task parameter. */
                                  MAIN_RX_TASK_PRI,   /* task priority, 0 is lowest priority, configMAX_PRIORITIES-1 is highest */

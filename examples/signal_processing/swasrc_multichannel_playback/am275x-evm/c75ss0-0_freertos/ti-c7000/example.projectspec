@@ -37,8 +37,12 @@
             -I${MCU_PLUS_SDK_PATH}/source/audiolib/src
             -I${MCU_PLUS_SDK_PATH}/source/dsplib/src
             -I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_asrc
+            -I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_ssrc
+            -I${MCU_PLUS_SDK_PATH}/source/audiolib/src/AUDIOLIB_typeConversion
             -I${MCU_PLUS_SDK_PATH}/source/audiolib/common
             -I${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src
+            -I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback
+            -I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc
             -mv7524
             -q
             -mo
@@ -126,6 +130,10 @@
         <file path="../..//board.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="../../../swasrc_multichannel_playback.c" openOnCreation="false" excludeFromBuild="false" action="copy">
+        </file>
+        <file path="../../../swasrc/swasrc.c" openOnCreation="false" excludeFromBuild="false" action="copy">
+        </file>
+        <file path="../../../swasrc/swasrc_ctrl.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="../main.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>

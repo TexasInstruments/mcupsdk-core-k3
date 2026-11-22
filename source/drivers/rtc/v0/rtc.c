@@ -907,11 +907,25 @@ static uint64_t RTC_getSecondCount(uint32_t baseAddr)
     volatile uint32_t *addr1 = (volatile uint32_t *)(baseAddr + (CSL_RTC_S_CNT_LSW));
     /* get MSW */
     volatile uint32_t *addr2 = (volatile uint32_t *)(baseAddr + (CSL_RTC_S_CNT_MSW));
+    uint32_t msw1, lsw, msw2;
 
-    uint32_t lsw = *addr1;
-    uint32_t msw = *addr2;
+    /*
+     * Double-read loop (MSW1 -> LSW -> MSW2) to guarantee an atomic snapshot
+     * of the 48-bit counter:
+     * - Samples MSW before and after LSW to verify in software that MSW did not
+     *   change across the LSW read, eliminating torn reads or rollover races
+     *   even if hardware Freeze Mode is disabled.
+     * - Reading LSW before the second MSW read (msw2) ensures compatibility
+     *   with hardware Freeze Mode latching when enabled.
+     */
+    do
+    {
+        msw1 = *addr2;
+        lsw  = *addr1;
+        msw2 = *addr2;
+    } while (msw1 != msw2);
 
-    return (((uint64_t)msw << 32U) | (uint64_t)lsw);
+    return (((uint64_t)msw2 << 32U) | (uint64_t)lsw);
 }
 
 static void RTC_updateOff_OnCount(uint32_t baseAddr, uint64_t seconds)

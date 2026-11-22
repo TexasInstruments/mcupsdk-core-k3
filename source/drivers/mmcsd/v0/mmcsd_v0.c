@@ -2663,15 +2663,29 @@ static int32_t MMCSD_retune(MMCSD_Handle handle)
     MMCSD_Object *obj = ((MMCSD_Config *)handle)->object;
     const MMCSD_Attrs *attrs = ((MMCSD_Config *)handle)->attrs;
     const CSL_mmc_ctlcfgRegs *pReg = (const CSL_mmc_ctlcfgRegs *)attrs->ctrlBaseAddr;
-    uint32_t mode = MMCSD_getModeEmmc(handle);
+    uint32_t mode;
 
     /* Do not perform retuning if called from init/close sequence
-     * as the controller may not have switched to the correct
-     * operating mode by this time. isRetuneValid has been handled
+     * as the eMMC may not have gone through the actual tuning
+     * procedure by this time. isRetuneValid has been handled
      * accordingly in open/close sequence.
      */
-    if((obj != NULL) && (obj->isRetuneValid == 1U))
+    if((obj != NULL) && (obj->cardType == MMCSD_CARD_TYPE_EMMC) &&
+       (obj->isRetuneValid == 1U))
     {
+        mode = MMCSD_getModeEmmc(handle);
+
+        /* Commands sent as part of the retune sequence must not trigger
+         * a nested retune, as the tuning is not valid until it completes.
+         * Only HS200 and HS400 modes require tuning; for other modes
+         * nothing is done and the retune state is left untouched.
+         */
+        if((mode == MMCSD_SUPPORT_MMC_HS400) ||
+           (mode == MMCSD_SUPPORT_MMC_HS200))
+        {
+            obj->isRetuneValid = 0U;
+        }
+
         if(mode == MMCSD_SUPPORT_MMC_HS400)
         {
             /* Switch from HS400 mode to HSSDR50 mode and
@@ -2725,6 +2739,14 @@ static int32_t MMCSD_retune(MMCSD_Handle handle)
         else if(mode == MMCSD_SUPPORT_MMC_HS200)
         {
             status = MMCSD_switchEmmcMode(handle, MMCSD_SUPPORT_MMC_HS200);
+        }
+
+        /* Retune is valid again only if the tuning has been redone */
+        if(((mode == MMCSD_SUPPORT_MMC_HS400) ||
+            (mode == MMCSD_SUPPORT_MMC_HS200)) &&
+           (status == SystemP_SUCCESS))
+        {
+            obj->isRetuneValid = 1U;
         }
     }
 

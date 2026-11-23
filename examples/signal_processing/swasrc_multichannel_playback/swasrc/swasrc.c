@@ -30,9 +30,12 @@
  *  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * SWASRC conversion chain: planning, memory layout, kernel setup, audio I/O
- * and the two processing stages. Ratio control is in swasrc_ctrl.c.
+/**
+ * \file   swasrc.c
+ *
+ * \brief  SWASRC conversion chain: chain parameters, memory map, kernel setup,
+ *         audio I/O and the two processing stages. Ratio control is in
+ *         swasrc_ctrl.c, the FIFO in swasrc_fifo.c.
  *
  * Data path (the two FIFOs are single-producer / single-consumer):
  *
@@ -48,10 +51,116 @@
  * the Q31 <-> float kernels read the RX FIFO and write the TX FIFO in place.
  */
 
+/* ========================================================================== */
+/*                               Include Files                                */
+/* ========================================================================== */
+
 #include "swasrc_priv.h"
 
 /* ========================================================================== */
-/*                         Filter coefficient tables                          */
+/*                             Macros & Typedefs                              */
+/* ========================================================================== */
+
+/** \brief Index into gSwAsrcFilters[], one per anchor rate pair */
+typedef enum
+{
+    SWASRC_F32TO48 = 0,     /* 32 kHz to 48 kHz family (up or same rate)   */
+    SWASRC_F44TO32 = 1,     /* 44.1 kHz down to 32 kHz                     */
+    SWASRC_F44TO48 = 2,     /* 44.1 kHz to 48 kHz family (up or same rate) */
+    SWASRC_F48TO32 = 3,     /* 48 kHz down to 32 kHz                       */
+    SWASRC_F48TO44 = 4,     /* 48 kHz down to 44.1 kHz                     */
+    SWASRC_F48TO48 = 5      /* 48 kHz to 48 kHz                            */
+} SwAsrc_FilterIdx;
+
+/** \brief One ASRC prototype filter table */
+typedef struct
+{
+    const float *pTable;    /* coefficients                       */
+    uint32_t     bytes;     /* size of the table in bytes         */
+    const char  *pName;     /* name printed by SwAsrc_getInfo()   */
+} SwAsrc_FilterTable;
+
+/**
+ * \brief One of the 15 supported rates: the anchor of each rate's family (32 / 44.1 / 48 kHz)
+ * and the matching AUDIOLIB rate enums. The ASRC enum is only defined for the
+ * anchors, the only rates the ASRC runs at.
+ */
+typedef struct
+{
+    uint32_t           hz;          /* sample rate                             */
+    uint32_t           anchorHz;    /* anchor of its family: 32 / 44.1 / 48 kHz */
+    sample_rate_t      asrcRate;    /* AUDIOLIB ASRC enum (anchors only)        */
+    ssrc_sample_rate_t ssrcRate;    /* AUDIOLIB SSRC enum                       */
+} SwAsrc_RateInfo;
+
+/**
+ * \brief Position in the caller's memory block while it is cut into aligned pieces.
+ * Nothing is allocated: SwAsrc_carveMem() only hands out addresses inside the
+ * block. With base 0 it only measures the size and the largest alignment.
+ */
+typedef struct
+{
+    uintptr_t base;         /* start of the caller's block (0 = measure only) */
+    uint32_t  offset;       /* bytes used so far                              */
+    uint32_t  maxAlign;     /* largest alignment requested so far             */
+} SwAsrc_MemCursor;
+
+/** \brief Init arguments and buffer sizes of one SSRC stage, from the AUDIOLIB getters */
+typedef struct
+{
+    AUDIOLIB_ssrc_InitArgs       args;          /* kernel init arguments          */
+    AUDIOLIB_ssrc_bufferParams_t ring;          /* circular input buffer size     */
+    uint32_t                     outFrames;     /* output frames per kernel call  */
+    uint32_t                     coeffBytes;    /* filter coefficient size        */
+    uint32_t                     handleBytes;   /* kernel handle size             */
+} SwAsrc_SsrcSizes;
+
+/** \brief Address of every buffer in the instance memory block, and the kernel init arguments */
+typedef struct
+{
+    SwAsrc_Obj                      *pObj;
+    SwAsrc_SsrcSizes                 ssrcIn, ssrcOut;
+    float                           *pSsrcInRing, *pSsrcOutRing, *pSsrcInCoeffs, *pSsrcOutCoeffs, *pSsrcOutBlock;
+    float                           *pAsrcNonInterleaved, *pAsrcOut, *pAsrcIn, *pAsrcFilterRem, *pAsrcCoeffs;
+    float                           *pRingWork;
+    int32_t                         *pRxWorkQ31, *pTxWorkQ31;
+    uint8_t                         *pRxFifo, *pTxFifo;
+    void                            *pAsrcHandle, *pMatTransHandle, *pSsrcInHandle, *pSsrcOutHandle;
+    void                            *pQ2fHandle, *pF2qHandle;
+    AUDIOLIB_asrc_InitArgs           asrcArgs;
+    uint32_t                         asrcOutFrames;
+    AUDIOLIB_typeConversion_InitArgs convArgs;
+} SwAsrc_MemMap;
+
+/* ========================================================================== */
+/*                           Function Declarations                            */
+/* ========================================================================== */
+
+static inline bool SwAsrc_isPowerOf2(uint32_t x);
+static uint32_t SwAsrc_roundUpPowerOf2(uint32_t x);
+static inline uint32_t SwAsrc_getMax(uint32_t a, uint32_t b);
+static inline uint32_t SwAsrc_divideRoundUp(uint32_t num, uint32_t den);
+static uint32_t SwAsrc_convertSecToTicks(float sec, float tickSec);
+static const SwAsrc_RateInfo *SwAsrc_findRate(uint32_t hz);
+static SwAsrc_Status SwAsrc_computeChainParams(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff, SwAsrc_ChainParams *pParams);
+static void *SwAsrc_carveMem(SwAsrc_MemCursor *pCur, uint32_t bytes, uint32_t align);
+static SwAsrc_Status SwAsrc_getSsrcSizes(const SwAsrc_ChainParams *p, uint32_t inHz, uint32_t outHz, uint32_t inFrames,
+                                         SwAsrc_SsrcSizes *pSizes);
+static SwAsrc_Status SwAsrc_mapMemory(const SwAsrc_ChainParams *p, SwAsrc_MemCursor *pCur, SwAsrc_MemMap *pL);
+static SwAsrc_Status SwAsrc_initAsrc(SwAsrc_Obj *pObj, SwAsrc_MemMap *pL);
+static SwAsrc_Status SwAsrc_initSsrc(const SwAsrc_ChainParams *p, SwAsrc_SsrcStage *pSsrc, SwAsrc_SsrcSizes *pSizes,
+                                     void *pHandle, float *pRing, float *pCoeffs, float *pOut);
+static SwAsrc_Status SwAsrc_initConversion(const SwAsrc_ChainParams *p, SwAsrc_MemMap *pL, void *pHandle,
+                                           uint32_t inType, uint32_t outType, uint32_t frames, void *pIn, void *pOut);
+static inline void SwAsrc_convertFormat(SwAsrc_Obj *pObj, AUDIOLIB_kernelHandle handle, void *pIn, void *pOut);
+static void SwAsrc_writeRing(SwAsrc_SsrcStage *pSsrc, const float *pSrc, uint32_t elems);
+static bool SwAsrc_runSsrc(SwAsrc_SsrcStage *pSsrc, float *pOut);
+static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj);
+static void SwAsrc_pushSsrcOut(SwAsrc_Obj *pObj, const float *pSrc, uint32_t frames);
+static bool SwAsrc_runAsrcStage(SwAsrc_Obj *pObj);
+
+/* ========================================================================== */
+/*                              Global Variables                              */
 /* ========================================================================== */
 
 /* ASRC polyphase prototype filters (read-only, the selected one is copied
@@ -77,15 +186,7 @@ static const float gSwAsrcH32_48to48[] = {
 #include "AUDIOLIB_asrc/filt_coeffs/h32_48kHz_to_48kHz_rfmt.h"
 };
 
-typedef struct
-{
-    const float *pTable;
-    uint32_t     bytes;
-    const char  *pName;
-} SwAsrc_FilterTable;
-
-enum { SWASRC_F32TO48 = 0, SWASRC_F44TO32, SWASRC_F44TO48, SWASRC_F48TO32, SWASRC_F48TO44, SWASRC_F48TO48 };
-
+/* ASRC prototype filter table per SwAsrc_FilterIdx */
 static const SwAsrc_FilterTable gSwAsrcFilters[] = {
     { gSwAsrcH32_32to48, sizeof(gSwAsrcH32_32to48), "h32_32kHz_to_48kHz"   },
     { gSwAsrcH32_44to32, sizeof(gSwAsrcH32_44to32), "h32_44_1kHz_to_32kHz" },
@@ -109,58 +210,8 @@ static const float gSwAsrcSsrcUp2[] __attribute__((aligned(AUDIOLIB_L2DATA_ALIGN
 #include "AUDIOLIB_ssrc/filt_coeffs/halfband_filter_stage2_upsample2x_rfmt.h"
 };
 
-/* ========================================================================== */
-/*                         Small helpers                                      */
-/* ========================================================================== */
-
-static inline bool swasrc_isPow2(uint32_t x)
-{
-    return (x != 0U) && ((x & (x - 1U)) == 0U);
-}
-
-/* Smallest power of two >= x */
-static uint32_t swasrc_clp2(uint32_t x)
-{
-    uint32_t p = 1U;
-
-    while (p < x)
-    {
-        p <<= 1U;
-    }
-    return p;
-}
-
-static inline uint32_t swasrc_max(uint32_t a, uint32_t b)
-{
-    return (a > b) ? a : b;
-}
-
-static inline uint32_t swasrc_ceilDiv(uint32_t num, uint32_t den)
-{
-    return (num + den - 1U) / den;
-}
-
-static uint32_t swasrc_secToTicks(double sec, double tickSec)
-{
-    uint32_t ticks = (uint32_t)((sec / tickSec) + 0.5);
-
-    return (ticks == 0U) ? 1U : ticks;
-}
-
-/*
- * The 15 supported rates: the anchor of each rate's family (32 / 44.1 / 48 kHz)
- * and the matching AUDIOLIB rate enums. The ASRC enum is only defined for the
- * anchors, the only rates the ASRC runs at.
- */
-typedef struct
-{
-    uint32_t           hz;
-    uint32_t           anchorHz;
-    sample_rate_t      asrcRate;
-    ssrc_sample_rate_t ssrcRate;
-} SwAsrc_Rate;
-
-static const SwAsrc_Rate gSwAsrcRates[] = {
+/* Supported rates, see SwAsrc_RateInfo */
+static const SwAsrc_RateInfo gSwAsrcRates[] = {
     {   8000U, 32000U, SAMPLE_RATE_NA,    SSRC_SAMPLE_RATE_8000   },
     {  11025U, 44100U, SAMPLE_RATE_NA,    SSRC_SAMPLE_RATE_11025  },
     {  12000U, 48000U, SAMPLE_RATE_NA,    SSRC_SAMPLE_RATE_12000  },
@@ -178,11 +229,92 @@ static const SwAsrc_Rate gSwAsrcRates[] = {
     { 192000U, 48000U, SAMPLE_RATE_NA,    SSRC_SAMPLE_RATE_192000 },
 };
 
-/* Table entry of a rate, NULL if the rate is not supported */
-static const SwAsrc_Rate *swasrc_rate(uint32_t hz)
+/* ========================================================================== */
+/*                            Function Definitions                            */
+/* ========================================================================== */
+
+/**
+ * \brief  Checks whether a value is a power of two.
+ *
+ * \param  x  Value to check
+ *
+ * \return true if x is a power of two (0 is not)
+ */
+static inline bool SwAsrc_isPowerOf2(uint32_t x)
 {
-    const SwAsrc_Rate *pRate = NULL;
-    uint32_t           i;
+    return (x != 0U) && ((x & (x - 1U)) == 0U);
+}
+
+/**
+ * \brief  Rounds a value up to the next power of two.
+ *
+ * \param  x  Value to round
+ *
+ * \return Smallest power of two that is >= x
+ */
+static uint32_t SwAsrc_roundUpPowerOf2(uint32_t x)
+{
+    uint32_t p = 1U;
+
+    while (p < x)
+    {
+        p <<= 1U;
+    }
+    return p;
+}
+
+/**
+ * \brief  Returns the larger of two values.
+ *
+ * \param  a  First value
+ * \param  b  Second value
+ *
+ * \return The larger value
+ */
+static inline uint32_t SwAsrc_getMax(uint32_t a, uint32_t b)
+{
+    return (a > b) ? a : b;
+}
+
+/**
+ * \brief  Integer division that rounds up.
+ *
+ * \param  num  Numerator
+ * \param  den  Denominator, not 0
+ *
+ * \return num / den rounded up
+ */
+static inline uint32_t SwAsrc_divideRoundUp(uint32_t num, uint32_t den)
+{
+    return (num + den - 1U) / den;
+}
+
+/**
+ * \brief  Converts a time to a number of control periods, rounded to the nearest period.
+ *
+ * \param  sec      Time in seconds
+ * \param  tickSec  Control period in seconds
+ *
+ * \return Number of control periods, at least 1
+ */
+static uint32_t SwAsrc_convertSecToTicks(float sec, float tickSec)
+{
+    uint32_t ticks = (uint32_t)((sec / tickSec) + 0.5f);
+
+    return (ticks == 0U) ? 1U : ticks;
+}
+
+/**
+ * \brief  Looks up a sample rate in the table of supported rates.
+ *
+ * \param  hz  Sample rate in Hz
+ *
+ * \return Table entry, or NULL if the rate is not supported
+ */
+static const SwAsrc_RateInfo *SwAsrc_findRate(uint32_t hz)
+{
+    const SwAsrc_RateInfo *pRate = NULL;
+    uint32_t               i;
 
     for (i = 0U; i < (sizeof(gSwAsrcRates) / sizeof(gSwAsrcRates[0])); i++)
     {
@@ -195,108 +327,22 @@ static const SwAsrc_Rate *swasrc_rate(uint32_t hz)
     return pRate;
 }
 
-/* ========================================================================== */
-/*                         FIFO access                                        */
-/* ========================================================================== */
-
-/* Producer side. Writes all or nothing, returns false if there is no room. */
-static bool swasrc_fifoWrite(SwAsrc_Fifo *pFifo, const uint8_t *pSrc, uint32_t len)
-{
-    uint32_t wr = pFifo->wrBytes;
-    uint32_t idx, first;
-
-    if (len > (pFifo->sizeBytes - (wr - pFifo->rdBytes)))
-    {
-        return false;
-    }
-
-    idx   = wr & (pFifo->sizeBytes - 1U);
-    first = pFifo->sizeBytes - idx;
-    if (first > len)
-    {
-        first = len;
-    }
-    memcpy(&pFifo->pBuf[idx], pSrc, first);
-    if (len > first)
-    {
-        memcpy(pFifo->pBuf, pSrc + first, len - first);
-    }
-
-    swasrc_publish(&pFifo->wrBytes, wr + len);
-    return true;
-}
-
-/* Consumer side. Reads all or nothing, returns false if not enough data. */
-static bool swasrc_fifoRead(SwAsrc_Fifo *pFifo, uint8_t *pDst, uint32_t len)
-{
-    uint32_t rd = pFifo->rdBytes;
-    uint32_t idx, first;
-
-    if (len > (pFifo->wrBytes - rd))
-    {
-        return false;
-    }
-
-    idx   = rd & (pFifo->sizeBytes - 1U);
-    first = pFifo->sizeBytes - idx;
-    if (first > len)
-    {
-        first = len;
-    }
-    memcpy(pDst, &pFifo->pBuf[idx], first);
-    if (len > first)
-    {
-        memcpy(pDst + first, pFifo->pBuf, len - first);
-    }
-
-    swasrc_publish(&pFifo->rdBytes, rd + len);
-    return true;
-}
-
-/*
- * In-place access for a side that always moves in the same power-of-two block:
- * its position is then always a multiple of the block, so a block never
- * straddles the FIFO end. The caller checks fill / free first and publishes
- * after the kernel has run.
+/**
+ * \brief  Validates the configuration, fills in the defaults and computes the chain parameters:
+ *         the anchor rates, the SSRC stages, block and FIFO sizes, the ASRC filter and the control
+ *         timing.
+ *
+ * \param  pCfg     Configuration from the application
+ * \param  pEff     [out] Configuration with the defaults filled in
+ * \param  pParams  [out] Chain parameters
+ *
+ * \return SWASRC_OK, SWASRC_E_PARAM (invalid configuration) or SWASRC_E_RATE (rate not supported)
  */
-static inline uint8_t *swasrc_fifoRdPtr(const SwAsrc_Fifo *pFifo)
+static SwAsrc_Status SwAsrc_computeChainParams(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff, SwAsrc_ChainParams *pParams)
 {
-    return &pFifo->pBuf[pFifo->rdBytes & (pFifo->sizeBytes - 1U)];
-}
-
-static inline uint8_t *swasrc_fifoWrPtr(const SwAsrc_Fifo *pFifo)
-{
-    return &pFifo->pBuf[pFifo->wrBytes & (pFifo->sizeBytes - 1U)];
-}
-
-static inline void swasrc_fifoConsume(SwAsrc_Fifo *pFifo, uint32_t len)
-{
-    swasrc_publish(&pFifo->rdBytes, pFifo->rdBytes + len);
-}
-
-static inline void swasrc_fifoCommit(SwAsrc_Fifo *pFifo, uint32_t len)
-{
-    swasrc_publish(&pFifo->wrBytes, pFifo->wrBytes + len);
-}
-
-static void swasrc_fifoInit(SwAsrc_Fifo *pFifo, uint8_t *pBuf, uint32_t sizeBytes)
-{
-    pFifo->pBuf      = pBuf;
-    pFifo->sizeBytes = sizeBytes;
-    pFifo->wrBytes   = 0U;
-    pFifo->rdBytes   = 0U;
-}
-
-/* ========================================================================== */
-/*                         Planning                                           */
-/* ========================================================================== */
-
-/* Validates the configuration, fills in the defaults (*pEff) and derives the plan */
-static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff, SwAsrc_Plan *pPlan)
-{
-    SwAsrc_Plan *p = pPlan;
-    uint32_t     minPrime;
-    double       hwIn, hwOut;
+    SwAsrc_ChainParams *p = pParams;
+    uint32_t            minPrime;
+    float               hwIn, hwOut;
 
     if (pCfg == NULL)
     {
@@ -305,13 +351,13 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
     *pEff = *pCfg;
     memset(p, 0, sizeof(*p));
 
-    if ((swasrc_rate(pEff->inRate) == NULL) || (swasrc_rate(pEff->outRate) == NULL))
+    if ((SwAsrc_findRate(pEff->inRate) == NULL) || (SwAsrc_findRate(pEff->outRate) == NULL))
     {
         return SWASRC_E_RATE;
     }
     if (pEff->blockSize == 0U)
     {
-        pEff->blockSize = 256U;
+        pEff->blockSize = SWASRC_BLOCK_SIZE_DEFAULT;
     }
     if (pEff->maxTrimPpm == 0.0f)
     {
@@ -325,15 +371,15 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
     {
         pEff->hwOutRate = (float)pEff->outRate;
     }
-    hwIn  = (double)pEff->hwInRate  / (double)pEff->inRate;
-    hwOut = (double)pEff->hwOutRate / (double)pEff->outRate;
+    hwIn  = pEff->hwInRate  / (float)pEff->inRate;
+    hwOut = pEff->hwOutRate / (float)pEff->outRate;
     if ((pEff->numChannels == 0U) || (pEff->numChannels > SWASRC_MAX_CHANNELS) ||
         (pEff->inChunkFrames == 0U) || (pEff->outChunkFrames == 0U) ||
         !(pEff->ctrlPeriodSec > 0.0f) || (pEff->maxTrimPpm < 0.0f) ||
-        ((pEff->blockSize != 128U) && (pEff->blockSize != 256U)) ||
+        ((pEff->blockSize != SWASRC_BLOCK_SIZE_SMALL) && (pEff->blockSize != SWASRC_BLOCK_SIZE_DEFAULT)) ||
         ((pEff->kernelImpl != SWASRC_KERNEL_OPTIMIZED) && (pEff->kernelImpl != SWASRC_KERNEL_NATC)) ||
-        (hwIn  < (1.0 - SWASRC_RATIO_TOLERANCE)) || (hwIn  > (1.0 + SWASRC_RATIO_TOLERANCE)) ||
-        (hwOut < (1.0 - SWASRC_RATIO_TOLERANCE)) || (hwOut > (1.0 + SWASRC_RATIO_TOLERANCE)))
+        (hwIn  < (1.0f - (float)SWASRC_RATIO_TOLERANCE)) || (hwIn  > (1.0f + (float)SWASRC_RATIO_TOLERANCE)) ||
+        (hwOut < (1.0f - (float)SWASRC_RATIO_TOLERANCE)) || (hwOut > (1.0f + (float)SWASRC_RATIO_TOLERANCE)))
     {
         return SWASRC_E_PARAM;
     }
@@ -345,19 +391,19 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
     p->blockSize  = pEff->blockSize;
     p->funcStyle  = (pEff->kernelImpl == SWASRC_KERNEL_NATC) ? (int8_t)AUDIOLIB_FUNCTION_NATC :
                                                               (int8_t)AUDIOLIB_FUNCTION_OPTIMIZED;
-    p->zeroCopy   = swasrc_isPow2(p->numCh);
+    p->zeroCopy   = SwAsrc_isPowerOf2(p->numCh);
 
-    /* Stage plan: fin -> anchor_in (SSRC_in), anchor_in -> anchor_out (ASRC), anchor_out -> fout (SSRC_out) */
-    p->anchorIn  = swasrc_rate(p->inRate)->anchorHz;
-    p->anchorOut = swasrc_rate(p->outRate)->anchorHz;
+    /* Stages: fin -> anchor_in (SSRC_in), anchor_in -> anchor_out (ASRC), anchor_out -> fout (SSRC_out) */
+    p->anchorIn  = SwAsrc_findRate(p->inRate)->anchorHz;
+    p->anchorOut = SwAsrc_findRate(p->outRate)->anchorHz;
     p->inUp      = (p->inRate < p->anchorIn);
     p->inFactor  = p->inUp ? (p->anchorIn / p->inRate) : (p->inRate / p->anchorIn);
     p->inStage   = (p->inFactor > 1U);
     p->outUp     = (p->outRate > p->anchorOut);
     p->outFactor = p->outUp ? (p->outRate / p->anchorOut) : (p->anchorOut / p->outRate);
     p->outStage  = (p->outFactor > 1U);
-    if (((p->inFactor != 1U) && (p->inFactor != 2U) && (p->inFactor != 4U)) ||
-        ((p->outFactor != 1U) && (p->outFactor != 2U) && (p->outFactor != 4U)))
+    if (!SwAsrc_isPowerOf2(p->inFactor) || (p->inFactor > SWASRC_SSRC_MAX_FACTOR) ||
+        !SwAsrc_isPowerOf2(p->outFactor) || (p->outFactor > SWASRC_SSRC_MAX_FACTOR))
     {
         return SWASRC_E_RATE;
     }
@@ -367,9 +413,9 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
     p->ssrcInOutFrames  = p->inUp ? p->blockSize : (p->blockSize / p->inFactor);
     p->ssrcOutInFrames  = p->outUp ? SWASRC_SSRC_OUT_UP_FRAMES : SWASRC_SSRC_OUT_DOWN_FRAMES;
     p->ssrcOutOutFrames = p->outUp ? (p->ssrcOutInFrames * p->outFactor) : (p->ssrcOutInFrames / p->outFactor);
-    p->nominalOutFrames = swasrc_ceilDiv(p->blockSize * p->anchorOut, p->anchorIn);
+    p->nominalOutFrames = SwAsrc_divideRoundUp(p->blockSize * p->anchorOut, p->anchorIn);
     p->maxOutFrames     = p->nominalOutFrames + SWASRC_ASRC_MAX_MODULO;
-    p->txPeriodFrames   = swasrc_ceilDiv(p->blockSize * p->outRate, p->anchorIn);
+    p->txPeriodFrames   = SwAsrc_divideRoundUp(p->blockSize * p->outRate, p->anchorIn);
     /* One stage B call writes the whole output of one ASRC block to the TX FIFO:
      * with SSRC_out every complete chunk of leftover plus worst case ASRC output */
     p->txBlockFrames    = p->outStage ?
@@ -377,10 +423,10 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
                           (((p->maxOutFrames * p->outRate) / p->anchorOut) + 1U);
 
     /* Output prime level: default two block periods plus one SSRC_out chunk */
-    minPrime = swasrc_max(p->txPeriodFrames, pEff->outChunkFrames);
+    minPrime = SwAsrc_getMax(p->txPeriodFrames, pEff->outChunkFrames);
     if (pEff->txPrimeFrames == 0U)
     {
-        pEff->txPrimeFrames = (2U * p->txPeriodFrames) + (p->outStage ? p->ssrcOutOutFrames : 0U);
+        pEff->txPrimeFrames = (SWASRC_TX_PRIME_BLOCKS * p->txPeriodFrames) + (p->outStage ? p->ssrcOutOutFrames : 0U);
     }
     if (pEff->txPrimeFrames < minPrime)
     {
@@ -390,35 +436,37 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
 
     /* FIFO sizes, powers of two. RX: several stage A blocks or 12.5 ms. TX: the
      * prime level, one block of level jitter and the block being written. */
-    p->rxFifoBytes  = swasrc_clp2(swasrc_max(swasrc_max(4U * p->ssrcInFrames, p->inRate / 80U),
-                                             2U * pEff->inChunkFrames) * p->frameBytes);
-    p->txFifoBytes  = swasrc_clp2((p->txPrimeFrames + (2U * p->txBlockFrames)) * p->frameBytes);
+    p->rxFifoBytes  = SwAsrc_roundUpPowerOf2(SwAsrc_getMax(SwAsrc_getMax(SWASRC_RX_FIFO_STAGE_CALLS * p->ssrcInFrames,
+                                                                         p->inRate / SWASRC_RX_FIFO_MIN_DIVISOR),
+                                                           SWASRC_FIFO_MIN_CHUNKS * pEff->inChunkFrames) * p->frameBytes);
+    p->txFifoBytes  = SwAsrc_roundUpPowerOf2((p->txPrimeFrames + (SWASRC_TX_FIFO_BLOCKS * p->txBlockFrames)) *
+                                             p->frameBytes);
 
     /* Ratio: side frames -> anchor frames, hardware rates in the anchor domain */
     p->rxToAnchor   = (double)p->anchorIn  / (double)p->inRate;
     p->txToAnchor   = (double)p->anchorOut / (double)p->outRate;
-    p->hwAnchorIn   = (double)pEff->hwInRate  * p->rxToAnchor;
-    p->hwAnchorOut  = (double)pEff->hwOutRate * p->txToAnchor;
-    p->nominalRatio = p->hwAnchorOut / p->hwAnchorIn;
+    p->hwAnchorIn   = (float)((double)pEff->hwInRate  * p->rxToAnchor);
+    p->hwAnchorOut  = (float)((double)pEff->hwOutRate * p->txToAnchor);
+    p->nominalRatio = ((double)pEff->hwOutRate * p->txToAnchor) / ((double)pEff->hwInRate * p->rxToAnchor);
 
     /* ASRC prototype filter */
-    if (p->anchorIn == 32000U)
+    if (p->anchorIn == SWASRC_ANCHOR_32K)
     {
         p->filterIdx = SWASRC_F32TO48;
     }
-    else if ((p->anchorIn == 44100U) && (p->anchorOut == 32000U))
+    else if ((p->anchorIn == SWASRC_ANCHOR_44K1) && (p->anchorOut == SWASRC_ANCHOR_32K))
     {
         p->filterIdx = SWASRC_F44TO32;
     }
-    else if (p->anchorIn == 44100U)
+    else if (p->anchorIn == SWASRC_ANCHOR_44K1)
     {
         p->filterIdx = SWASRC_F44TO48;
     }
-    else if (p->anchorOut == 32000U)
+    else if (p->anchorOut == SWASRC_ANCHOR_32K)
     {
         p->filterIdx = SWASRC_F48TO32;
     }
-    else if (p->anchorOut == 44100U)
+    else if (p->anchorOut == SWASRC_ANCHOR_44K1)
     {
         p->filterIdx = SWASRC_F48TO44;
     }
@@ -428,94 +476,79 @@ static SwAsrc_Status swasrc_plan(const SwAsrc_Config *pCfg, SwAsrc_Config *pEff,
     }
 
     /* Control loop timing and level correction clamp */
-    p->tickSec       = (double)pEff->ctrlPeriodSec;
-    p->warmupTicks   = swasrc_secToTicks(SWASRC_WARMUP_SEC, p->tickSec);
-    p->settleTicks   = swasrc_secToTicks(SWASRC_SETTLE_SEC, p->tickSec);
-    p->setpointTicks = swasrc_secToTicks(SWASRC_SETPOINT_SEC, p->tickSec);
-    p->maxTrimPpm    = (double)pEff->maxTrimPpm;
+    p->tickSec       = pEff->ctrlPeriodSec;
+    p->warmupTicks   = SwAsrc_convertSecToTicks(SWASRC_WARMUP_SEC, p->tickSec);
+    p->settleTicks   = SwAsrc_convertSecToTicks(SWASRC_SETTLE_SEC, p->tickSec);
+    p->setpointTicks = SwAsrc_convertSecToTicks(SWASRC_SETPOINT_SEC, p->tickSec);
+    p->maxTrimPpm    = pEff->maxTrimPpm;
 
     return SWASRC_OK;
 }
 
-/* ========================================================================== */
-/*                         Memory layout                                      */
-/* ========================================================================== */
-
-/* Bump allocator over the caller's block. With base 0 it only measures. */
-typedef struct
+/**
+ * \brief  Takes the next aligned piece of the caller's memory block. Nothing is allocated: only
+ *         the offset moves. With base 0 it only measures.
+ *
+ * \param  pCur   Memory cursor
+ * \param  bytes  Size of the piece
+ * \param  align  Alignment, a power of two
+ *
+ * \return Address of the piece (an offset from 0 when only measuring)
+ */
+static void *SwAsrc_carveMem(SwAsrc_MemCursor *pCur, uint32_t bytes, uint32_t align)
 {
-    uintptr_t base;
-    uint32_t  offset;
-    uint32_t  maxAlign;
-} SwAsrc_Alloc;
+    uint32_t off = (pCur->offset + align - 1U) & ~(align - 1U);
 
-static void *swasrc_alloc(SwAsrc_Alloc *pA, uint32_t bytes, uint32_t align)
-{
-    uint32_t off = (pA->offset + align - 1U) & ~(align - 1U);
-
-    pA->offset = off + bytes;
-    if (align > pA->maxAlign)
+    pCur->offset = off + bytes;
+    if (align > pCur->maxAlign)
     {
-        pA->maxAlign = align;
+        pCur->maxAlign = align;
     }
-    return (void *)(pA->base + off);
+    return (void *)(pCur->base + off);
 }
 
-/* SSRC geometry and buffers, from the AUDIOLIB getters */
-typedef struct
+/**
+ * \brief  Fills the SSRC init arguments and gets the buffer, coefficient and handle sizes from
+ *         AUDIOLIB for one SSRC stage.
+ *
+ * \param  p         Chain parameters
+ * \param  inHz      Input rate of the stage
+ * \param  outHz     Output rate of the stage
+ * \param  inFrames  Input frames per kernel call
+ * \param  pSizes    [out] Init arguments and sizes
+ *
+ * \return SWASRC_OK, SWASRC_E_RATE (ratio not supported) or SWASRC_E_KERNEL (AUDIOLIB getter
+ *         failed)
+ */
+static SwAsrc_Status SwAsrc_getSsrcSizes(const SwAsrc_ChainParams *p, uint32_t inHz, uint32_t outHz, uint32_t inFrames,
+                                         SwAsrc_SsrcSizes *pSizes)
 {
-    AUDIOLIB_ssrc_InitArgs       args;
-    AUDIOLIB_ssrc_bufferParams_t ring;
-    uint32_t                     outFrames;
-    uint32_t                     coeffBytes;
-    uint32_t                     handleBytes;
-} SwAsrc_SsrcGeom;
-
-/* Everything that lives in the instance memory block */
-typedef struct
-{
-    SwAsrc_Obj      *pObj;
-    SwAsrc_SsrcGeom  ssrcIn, ssrcOut;
-    float           *pSsrcInRing, *pSsrcOutRing, *pSsrcInCoeffs, *pSsrcOutCoeffs, *pSsrcOutBlock;
-    float           *pAsrcNonInterleaved, *pAsrcOut, *pAsrcIn, *pAsrcFilterRem, *pAsrcCoeffs;
-    float           *pRingWork;
-    int32_t         *pRxWorkQ31, *pTxWorkQ31;
-    uint8_t         *pRxFifo, *pTxFifo;
-    void            *pAsrcHandle, *pMatTransHandle, *pSsrcInHandle, *pSsrcOutHandle, *pQ2fHandle, *pF2qHandle;
-    AUDIOLIB_asrc_InitArgs asrcArgs;
-    uint32_t         asrcOutFrames;
-    AUDIOLIB_typeConversion_InitArgs convArgs;
-} SwAsrc_Layout;
-
-static SwAsrc_Status swasrc_ssrcGeom(const SwAsrc_Plan *p, uint32_t inHz, uint32_t outHz, uint32_t inFrames,
-                                     SwAsrc_SsrcGeom *pGeom)
-{
-    ssrc_sample_rate_t inRate  = swasrc_rate(inHz)->ssrcRate;
-    ssrc_sample_rate_t outRate = swasrc_rate(outHz)->ssrcRate;
+    ssrc_sample_rate_t inRate  = SwAsrc_findRate(inHz)->ssrcRate;
+    ssrc_sample_rate_t outRate = SwAsrc_findRate(outHz)->ssrcRate;
     int32_t            val;
 
-    memset(pGeom, 0, sizeof(*pGeom));
+    memset(pSizes, 0, sizeof(*pSizes));
     if (AUDIOLIB_ssrc_checkValidRatio(inRate, outRate) != AUDIOLIB_SUCCESS)
     {
         return SWASRC_E_RATE;
     }
 
-    pGeom->args.funcStyle        = p->funcStyle;
-    pGeom->args.inputSampleCount = inFrames;
-    pGeom->args.sampleDataType   = AUDIOLIB_FLOAT32;
-    pGeom->args.inputSampleRate  = inRate;
-    pGeom->args.outputSampleRate = outRate;
-    pGeom->args.numChannels      = (uint8_t)p->numCh;
-    pGeom->args.dataFormat       = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
-    pGeom->args.bufferFormat     = AUDIOLIB_SSRC_BUFFER_FORMAT_PING_PONG_CIRCULAR;
-    pGeom->args.enableMMA        = 0U;
-    pGeom->args.mmaSize          = DSPLIB_MMA_SIZE_32_BIT;
+    pSizes->args.funcStyle        = p->funcStyle;
+    pSizes->args.inputSampleCount = inFrames;
+    pSizes->args.sampleDataType   = AUDIOLIB_FLOAT32;
+    pSizes->args.inputSampleRate  = inRate;
+    pSizes->args.outputSampleRate = outRate;
+    pSizes->args.numChannels      = (uint8_t)p->numCh;
+    pSizes->args.dataFormat       = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
+    pSizes->args.bufferFormat     = AUDIOLIB_SSRC_BUFFER_FORMAT_PING_PONG_CIRCULAR;
+    pSizes->args.enableMMA        = 0U;
+    pSizes->args.mmaSize          = DSPLIB_MMA_SIZE_32_BIT;
 
     /* Circular input buffer: aligned to its own size (one ring), x4 adds a second half as intermediate */
     if ((AUDIOLIB_ssrc_getCircularBufferParams(inRate, outRate, inFrames, (uint8_t)p->numCh, AUDIOLIB_FLOAT32,
-                                               &pGeom->ring) != AUDIOLIB_SUCCESS) ||
-        !swasrc_isPow2(pGeom->ring.alignment) ||
-        ((pGeom->ring.alignment / sizeof(float)) < (inFrames * p->numCh)))
+                                               &pSizes->ring) != AUDIOLIB_SUCCESS) ||
+        !SwAsrc_isPowerOf2(pSizes->ring.alignment) ||
+        ((pSizes->ring.alignment / sizeof(float)) < (inFrames * p->numCh)))
     {
         return SWASRC_E_KERNEL;
     }
@@ -525,7 +558,7 @@ static SwAsrc_Status swasrc_ssrcGeom(const SwAsrc_Plan *p, uint32_t inHz, uint32
     {
         return SWASRC_E_KERNEL;
     }
-    pGeom->outFrames = (uint32_t)val;
+    pSizes->outFrames = (uint32_t)val;
 
     val = AUDIOLIB_ssrc_getFilterCoeffSize(inRate, outRate, AUDIOLIB_SSRC_BUFFER_FORMAT_PING_PONG_CIRCULAR,
                                            0U, DSPLIB_MMA_SIZE_32_BIT, AUDIOLIB_FLOAT32);
@@ -533,24 +566,31 @@ static SwAsrc_Status swasrc_ssrcGeom(const SwAsrc_Plan *p, uint32_t inHz, uint32
     {
         return SWASRC_E_KERNEL;
     }
-    pGeom->coeffBytes = (uint32_t)val;
+    pSizes->coeffBytes = (uint32_t)val;
 
-    val = AUDIOLIB_ssrc_getHandleSize(&pGeom->args);
+    val = AUDIOLIB_ssrc_getHandleSize(&pSizes->args);
     if (val <= 0)
     {
         return SWASRC_E_KERNEL;
     }
-    pGeom->handleBytes = (uint32_t)val;
+    pSizes->handleBytes = (uint32_t)val;
 
     return SWASRC_OK;
 }
 
-/*
- * Lays out every buffer of the instance in the block at pA->base, largest
- * alignment first so a block aligned to the largest alignment has no gaps.
- * Run once with base 0 to measure, then again on the real block.
+/**
+ * \brief  Places every buffer of the instance in the caller's memory block, largest alignment
+ *         first so that a block aligned to the largest alignment has no gaps. Run once with base 0
+ *         to measure the size, then again on the real block.
+ *
+ * \param  p     Chain parameters
+ * \param  pCur  Memory cursor
+ * \param  pL    [out] Buffer addresses and kernel init arguments
+ *
+ * \return SWASRC_OK, SWASRC_E_RATE or SWASRC_E_KERNEL (AUDIOLIB sizes do not match the chain
+ *         parameters)
  */
-static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsrc_Layout *pL)
+static SwAsrc_Status SwAsrc_mapMemory(const SwAsrc_ChainParams *p, SwAsrc_MemCursor *pCur, SwAsrc_MemMap *pL)
 {
     const uint32_t frameBytes = p->frameBytes;
     SwAsrc_Status  st;
@@ -563,22 +603,34 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     /* ---- Kernel geometry from the library getters ---------------------- */
     if (p->inStage)
     {
-        st = swasrc_ssrcGeom(p, p->inRate, p->anchorIn, p->ssrcInFrames, &pL->ssrcIn);
-        if ((st != SWASRC_OK) || (pL->ssrcIn.outFrames != p->ssrcInOutFrames))
+        st = SwAsrc_getSsrcSizes(p, p->inRate, p->anchorIn, p->ssrcInFrames, &pL->ssrcIn);
+        if (st != SWASRC_OK)
         {
-            return (st != SWASRC_OK) ? st : SWASRC_E_KERNEL;
+            /* Rate pair not supported or an AUDIOLIB getter failed */
+            return st;
+        }
+        if (pL->ssrcIn.outFrames != p->ssrcInOutFrames)
+        {
+            /* The buffer sizes in the chain parameters assume this output per call */
+            return SWASRC_E_KERNEL;
         }
     }
     if (p->outStage)
     {
-        st = swasrc_ssrcGeom(p, p->anchorOut, p->outRate, p->ssrcOutInFrames, &pL->ssrcOut);
-        if ((st != SWASRC_OK) || (pL->ssrcOut.outFrames != p->ssrcOutOutFrames))
+        st = SwAsrc_getSsrcSizes(p, p->anchorOut, p->outRate, p->ssrcOutInFrames, &pL->ssrcOut);
+        if (st != SWASRC_OK)
         {
-            return (st != SWASRC_OK) ? st : SWASRC_E_KERNEL;
+            /* Rate pair not supported or an AUDIOLIB getter failed */
+            return st;
+        }
+        if (pL->ssrcOut.outFrames != p->ssrcOutOutFrames)
+        {
+            /* The buffer sizes in the chain parameters assume this output per call */
+            return SWASRC_E_KERNEL;
         }
     }
 
-    val = AUDIOLIB_asrc_getOutBufferLength(swasrc_rate(p->anchorIn)->asrcRate, swasrc_rate(p->anchorOut)->asrcRate,
+    val = AUDIOLIB_asrc_getOutBufferLength(SwAsrc_findRate(p->anchorIn)->asrcRate, SwAsrc_findRate(p->anchorOut)->asrcRate,
                                            p->blockSize);
     if ((val <= 0) || ((uint32_t)val > p->maxOutFrames))
     {
@@ -589,8 +641,8 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     pL->asrcArgs.funcStyle              = p->funcStyle;
     pL->asrcArgs.maxSampleCountPerBlock = p->blockSize;
     pL->asrcArgs.sampleDataType         = AUDIOLIB_FLOAT32;
-    pL->asrcArgs.inputSampleRate        = swasrc_rate(p->anchorIn)->asrcRate;
-    pL->asrcArgs.outputSampleRate       = swasrc_rate(p->anchorOut)->asrcRate;
+    pL->asrcArgs.inputSampleRate        = SwAsrc_findRate(p->anchorIn)->asrcRate;
+    pL->asrcArgs.outputSampleRate       = SwAsrc_findRate(p->anchorOut)->asrcRate;
     pL->asrcArgs.numChannels            = (uint8_t)p->numCh;
     pL->asrcArgs.dataFormat             = AUDIOLIB_DATA_FORMAT_INTERLEAVED;
     pL->asrcArgs.frameModuloFactor      = SWASRC_FRAME_MODULO;
@@ -602,15 +654,15 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     outRingFirst = p->inStage && p->outStage && (pL->ssrcOut.ring.alignment > pL->ssrcIn.ring.alignment);
     if (outRingFirst)
     {
-        pL->pSsrcOutRing = swasrc_alloc(pA, pL->ssrcOut.ring.bufferSize, pL->ssrcOut.ring.alignment);
+        pL->pSsrcOutRing = SwAsrc_carveMem(pCur, pL->ssrcOut.ring.bufferSize, pL->ssrcOut.ring.alignment);
     }
     if (p->inStage)
     {
-        pL->pSsrcInRing = swasrc_alloc(pA, pL->ssrcIn.ring.bufferSize, pL->ssrcIn.ring.alignment);
+        pL->pSsrcInRing = SwAsrc_carveMem(pCur, pL->ssrcIn.ring.bufferSize, pL->ssrcIn.ring.alignment);
     }
     if (p->outStage && !outRingFirst)
     {
-        pL->pSsrcOutRing = swasrc_alloc(pA, pL->ssrcOut.ring.bufferSize, pL->ssrcOut.ring.alignment);
+        pL->pSsrcOutRing = SwAsrc_carveMem(pCur, pL->ssrcOut.ring.bufferSize, pL->ssrcOut.ring.alignment);
     }
 
     /* ---- ASRC buffers. Sizes are those of the TI reference example (larger
@@ -622,18 +674,19 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pAsrcNonInterleaved = swasrc_alloc(pA, swasrc_max(bytes, (uint32_t)val), 4096U);
+    pL->pAsrcNonInterleaved = SwAsrc_carveMem(pCur, SwAsrc_getMax(bytes, (uint32_t)val), SWASRC_ALIGN_ASRC_WORK);
 
-    pL->pAsrcOut = swasrc_alloc(pA, (p->maxOutFrames + (2U * p->blockSize)) * frameBytes, 512U);
+    pL->pAsrcOut = SwAsrc_carveMem(pCur, (p->maxOutFrames + (SWASRC_ASRC_OUT_SPARE_BLOCKS * p->blockSize)) * frameBytes,
+                                   SWASRC_ALIGN_ASRC_OUT);
 
-    pL->pObj = swasrc_alloc(pA, (uint32_t)sizeof(SwAsrc_Obj), 128U);
+    pL->pObj = SwAsrc_carveMem(pCur, (uint32_t)sizeof(SwAsrc_Obj), SWASRC_ALIGN_DEFAULT);
 
     /* ---- FIFOs ----------------------------------------------------------- */
-    pL->pRxFifo = swasrc_alloc(pA, p->rxFifoBytes, 128U);
-    pL->pTxFifo = swasrc_alloc(pA, p->txFifoBytes, 128U);
+    pL->pRxFifo = SwAsrc_carveMem(pCur, p->rxFifoBytes, SWASRC_ALIGN_DEFAULT);
+    pL->pTxFifo = SwAsrc_carveMem(pCur, p->txFifoBytes, SWASRC_ALIGN_DEFAULT);
 
     /* ---- ASRC input, filter state and coefficients ----------------------- */
-    pL->pAsrcIn = swasrc_alloc(pA, p->blockSize * frameBytes, 128U);
+    pL->pAsrcIn = SwAsrc_carveMem(pCur, p->blockSize * frameBytes, SWASRC_ALIGN_DEFAULT);
 
     bytes = p->numCh * (SWASRC_FRAME_MODULO - 1U) * SWASRC_SAMPLE_BYTES * (uint32_t)sizeof(float);
     val   = AUDIOLIB_asrc_getFilterRembufSize((uint8_t)p->numCh, AUDIOLIB_FLOAT32, SWASRC_FRAME_MODULO);
@@ -641,34 +694,34 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pAsrcFilterRem = swasrc_alloc(pA, swasrc_max(bytes, (uint32_t)val), 128U);
+    pL->pAsrcFilterRem = SwAsrc_carveMem(pCur, SwAsrc_getMax(bytes, (uint32_t)val), SWASRC_ALIGN_DEFAULT);
 
     val = AUDIOLIB_asrc_getFilterCoeffSize(AUDIOLIB_FLOAT32);
     if ((val <= 0) || ((uint32_t)val > gSwAsrcFilters[p->filterIdx].bytes))
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pAsrcCoeffs = swasrc_alloc(pA, gSwAsrcFilters[p->filterIdx].bytes, AUDIOLIB_L2DATA_ALIGNMENT);
+    pL->pAsrcCoeffs = SwAsrc_carveMem(pCur, gSwAsrcFilters[p->filterIdx].bytes, AUDIOLIB_L2DATA_ALIGNMENT);
 
     /* ---- SSRC coefficients and output ------------------------------------ */
     if (p->inStage)
     {
-        pL->pSsrcInCoeffs = swasrc_alloc(pA, pL->ssrcIn.coeffBytes, AUDIOLIB_L2DATA_ALIGNMENT);
+        pL->pSsrcInCoeffs = SwAsrc_carveMem(pCur, pL->ssrcIn.coeffBytes, AUDIOLIB_L2DATA_ALIGNMENT);
     }
     if (p->outStage)
     {
-        pL->pSsrcOutCoeffs = swasrc_alloc(pA, pL->ssrcOut.coeffBytes, AUDIOLIB_L2DATA_ALIGNMENT);
-        pL->pSsrcOutBlock  = swasrc_alloc(pA, p->ssrcOutOutFrames * frameBytes, 128U);
+        pL->pSsrcOutCoeffs = SwAsrc_carveMem(pCur, pL->ssrcOut.coeffBytes, AUDIOLIB_L2DATA_ALIGNMENT);
+        pL->pSsrcOutBlock  = SwAsrc_carveMem(pCur, p->ssrcOutOutFrames * frameBytes, SWASRC_ALIGN_DEFAULT);
     }
 
     /* ---- Work buffers ---------------------------------------------------- */
     if (!p->zeroCopy)
     {
         /* Blocks may straddle the RX FIFO / SSRC_in ring end: go through linear buffers */
-        pL->pRxWorkQ31 = swasrc_alloc(pA, p->ssrcInFrames * frameBytes, 128U);
+        pL->pRxWorkQ31 = SwAsrc_carveMem(pCur, p->ssrcInFrames * frameBytes, SWASRC_ALIGN_DEFAULT);
         if (p->inStage)
         {
-            pL->pRingWork = swasrc_alloc(pA, p->ssrcInFrames * frameBytes, 128U);
+            pL->pRingWork = SwAsrc_carveMem(pCur, p->ssrcInFrames * frameBytes, SWASRC_ALIGN_DEFAULT);
         }
     }
     /* float -> Q31 before the TX FIFO when not converted in place: without
@@ -676,7 +729,7 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     txWorkFrames = (!p->outStage) ? p->txBlockFrames : ((!p->zeroCopy) ? p->ssrcOutOutFrames : 0U);
     if (txWorkFrames != 0U)
     {
-        pL->pTxWorkQ31 = swasrc_alloc(pA, txWorkFrames * frameBytes, 128U);
+        pL->pTxWorkQ31 = SwAsrc_carveMem(pCur, txWorkFrames * frameBytes, SWASRC_ALIGN_DEFAULT);
     }
 
     /* ---- Kernel handles -------------------------------------------------- */
@@ -685,22 +738,22 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pAsrcHandle = swasrc_alloc(pA, (uint32_t)val, 128U);
+    pL->pAsrcHandle = SwAsrc_carveMem(pCur, (uint32_t)val, SWASRC_ALIGN_DEFAULT);
 
     val = DSPLIB_matTrans_getHandleSize(NULL);
     if (val <= 0)
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pMatTransHandle = swasrc_alloc(pA, (uint32_t)val, 128U);
+    pL->pMatTransHandle = SwAsrc_carveMem(pCur, (uint32_t)val, SWASRC_ALIGN_DEFAULT);
 
     if (p->inStage)
     {
-        pL->pSsrcInHandle = swasrc_alloc(pA, pL->ssrcIn.handleBytes, 128U);
+        pL->pSsrcInHandle = SwAsrc_carveMem(pCur, pL->ssrcIn.handleBytes, SWASRC_ALIGN_DEFAULT);
     }
     if (p->outStage)
     {
-        pL->pSsrcOutHandle = swasrc_alloc(pA, pL->ssrcOut.handleBytes, 128U);
+        pL->pSsrcOutHandle = SwAsrc_carveMem(pCur, pL->ssrcOut.handleBytes, SWASRC_ALIGN_DEFAULT);
     }
 
     val = AUDIOLIB_typeConversion_getHandleSize(&pL->convArgs);
@@ -708,8 +761,8 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
     {
         return SWASRC_E_KERNEL;
     }
-    pL->pQ2fHandle = swasrc_alloc(pA, (uint32_t)val, 128U);
-    pL->pF2qHandle = swasrc_alloc(pA, (uint32_t)val, 128U);
+    pL->pQ2fHandle = SwAsrc_carveMem(pCur, (uint32_t)val, SWASRC_ALIGN_DEFAULT);
+    pL->pF2qHandle = SwAsrc_carveMem(pCur, (uint32_t)val, SWASRC_ALIGN_DEFAULT);
 
     return SWASRC_OK;
 }
@@ -718,11 +771,20 @@ static SwAsrc_Status swasrc_layout(const SwAsrc_Plan *p, SwAsrc_Alloc *pA, SwAsr
 /*                         Kernel initialization                              */
 /* ========================================================================== */
 
-static SwAsrc_Status swasrc_asrcInit(SwAsrc_Obj *pObj, SwAsrc_Layout *pL)
+/**
+ * \brief  Copies the ASRC filter into the instance memory and initializes the ASRC kernel at the
+ *         nominal ratio.
+ *
+ * \param  pObj  Instance
+ * \param  pL    Memory map
+ *
+ * \return SWASRC_OK or SWASRC_E_KERNEL
+ */
+static SwAsrc_Status SwAsrc_initAsrc(SwAsrc_Obj *pObj, SwAsrc_MemMap *pL)
 {
-    const SwAsrc_Plan     *p = &pObj->plan;
-    AUDIOLIB_bufParams2D_t bufIn  = {AUDIOLIB_FLOAT32, p->numCh, p->blockSize, (int32_t)p->frameBytes};
-    AUDIOLIB_bufParams2D_t bufOut = {AUDIOLIB_FLOAT32, p->numCh, pL->asrcOutFrames, (int32_t)p->frameBytes};
+    const SwAsrc_ChainParams *p      = &pObj->params;
+    AUDIOLIB_bufParams2D_t    bufIn  = {AUDIOLIB_FLOAT32, p->numCh, p->blockSize, (int32_t)p->frameBytes};
+    AUDIOLIB_bufParams2D_t    bufOut = {AUDIOLIB_FLOAT32, p->numCh, pL->asrcOutFrames, (int32_t)p->frameBytes};
 
     pObj->asrcHandle          = pL->pAsrcHandle;
     pObj->matTransHandle      = pL->pMatTransHandle;
@@ -752,27 +814,40 @@ static SwAsrc_Status swasrc_asrcInit(SwAsrc_Obj *pObj, SwAsrc_Layout *pL)
     return SWASRC_OK;
 }
 
-static SwAsrc_Status swasrc_ssrcInit(const SwAsrc_Plan *p, SwAsrc_Ssrc *pSsrc, SwAsrc_SsrcGeom *pGeom,
+/**
+ * \brief  Copies the SSRC filter into the instance memory and initializes one SSRC stage.
+ *
+ * \param  p        Chain parameters
+ * \param  pSsrc    [out] SSRC stage
+ * \param  pSizes   Init arguments and sizes
+ * \param  pHandle  Kernel handle memory
+ * \param  pRing    Circular input buffer
+ * \param  pCoeffs  Filter coefficient memory
+ * \param  pOut     Output buffer
+ *
+ * \return SWASRC_OK or SWASRC_E_KERNEL
+ */
+static SwAsrc_Status SwAsrc_initSsrc(const SwAsrc_ChainParams *p, SwAsrc_SsrcStage *pSsrc, SwAsrc_SsrcSizes *pSizes,
                                      void *pHandle, float *pRing, float *pCoeffs, float *pOut)
 {
-    AUDIOLIB_bufParams2D_t bufIn  = {AUDIOLIB_FLOAT32, p->numCh, pGeom->args.inputSampleCount, (int32_t)p->frameBytes};
-    AUDIOLIB_bufParams2D_t bufOut = {AUDIOLIB_FLOAT32, p->numCh, pGeom->outFrames, (int32_t)p->frameBytes};
+    AUDIOLIB_bufParams2D_t bufIn  = {AUDIOLIB_FLOAT32, p->numCh, pSizes->args.inputSampleCount, (int32_t)p->frameBytes};
+    AUDIOLIB_bufParams2D_t bufOut = {AUDIOLIB_FLOAT32, p->numCh, pSizes->outFrames, (int32_t)p->frameBytes};
 
     pSsrc->handle     = pHandle;
     pSsrc->pRing      = pRing;
-    pSsrc->ringElems  = pGeom->ring.alignment / (uint32_t)sizeof(float);
+    pSsrc->ringElems  = pSizes->ring.alignment / (uint32_t)sizeof(float);
     pSsrc->wrIdx      = 0U;
-    pSsrc->chunkElems = pGeom->args.inputSampleCount * p->numCh;
+    pSsrc->chunkElems = pSizes->args.inputSampleCount * p->numCh;
     pSsrc->fillElems  = 0U;
     pSsrc->pCoeffs    = pCoeffs;
     pSsrc->pOut       = pOut;
 
-    if ((AUDIOLIB_ssrc_copyFilterCoeffs(pGeom->args.inputSampleRate, pGeom->args.outputSampleRate,
+    if ((AUDIOLIB_ssrc_copyFilterCoeffs(pSizes->args.inputSampleRate, pSizes->args.outputSampleRate,
                                         AUDIOLIB_SSRC_BUFFER_FORMAT_PING_PONG_CIRCULAR, 0U, DSPLIB_MMA_SIZE_32_BIT,
                                         AUDIOLIB_FLOAT32, gSwAsrcSsrcDn1, gSwAsrcSsrcDn2, gSwAsrcSsrcUp1,
-                                        gSwAsrcSsrcUp2, (int32_t)pGeom->coeffBytes, pCoeffs) != AUDIOLIB_SUCCESS) ||
-        (AUDIOLIB_ssrc_init_checkParams(pHandle, &bufIn, &bufOut, &pGeom->args) != AUDIOLIB_SUCCESS) ||
-        (AUDIOLIB_ssrc_init(pHandle, &bufIn, &bufOut, &pGeom->args) != AUDIOLIB_SUCCESS) ||
+                                        gSwAsrcSsrcUp2, (int32_t)pSizes->coeffBytes, pCoeffs) != AUDIOLIB_SUCCESS) ||
+        (AUDIOLIB_ssrc_init_checkParams(pHandle, &bufIn, &bufOut, &pSizes->args) != AUDIOLIB_SUCCESS) ||
+        (AUDIOLIB_ssrc_init(pHandle, &bufIn, &bufOut, &pSizes->args) != AUDIOLIB_SUCCESS) ||
         /* Mandatory after every init: clears the filter history in the ring */
         (AUDIOLIB_ssrc_set(pHandle, AUDIOLIB_SSRC_MODE_RESET, pRing, NULL) != AUDIOLIB_SUCCESS) ||
         (AUDIOLIB_ssrc_exec_checkParams(pHandle, pRing, NULL, pCoeffs, pOut) != AUDIOLIB_SUCCESS))
@@ -782,9 +857,23 @@ static SwAsrc_Status swasrc_ssrcInit(const SwAsrc_Plan *p, SwAsrc_Ssrc *pSsrc, S
     return SWASRC_OK;
 }
 
-/* One AUDIOLIB_typeConversion instance for a fixed block of interleaved frames */
-static SwAsrc_Status swasrc_convInit(const SwAsrc_Plan *p, SwAsrc_Layout *pL, void *pHandle,
-                                     uint32_t inType, uint32_t outType, uint32_t frames, void *pIn, void *pOut)
+/**
+ * \brief  Initializes one AUDIOLIB type conversion (Q31 to float or float to Q31) for a fixed
+ *         block of interleaved frames.
+ *
+ * \param  p        Chain parameters
+ * \param  pL       Memory map
+ * \param  pHandle  Kernel handle memory
+ * \param  inType   AUDIOLIB input data type
+ * \param  outType  AUDIOLIB output data type
+ * \param  frames   Frames per call
+ * \param  pIn      Input buffer
+ * \param  pOut     Output buffer
+ *
+ * \return SWASRC_OK or SWASRC_E_KERNEL
+ */
+static SwAsrc_Status SwAsrc_initConversion(const SwAsrc_ChainParams *p, SwAsrc_MemMap *pL, void *pHandle,
+                                           uint32_t inType, uint32_t outType, uint32_t frames, void *pIn, void *pOut)
 {
     AUDIOLIB_bufParams2D_t bufIn  = {inType,  p->numCh, frames, (int32_t)p->frameBytes};
     AUDIOLIB_bufParams2D_t bufOut = {outType, p->numCh, frames, (int32_t)p->frameBytes};
@@ -802,17 +891,32 @@ static SwAsrc_Status swasrc_convInit(const SwAsrc_Plan *p, SwAsrc_Layout *pL, vo
 /*                         Kernel execution helpers                           */
 /* ========================================================================== */
 
-/* Q31 <-> float on one fixed size block. A failure only counts. */
-static inline void swasrc_convert(SwAsrc_Obj *pObj, AUDIOLIB_kernelHandle handle, void *pIn, void *pOut)
+/**
+ * \brief  Runs one type conversion (Q31 to float or float to Q31) on a fixed size block. A kernel
+ *         error is only counted.
+ *
+ * \param  pObj    Instance
+ * \param  handle  Type conversion kernel
+ * \param  pIn     Input block
+ * \param  pOut    Output block
+ */
+static inline void SwAsrc_convertFormat(SwAsrc_Obj *pObj, AUDIOLIB_kernelHandle handle, void *pIn, void *pOut)
 {
     if (AUDIOLIB_typeConversion_exec(handle, pIn, pOut) != AUDIOLIB_SUCCESS)
     {
-        swasrc_statInc(&pObj->stats.asrcErrors);
+        SwAsrc_incrementStat(&pObj->stats.asrcErrors);
     }
 }
 
-/* Appends 'elems' floats to the next chunk in the SSRC ring, wrapping at the ring end */
-static void swasrc_ringWrite(SwAsrc_Ssrc *pSsrc, const float *pSrc, uint32_t elems)
+/**
+ * \brief  Appends samples to the next chunk in the SSRC circular input buffer, wrapping at its
+ *         end.
+ *
+ * \param  pSsrc  SSRC stage
+ * \param  pSrc   Samples to append
+ * \param  elems  Number of floats
+ */
+static void SwAsrc_writeRing(SwAsrc_SsrcStage *pSsrc, const float *pSrc, uint32_t elems)
 {
     uint32_t pos   = (pSsrc->wrIdx + pSsrc->fillElems) & (pSsrc->ringElems - 1U);
     uint32_t room  = pSsrc->ringElems - pos;
@@ -826,8 +930,16 @@ static void swasrc_ringWrite(SwAsrc_Ssrc *pSsrc, const float *pSrc, uint32_t ele
     pSsrc->fillElems += elems;
 }
 
-/* The next chunk is complete in the ring: run the kernel into pOut, move on to the next chunk */
-static bool swasrc_ssrcRun(SwAsrc_Ssrc *pSsrc, float *pOut)
+/**
+ * \brief  Runs the SSRC kernel on the chunk that is complete in the ring and moves on to the next
+ *         chunk.
+ *
+ * \param  pSsrc  SSRC stage
+ * \param  pOut   Output buffer
+ *
+ * \return true if the kernel succeeded
+ */
+static bool SwAsrc_runSsrc(SwAsrc_SsrcStage *pSsrc, float *pOut)
 {
     AUDIOLIB_STATUS st = AUDIOLIB_ssrc_exec(pSsrc->handle, pSsrc->pRing, NULL, pSsrc->pCoeffs, pOut);
 
@@ -840,20 +952,23 @@ static bool swasrc_ssrcRun(SwAsrc_Ssrc *pSsrc, float *pOut)
 /*                         Processing stages                                  */
 /* ========================================================================== */
 
-/*
- * Stage A: RX FIFO -> Q31 to float -> [SSRC_in] -> ASRC input block.
- * Each call appends ssrcInOutFrames to pAsrcIn; blockSize is a whole number of
- * them (1 call with SSRC_in up or off, 2 or 4 with SSRC_in down).
- * True if a block was processed.
+/**
+ * \brief  Stage A: RX FIFO, Q31 to float, SSRC_in (if used), into the ASRC input block. Each call
+ *         adds ssrcInOutFrames; blockSize is a whole number of them (1 call with SSRC_in up or
+ *         off, 2 or 4 with SSRC_in down).
+ *
+ * \param  pObj  Instance
+ *
+ * \return true if a block was processed
  */
-static bool swasrc_stageIn(SwAsrc_Obj *pObj)
+static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj)
 {
-    const SwAsrc_Plan *p       = &pObj->plan;
-    const uint32_t     inBytes = p->ssrcInFrames * p->frameBytes;
-    float             *pDst;
-    void              *pQ31;
+    const SwAsrc_ChainParams *p       = &pObj->params;
+    const uint32_t            inBytes = p->ssrcInFrames * p->frameBytes;
+    float                    *pDst;
+    void                     *pQ31;
 
-    if ((swasrc_fifoFill(&pObj->rxFifo) < inBytes) || ((pObj->asrcInFill + p->ssrcInOutFrames) > p->blockSize))
+    if ((SwAsrcFifo_getFill(&pObj->rxFifo) < inBytes) || ((pObj->asrcInFill + p->ssrcInOutFrames) > p->blockSize))
     {
         return false;
     }
@@ -862,44 +977,44 @@ static bool swasrc_stageIn(SwAsrc_Obj *pObj)
     /* Q31 source: in place in the RX FIFO, or copied out when the block may straddle its end */
     if (p->zeroCopy)
     {
-        pQ31 = swasrc_fifoRdPtr(&pObj->rxFifo);
+        pQ31 = SwAsrcFifo_getReadPtr(&pObj->rxFifo);
     }
     else
     {
-        (void)swasrc_fifoRead(&pObj->rxFifo, (uint8_t *)pObj->pRxWorkQ31, inBytes);
+        (void)SwAsrcFifo_read(&pObj->rxFifo, (uint8_t *)pObj->pRxWorkQ31, inBytes);
         pQ31 = pObj->pRxWorkQ31;
     }
 
     if (p->inStage)
     {
-        SwAsrc_Ssrc *pSsrc = &pObj->ssrcIn;
+        SwAsrc_SsrcStage *pSsrc = &pObj->ssrcIn;
 
         /* The new block goes where the SSRC kernel reads it next */
         if (p->zeroCopy)
         {
-            swasrc_convert(pObj, pObj->q2fHandle, pQ31, &pSsrc->pRing[pSsrc->wrIdx]);
-            swasrc_fifoConsume(&pObj->rxFifo, inBytes);
+            SwAsrc_convertFormat(pObj, pObj->q2fHandle, pQ31, &pSsrc->pRing[pSsrc->wrIdx]);
+            SwAsrcFifo_consume(&pObj->rxFifo, inBytes);
         }
         else
         {
-            swasrc_convert(pObj, pObj->q2fHandle, pQ31, pObj->pRingWork);
-            swasrc_ringWrite(pSsrc, pObj->pRingWork, pSsrc->chunkElems);
+            SwAsrc_convertFormat(pObj, pObj->q2fHandle, pQ31, pObj->pRingWork);
+            SwAsrc_writeRing(pSsrc, pObj->pRingWork, pSsrc->chunkElems);
         }
 
-        if (!swasrc_ssrcRun(pSsrc, pDst))
+        if (!SwAsrc_runSsrc(pSsrc, pDst))
         {
             /* Keep the timeline intact with a block of silence */
-            swasrc_statInc(&pObj->stats.asrcErrors);
+            SwAsrc_incrementStat(&pObj->stats.asrcErrors);
             memset(pDst, 0, p->ssrcInOutFrames * p->frameBytes);
         }
     }
     else
     {
         /* No SSRC_in: one call converts a whole ASRC block straight into pAsrcIn */
-        swasrc_convert(pObj, pObj->q2fHandle, pQ31, pDst);
+        SwAsrc_convertFormat(pObj, pObj->q2fHandle, pQ31, pDst);
         if (p->zeroCopy)
         {
-            swasrc_fifoConsume(&pObj->rxFifo, inBytes);
+            SwAsrcFifo_consume(&pObj->rxFifo, inBytes);
         }
     }
 
@@ -907,19 +1022,22 @@ static bool swasrc_stageIn(SwAsrc_Obj *pObj)
     return true;
 }
 
-/*
- * SSRC_out on the ASRC output: appends 'frames' to the SSRC_out ring and, for
- * every complete chunk, runs SSRC_out and float to Q31 into the TX FIFO. The
- * rest (less than one chunk) stays in the ring for the next ASRC block.
- * The caller has checked that the TX FIFO has room for all complete chunks.
+/**
+ * \brief  Feeds the ASRC output to SSRC_out. For every complete chunk it runs SSRC_out and float
+ *         to Q31 into the TX FIFO; the rest (less than one chunk) stays in the ring for the next
+ *         ASRC block. The caller has checked that the TX FIFO has room for all complete chunks.
+ *
+ * \param  pObj    Instance
+ * \param  pSrc    ASRC output
+ * \param  frames  Number of frames
  */
-static void swasrc_ssrcOutPush(SwAsrc_Obj *pObj, const float *pSrc, uint32_t frames)
+static void SwAsrc_pushSsrcOut(SwAsrc_Obj *pObj, const float *pSrc, uint32_t frames)
 {
-    const SwAsrc_Plan *p        = &pObj->plan;
-    const uint32_t     outBytes = p->ssrcOutOutFrames * p->frameBytes;
-    SwAsrc_Ssrc       *pSsrc    = &pObj->ssrcOut;
-    uint32_t           elems    = frames * p->numCh;
-    uint32_t           take;
+    const SwAsrc_ChainParams *p        = &pObj->params;
+    const uint32_t            outBytes = p->ssrcOutOutFrames * p->frameBytes;
+    SwAsrc_SsrcStage         *pSsrc    = &pObj->ssrcOut;
+    uint32_t                  elems    = frames * p->numCh;
+    uint32_t                  take;
 
     while (elems != 0U)
     {
@@ -928,45 +1046,49 @@ static void swasrc_ssrcOutPush(SwAsrc_Obj *pObj, const float *pSrc, uint32_t fra
         {
             take = elems;
         }
-        swasrc_ringWrite(pSsrc, pSrc, take);
+        SwAsrc_writeRing(pSsrc, pSrc, take);
         pSrc  += take;
         elems -= take;
 
         if (pSsrc->fillElems == pSsrc->chunkElems)
         {
-            if (!swasrc_ssrcRun(pSsrc, pSsrc->pOut))
+            if (!SwAsrc_runSsrc(pSsrc, pSsrc->pOut))
             {
-                swasrc_statInc(&pObj->stats.asrcErrors);
+                SwAsrc_incrementStat(&pObj->stats.asrcErrors);
                 memset(pSsrc->pOut, 0, outBytes);
             }
 
             /* float -> Q31 straight into the TX FIFO when the block cannot straddle its end */
             if (p->zeroCopy)
             {
-                swasrc_convert(pObj, pObj->f2qHandle, pSsrc->pOut, swasrc_fifoWrPtr(&pObj->txFifo));
-                swasrc_fifoCommit(&pObj->txFifo, outBytes);
+                SwAsrc_convertFormat(pObj, pObj->f2qHandle, pSsrc->pOut, SwAsrcFifo_getWritePtr(&pObj->txFifo));
+                SwAsrcFifo_commit(&pObj->txFifo, outBytes);
             }
             else
             {
-                swasrc_convert(pObj, pObj->f2qHandle, pSsrc->pOut, pObj->pTxWorkQ31);
-                (void)swasrc_fifoWrite(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, outBytes);
+                SwAsrc_convertFormat(pObj, pObj->f2qHandle, pSsrc->pOut, pObj->pTxWorkQ31);
+                (void)SwAsrcFifo_write(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, outBytes);
             }
         }
     }
 }
 
-/*
- * Stage B: full ASRC input block -> ASRC -> [SSRC_out] -> float to Q31 -> TX FIFO.
- * Runs only when the TX FIFO can take the whole output of the block.
- * True if a block was processed.
+/**
+ * \brief  Stage B: full ASRC input block, ASRC, SSRC_out (if used), float to Q31, into the TX
+ *         FIFO. Runs only when the TX FIFO has room for the whole output of the block. Also
+ *         samples the buffer level for the level correction.
+ *
+ * \param  pObj  Instance
+ *
+ * \return true if a block was processed
  */
-static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
+static bool SwAsrc_runAsrcStage(SwAsrc_Obj *pObj)
 {
-    const SwAsrc_Plan *p = &pObj->plan;
-    AUDIOLIB_STATUS    st;
-    uint32_t           outFrames, needBytes, txFill, rxFill;
-    double             level;
-    uintptr_t          key;
+    const SwAsrc_ChainParams *p = &pObj->params;
+    AUDIOLIB_STATUS           st;
+    uint32_t                  outFrames, needBytes, txFill, rxFill;
+    float                     level;
+    uintptr_t                 key;
 
     if (pObj->asrcInFill < p->blockSize)
     {
@@ -982,7 +1104,7 @@ static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
     {
         needBytes = p->txBlockFrames * p->frameBytes;
     }
-    if (swasrc_fifoFree(&pObj->txFifo) < needBytes)
+    if (SwAsrcFifo_getFree(&pObj->txFifo) < needBytes)
     {
         return false;
     }
@@ -998,7 +1120,7 @@ static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
     outFrames = pObj->asrcOutArgs.outputSampleCount;
     if ((st != AUDIOLIB_SUCCESS) || (outFrames == 0U) || (outFrames > p->maxOutFrames))
     {
-        swasrc_statInc(&pObj->stats.asrcErrors);
+        SwAsrc_incrementStat(&pObj->stats.asrcErrors);
         /* Keep the timeline intact with one block of silence */
         outFrames = p->nominalOutFrames;
         memset(pObj->pAsrcOut, 0, outFrames * p->frameBytes);
@@ -1007,15 +1129,15 @@ static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
 
     if (p->outStage)
     {
-        swasrc_ssrcOutPush(pObj, pObj->pAsrcOut, outFrames);
+        SwAsrc_pushSsrcOut(pObj, pObj->pAsrcOut, outFrames);
     }
     else
     {
         /* Fixed size kernel: converts the worst case length, only outFrames are queued */
-        swasrc_convert(pObj, pObj->f2qHandle, pObj->pAsrcOut, pObj->pTxWorkQ31);
-        if (!swasrc_fifoWrite(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, outFrames * p->frameBytes))
+        SwAsrc_convertFormat(pObj, pObj->f2qHandle, pObj->pAsrcOut, pObj->pTxWorkQ31);
+        if (!SwAsrcFifo_write(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, outFrames * p->frameBytes))
         {
-            swasrc_statInc(&pObj->stats.txOverflows);
+            SwAsrc_incrementStat(&pObj->stats.txOverflows);
         }
     }
 
@@ -1023,14 +1145,14 @@ static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
      * point of every block cycle so the block sawtooth largely cancels:
      * TX FIFO + SSRC_out leftover (anchor_out) + RX FIFO + ASRC input (anchor_in, x ratio).
      * The ASRC input block was just emptied above, so its term is 0 at this point. */
-    txFill = swasrc_fifoFill(&pObj->txFifo);
-    rxFill = swasrc_fifoFill(&pObj->rxFifo);
-    level  = ((double)txFill / (double)p->frameBytes) * p->txToAnchor;
+    txFill = SwAsrcFifo_getFill(&pObj->txFifo);
+    rxFill = SwAsrcFifo_getFill(&pObj->rxFifo);
+    level  = ((float)txFill / (float)p->frameBytes) * (float)p->txToAnchor;
     if (p->outStage)
     {
-        level += (double)(pObj->ssrcOut.fillElems / p->numCh);
+        level += (float)(pObj->ssrcOut.fillElems / p->numCh);
     }
-    level += ((((double)rxFill / (double)p->frameBytes) * p->rxToAnchor) + (double)pObj->asrcInFill) * pObj->ratio;
+    level += ((((float)rxFill / (float)p->frameBytes) * (float)p->rxToAnchor) + (float)pObj->asrcInFill) * (float)pObj->ratio;
 
     key = HwiP_disable();
     if (txFill > pObj->stats.txFillMaxBytes)
@@ -1049,47 +1171,59 @@ static bool swasrc_stageAsrc(SwAsrc_Obj *pObj)
 /*                         API: setup                                         */
 /* ========================================================================== */
 
+/**
+ * \brief  Sets a configuration to the default values.
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_defaultConfig(SwAsrc_Config *pCfg)
 {
     if (pCfg != NULL)
     {
         memset(pCfg, 0, sizeof(*pCfg));
-        pCfg->ctrlPeriodSec = 0.1f;
-        pCfg->blockSize     = 256U;
+        pCfg->ctrlPeriodSec = SWASRC_CTRL_PERIOD_DEFAULT_SEC;
+        pCfg->blockSize     = SWASRC_BLOCK_SIZE_DEFAULT;
         pCfg->maxTrimPpm    = SWASRC_DEFAULT_TRIM_PPM;
     }
 }
 
+/**
+ * \brief  Returns the memory size and alignment an instance needs for a configuration.
+ *         Public API, documented in swasrc.h.
+ */
 SwAsrc_Status SwAsrc_getMemSize(const SwAsrc_Config *pCfg, uint32_t *pBytes, uint32_t *pAlign)
 {
-    SwAsrc_Config eff;
-    SwAsrc_Plan   plan;
-    SwAsrc_Layout layout;
-    SwAsrc_Alloc  alloc = {0U, 0U, 1U};
-    SwAsrc_Status st;
+    SwAsrc_Config      eff;
+    SwAsrc_ChainParams params;
+    SwAsrc_MemMap      memMap;
+    SwAsrc_MemCursor   cursor = {0U, 0U, 1U};
+    SwAsrc_Status      st;
 
     if ((pBytes == NULL) || (pAlign == NULL))
     {
         return SWASRC_E_PARAM;
     }
-    st = swasrc_plan(pCfg, &eff, &plan);
+    st = SwAsrc_computeChainParams(pCfg, &eff, &params);
     if (st == SWASRC_OK)
     {
-        st = swasrc_layout(&plan, &alloc, &layout);
+        st = SwAsrc_mapMemory(&params, &cursor, &memMap);
     }
-    *pBytes = (st == SWASRC_OK) ? alloc.offset : 0U;
-    *pAlign = (st == SWASRC_OK) ? alloc.maxAlign : 0U;
+    *pBytes = (st == SWASRC_OK) ? cursor.offset : 0U;
+    *pAlign = (st == SWASRC_OK) ? cursor.maxAlign : 0U;
     return st;
 }
 
+/**
+ * \brief  Creates an instance in the caller's memory block.
+ *         Public API, documented in swasrc.h.
+ */
 SwAsrc_Status SwAsrc_create(SwAsrc_Handle *pHandle, const SwAsrc_Config *pCfg, void *pMem, uint32_t memBytes)
 {
-    SwAsrc_Config eff;
-    SwAsrc_Plan   plan;
-    SwAsrc_Layout layout;
-    SwAsrc_Alloc  alloc = {0U, 0U, 1U};
-    SwAsrc_Obj   *pObj;
-    SwAsrc_Status st;
+    SwAsrc_Config      eff;
+    SwAsrc_ChainParams params;
+    SwAsrc_MemMap      memMap;
+    SwAsrc_MemCursor   cursor = {0U, 0U, 1U};
+    SwAsrc_Obj        *pObj;
+    SwAsrc_Status      st;
 
     if ((pHandle == NULL) || (pMem == NULL))
     {
@@ -1097,86 +1231,92 @@ SwAsrc_Status SwAsrc_create(SwAsrc_Handle *pHandle, const SwAsrc_Config *pCfg, v
     }
     *pHandle = NULL;
 
-    /* Plan, then measure: the same layout run on a block aligned to the largest
+    /* Compute the chain parameters, then measure: the same memory map run on a block aligned to the largest
      * alignment gives the same offsets, so the measured size is exact */
-    st = swasrc_plan(pCfg, &eff, &plan);
+    st = SwAsrc_computeChainParams(pCfg, &eff, &params);
     if (st == SWASRC_OK)
     {
-        st = swasrc_layout(&plan, &alloc, &layout);
+        st = SwAsrc_mapMemory(&params, &cursor, &memMap);
     }
     if (st != SWASRC_OK)
     {
         return st;
     }
-    if ((memBytes < alloc.offset) || (((uintptr_t)pMem % alloc.maxAlign) != 0U))
+    if ((memBytes < cursor.offset) || (((uintptr_t)pMem % cursor.maxAlign) != 0U))
     {
         return SWASRC_E_MEM;
     }
 
-    memset(pMem, 0, alloc.offset);
-    alloc.base   = (uintptr_t)pMem;
-    alloc.offset = 0U;
-    (void)swasrc_layout(&plan, &alloc, &layout);
+    memset(pMem, 0, cursor.offset);
+    cursor.base   = (uintptr_t)pMem;
+    cursor.offset = 0U;
+    (void)SwAsrc_mapMemory(&params, &cursor, &memMap);
 
-    pObj           = layout.pObj;
+    pObj           = memMap.pObj;
     pObj->cfg      = eff;
-    pObj->plan     = plan;
-    pObj->memBytes = alloc.offset;
-    pObj->ratio    = plan.nominalRatio;
+    pObj->params   = params;
+    pObj->memBytes = cursor.offset;
+    pObj->ratio    = params.nominalRatio;
 
-    swasrc_fifoInit(&pObj->rxFifo, layout.pRxFifo, plan.rxFifoBytes);
-    swasrc_fifoInit(&pObj->txFifo, layout.pTxFifo, plan.txFifoBytes);
+    SwAsrcFifo_init(&pObj->rxFifo, memMap.pRxFifo, params.rxFifoBytes);
+    SwAsrcFifo_init(&pObj->txFifo, memMap.pTxFifo, params.txFifoBytes);
 
-    pObj->pRxWorkQ31 = layout.pRxWorkQ31;
-    pObj->pRingWork  = layout.pRingWork;
-    pObj->pTxWorkQ31 = layout.pTxWorkQ31;
+    pObj->pRxWorkQ31 = memMap.pRxWorkQ31;
+    pObj->pRingWork  = memMap.pRingWork;
+    pObj->pTxWorkQ31 = memMap.pTxWorkQ31;
 
     /* ASRC */
-    st = swasrc_asrcInit(pObj, &layout);
+    st = SwAsrc_initAsrc(pObj, &memMap);
 
     /* SSRC stages. SSRC_in writes into the ASRC input block, SSRC_out into its own block. */
-    if ((st == SWASRC_OK) && plan.inStage)
+    if ((st == SWASRC_OK) && params.inStage)
     {
-        st = swasrc_ssrcInit(&plan, &pObj->ssrcIn, &layout.ssrcIn, layout.pSsrcInHandle,
-                             layout.pSsrcInRing, layout.pSsrcInCoeffs, pObj->pAsrcIn);
+        st = SwAsrc_initSsrc(&params, &pObj->ssrcIn, &memMap.ssrcIn, memMap.pSsrcInHandle,
+                             memMap.pSsrcInRing, memMap.pSsrcInCoeffs, pObj->pAsrcIn);
     }
-    if ((st == SWASRC_OK) && plan.outStage)
+    if ((st == SWASRC_OK) && params.outStage)
     {
-        st = swasrc_ssrcInit(&plan, &pObj->ssrcOut, &layout.ssrcOut, layout.pSsrcOutHandle,
-                             layout.pSsrcOutRing, layout.pSsrcOutCoeffs, layout.pSsrcOutBlock);
+        st = SwAsrc_initSsrc(&params, &pObj->ssrcOut, &memMap.ssrcOut, memMap.pSsrcOutHandle,
+                             memMap.pSsrcOutRing, memMap.pSsrcOutCoeffs, memMap.pSsrcOutBlock);
     }
 
     /* Q31 -> float: one stage A input block. float -> Q31: one SSRC_out output
      * block, or without SSRC_out the worst case ASRC output. */
-    pObj->q2fHandle = layout.pQ2fHandle;
-    pObj->f2qHandle = layout.pF2qHandle;
+    pObj->q2fHandle = memMap.pQ2fHandle;
+    pObj->f2qHandle = memMap.pF2qHandle;
     if (st == SWASRC_OK)
     {
-        st = swasrc_convInit(&plan, &layout, pObj->q2fHandle, AUDIOLIB_INT32, AUDIOLIB_FLOAT32, plan.ssrcInFrames,
-                             layout.pRxFifo, plan.inStage ? (void *)layout.pSsrcInRing : (void *)pObj->pAsrcIn);
+        st = SwAsrc_initConversion(&params, &memMap, pObj->q2fHandle, AUDIOLIB_INT32, AUDIOLIB_FLOAT32,
+                                   params.ssrcInFrames, memMap.pRxFifo,
+                                   params.inStage ? (void *)memMap.pSsrcInRing : (void *)pObj->pAsrcIn);
     }
     if (st == SWASRC_OK)
     {
-        st = swasrc_convInit(&plan, &layout, pObj->f2qHandle, AUDIOLIB_FLOAT32, AUDIOLIB_INT32,
-                             plan.outStage ? plan.ssrcOutOutFrames : plan.maxOutFrames,
-                             plan.outStage ? (void *)layout.pSsrcOutBlock : (void *)pObj->pAsrcOut,
-                             plan.zeroCopy && plan.outStage ? (void *)layout.pTxFifo : (void *)pObj->pTxWorkQ31);
+        st = SwAsrc_initConversion(&params, &memMap, pObj->f2qHandle, AUDIOLIB_FLOAT32, AUDIOLIB_INT32,
+                                   params.outStage ? params.ssrcOutOutFrames : params.maxOutFrames,
+                                   params.outStage ? (void *)memMap.pSsrcOutBlock : (void *)pObj->pAsrcOut,
+                                   (params.zeroCopy && params.outStage) ? (void *)memMap.pTxFifo :
+                                                                          (void *)pObj->pTxWorkQ31);
     }
 
     /* Ratio control */
-    if ((st == SWASRC_OK) && (swasrc_ctrlInit(pObj) != SystemP_SUCCESS))
+    if ((st == SWASRC_OK) && (SwAsrc_initControl(pObj) != SystemP_SUCCESS))
     {
         st = SWASRC_E_KERNEL;
     }
 
     if (st == SWASRC_OK)
     {
-        pObj->stats.txFillMinBytes = plan.txFifoBytes;
+        pObj->stats.txFillMinBytes = params.txFifoBytes;
         *pHandle = pObj;
     }
     return st;
 }
 
+/**
+ * \brief  Stops an instance. No memory is freed: the block belongs to the caller.
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_delete(SwAsrc_Handle handle)
 {
     if (handle != NULL)
@@ -1186,6 +1326,10 @@ void SwAsrc_delete(SwAsrc_Handle handle)
     }
 }
 
+/**
+ * \brief  Empties the FIFOs and resets the kernels, keeping the learned ratio.
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_reset(SwAsrc_Handle handle)
 {
     SwAsrc_Obj *pObj = handle;
@@ -1197,19 +1341,19 @@ void SwAsrc_reset(SwAsrc_Handle handle)
 
     pObj->txPrimed   = false;
     pObj->asrcInFill = 0U;
-    swasrc_fifoInit(&pObj->rxFifo, pObj->rxFifo.pBuf, pObj->rxFifo.sizeBytes);
-    swasrc_fifoInit(&pObj->txFifo, pObj->txFifo.pBuf, pObj->txFifo.sizeBytes);
+    SwAsrcFifo_init(&pObj->rxFifo, pObj->rxFifo.pBuf, pObj->rxFifo.sizeBytes);
+    SwAsrcFifo_init(&pObj->txFifo, pObj->txFifo.pBuf, pObj->txFifo.sizeBytes);
 
     (void)AUDIOLIB_asrc_set(pObj->asrcHandle, AUDIOLIB_ASRC_MODE_RESET,
-                            (double)pObj->plan.anchorOut / (double)pObj->plan.anchorIn,
+                            (double)pObj->params.anchorOut / (double)pObj->params.anchorIn,
                             pObj->pAsrcNonInterleaved, pObj->pAsrcIn);
-    if (pObj->plan.inStage)
+    if (pObj->params.inStage)
     {
         pObj->ssrcIn.wrIdx     = 0U;
         pObj->ssrcIn.fillElems = 0U;
         (void)AUDIOLIB_ssrc_set(pObj->ssrcIn.handle, AUDIOLIB_SSRC_MODE_RESET, pObj->ssrcIn.pRing, NULL);
     }
-    if (pObj->plan.outStage)
+    if (pObj->params.outStage)
     {
         pObj->ssrcOut.wrIdx     = 0U;
         pObj->ssrcOut.fillElems = 0U;
@@ -1221,6 +1365,10 @@ void SwAsrc_reset(SwAsrc_Handle handle)
 /*                         API: audio I/O and processing                      */
 /* ========================================================================== */
 
+/**
+ * \brief  Queues one input DMA buffer (RX callback).
+ *         Public API, documented in swasrc.h.
+ */
 uint32_t SwAsrc_writeInput(SwAsrc_Handle handle, const int32_t *pIn, uint32_t frames)
 {
     SwAsrc_Obj *pObj   = handle;
@@ -1234,16 +1382,16 @@ uint32_t SwAsrc_writeInput(SwAsrc_Handle handle, const int32_t *pIn, uint32_t fr
 
     if (pObj->running)
     {
-        if (swasrc_fifoWrite(&pObj->rxFifo, (const uint8_t *)pIn, frames * pObj->plan.frameBytes))
+        if (SwAsrcFifo_write(&pObj->rxFifo, (const uint8_t *)pIn, frames * pObj->params.frameBytes))
         {
             queued = frames;
         }
         else
         {
-            swasrc_statInc(&pObj->stats.rxOverflows);
+            SwAsrc_incrementStat(&pObj->stats.rxOverflows);
         }
 
-        fill = swasrc_fifoFill(&pObj->rxFifo);
+        fill = SwAsrcFifo_getFill(&pObj->rxFifo);
         key  = HwiP_disable();
         if (fill > pObj->stats.rxFillMaxBytes)
         {
@@ -1254,10 +1402,14 @@ uint32_t SwAsrc_writeInput(SwAsrc_Handle handle, const int32_t *pIn, uint32_t fr
     return queued;
 }
 
+/**
+ * \brief  Fills one output DMA buffer (TX callback).
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_readOutput(SwAsrc_Handle handle, int32_t *pOut, uint32_t frames)
 {
     SwAsrc_Obj    *pObj   = handle;
-    const uint32_t bytes  = frames * pObj->plan.frameBytes;
+    const uint32_t bytes  = frames * pObj->params.frameBytes;
     bool           played = false;
     uint32_t       fill;
     uintptr_t      key;
@@ -1266,20 +1418,20 @@ void SwAsrc_readOutput(SwAsrc_Handle handle, int32_t *pOut, uint32_t frames)
 
     if (pObj->running)
     {
-        fill = swasrc_fifoFill(&pObj->txFifo);
+        fill = SwAsrcFifo_getFill(&pObj->txFifo);
 
-        if (!pObj->txPrimed && (fill >= (pObj->plan.txPrimeFrames * pObj->plan.frameBytes)))
+        if (!pObj->txPrimed && (fill >= (pObj->params.txPrimeFrames * pObj->params.frameBytes)))
         {
             pObj->txPrimed = true;
-            swasrc_statInc(&pObj->stats.txPrimes);
+            SwAsrc_incrementStat(&pObj->stats.txPrimes);
         }
 
         if (pObj->txPrimed)
         {
-            played = swasrc_fifoRead(&pObj->txFifo, (uint8_t *)pOut, bytes);
+            played = SwAsrcFifo_read(&pObj->txFifo, (uint8_t *)pOut, bytes);
             if (played)
             {
-                fill = swasrc_fifoFill(&pObj->txFifo);
+                fill = SwAsrcFifo_getFill(&pObj->txFifo);
                 key  = HwiP_disable();
                 if (fill < pObj->stats.txFillMinBytes)
                 {
@@ -1291,7 +1443,7 @@ void SwAsrc_readOutput(SwAsrc_Handle handle, int32_t *pOut, uint32_t frames)
             {
                 /* Ran dry: mute and re-prime instead of clicking on every late block */
                 pObj->txPrimed = false;
-                swasrc_statInc(&pObj->stats.txUnderruns);
+                SwAsrc_incrementStat(&pObj->stats.txUnderruns);
             }
         }
     }
@@ -1302,6 +1454,10 @@ void SwAsrc_readOutput(SwAsrc_Handle handle, int32_t *pOut, uint32_t frames)
     }
 }
 
+/**
+ * \brief  Runs the conversion on all audio available (processing task).
+ *         Public API, documented in swasrc.h.
+ */
 uint32_t SwAsrc_process(SwAsrc_Handle handle)
 {
     SwAsrc_Obj *pObj   = handle;
@@ -1317,12 +1473,12 @@ uint32_t SwAsrc_process(SwAsrc_Handle handle)
      * for stage A. A stage held up by a full TX FIFO is retried on the next call. */
     do
     {
-        progress = swasrc_stageAsrc(pObj);
+        progress = SwAsrc_runAsrcStage(pObj);
         if (progress)
         {
             blocks++;
         }
-        progress = swasrc_stageIn(pObj) || progress;
+        progress = SwAsrc_runInputStage(pObj) || progress;
     } while (progress);
 
     return blocks;
@@ -1332,6 +1488,10 @@ uint32_t SwAsrc_process(SwAsrc_Handle handle)
 /*                         API: status                                        */
 /* ========================================================================== */
 
+/**
+ * \brief  Copies the statistics.
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_getStats(SwAsrc_Handle handle, SwAsrc_Stats *pStats, bool clearPeriod)
 {
     SwAsrc_Obj *pObj = handle;
@@ -1341,25 +1501,29 @@ void SwAsrc_getStats(SwAsrc_Handle handle, SwAsrc_Stats *pStats, bool clearPerio
     *pStats = pObj->stats;
     if (clearPeriod)
     {
-        pObj->stats.txFillMinBytes = pObj->plan.txFifoBytes;
+        pObj->stats.txFillMinBytes = pObj->params.txFifoBytes;
         pObj->stats.txFillMaxBytes = 0U;
         pObj->stats.rxFillMaxBytes = 0U;
     }
-    pStats->running = pObj->running;
-    pStats->primed  = pObj->txPrimed;
-    pStats->ratioPpm = (int32_t)(((pObj->ratio / pObj->plan.nominalRatio) - 1.0) * 1.0e6);
+    pStats->running  = pObj->running;
+    pStats->primed   = pObj->txPrimed;
+    pStats->ratioPpm = (int32_t)(((pObj->ratio / pObj->params.nominalRatio) - 1.0) * SWASRC_PPM_SCALE);
     HwiP_restore(key);
 
     /* No playback during the period: report 0 instead of the "not seen" marker */
-    if (pStats->txFillMinBytes == pObj->plan.txFifoBytes)
+    if (pStats->txFillMinBytes == pObj->params.txFifoBytes)
     {
         pStats->txFillMinBytes = 0U;
     }
 }
 
+/**
+ * \brief  Copies the chain parameters chosen for the configuration.
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_getInfo(SwAsrc_Handle handle, SwAsrc_Info *pInfo)
 {
-    const SwAsrc_Plan *p = &handle->plan;
+    const SwAsrc_ChainParams *p = &handle->params;
 
     memset(pInfo, 0, sizeof(*pInfo));
     pInfo->anchorIn       = p->anchorIn;

@@ -30,8 +30,10 @@
  *  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * SWASRC ratio control.
+/**
+ * \file   swasrc_ctrl.c
+ *
+ * \brief  SWASRC ratio control.
  *
  * The ASRC ratio is set in two layers:
  *
@@ -56,17 +58,40 @@
  *      buffers can never drift into overflow or underrun.
  */
 
+/* ========================================================================== */
+/*                               Include Files                                */
+/* ========================================================================== */
+
 #include "swasrc_priv.h"
 
-int32_t swasrc_ctrlInit(SwAsrc_Obj *pObj)
+/* ========================================================================== */
+/*                           Function Declarations                            */
+/* ========================================================================== */
+
+static float SwAsrc_computeLevelCorrection(SwAsrc_Obj *pObj);
+
+/* ========================================================================== */
+/*                            Function Definitions                            */
+/* ========================================================================== */
+
+/**
+ * \brief  Initializes the ratio control: CalcRatio from the hardware rates in
+ *         the anchor domain, the ratio at its nominal value, level correction idle.
+ *         Called by SwAsrc_create().
+ *
+ * \param  pObj  Instance
+ *
+ * \return SystemP_SUCCESS, or the CalcRatio error
+ */
+int32_t SwAsrc_initControl(SwAsrc_Obj *pObj)
 {
-    const SwAsrc_Plan *p = &pObj->plan;
-    int32_t            status;
-    uint32_t           idx;
+    const SwAsrc_ChainParams *p = &pObj->params;
+    int32_t                   status;
+    uint32_t                  idx;
 
     /* CalcRatio works on the ASRC ratio only: it starts from the hardware rates
-     * converted to the anchor domain (e.g. 16 kHz -> 96 kHz: input x2, output / 2) */
-    status = calcRatio_init(&pObj->calcRatio, (float)p->hwAnchorIn, (float)p->hwAnchorOut);
+     * converted to the anchor domain (for example 16 kHz -> 96 kHz: input x2, output / 2) */
+    status = calcRatio_init(&pObj->calcRatio, p->hwAnchorIn, p->hwAnchorOut);
     if (status != SystemP_SUCCESS)
     {
         return status;
@@ -74,7 +99,7 @@ int32_t swasrc_ctrlInit(SwAsrc_Obj *pObj)
 
     /*
      * calcRatio_init() seeds the 1024 entry first-stage history with the floor
-     * of the accumulated ratio, i.e. 1,2,1,2,... for a ratio of 1.5. The mean is
+     * of the accumulated ratio, that is 1,2,1,2,... for a ratio of 1.5. The mean is
      * right, but as real ~1.5 samples overwrite the seed one entry per tick the
      * running sum alternates between +0 and +0.5, which biases the estimate by
      * +163 ppm for the first 102 s (seen on the bench). Seed every entry with the
@@ -92,6 +117,10 @@ int32_t swasrc_ctrlInit(SwAsrc_Obj *pObj)
     return SystemP_SUCCESS;
 }
 
+/**
+ * \brief  Takes both frame counters at the same instant (timer ISR).
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_latch(SwAsrc_Handle handle)
 {
     SwAsrc_Obj *pObj = handle;
@@ -102,20 +131,31 @@ void SwAsrc_latch(SwAsrc_Handle handle)
     HwiP_restore(key);
 }
 
-/* Proportional level correction, once per control period. Returns the trim in ppm. */
-static double swasrc_levelControl(SwAsrc_Obj *pObj)
+/**
+ * \brief  Proportional level correction, once per control period. After the
+ *         output is primed it waits (settle), averages the buffer level into
+ *         the setpoint (capture) and then returns Kp x (setpoint - level),
+ *         clamped to maxTrimPpm. Float is enough here (levels of a few
+ *         thousand frames, trim of a few hundred ppm); the ratio the trim is
+ *         applied to stays double in SwAsrc_control().
+ *
+ * \param  pObj  Instance
+ *
+ * \return Trim in ppm, 0 while not primed or before the setpoint is known
+ */
+static float SwAsrc_computeLevelCorrection(SwAsrc_Obj *pObj)
 {
-    const SwAsrc_Plan *p      = &pObj->plan;
-    const double       maxPpm = p->maxTrimPpm;
-    double             sum;
-    uint32_t           count, primes;
-    bool               primed;
-    uintptr_t          key;
+    const SwAsrc_ChainParams *p      = &pObj->params;
+    const float               maxPpm = p->maxTrimPpm;
+    float                     sum;
+    uint32_t                  count, primes;
+    bool                      primed;
+    uintptr_t                 key;
 
     key    = HwiP_disable();
     sum    = pObj->levelSum;
     count  = pObj->levelCount;
-    pObj->levelSum   = 0.0;
+    pObj->levelSum   = 0.0f;
     pObj->levelCount = 0U;
     primes = pObj->stats.txPrimes;
     primed = pObj->txPrimed;
@@ -125,7 +165,7 @@ static double swasrc_levelControl(SwAsrc_Obj *pObj)
     {
         /* Muted: FIFO levels are meaningless, CalcRatio alone sets the ratio */
         pObj->levelState = SWASRC_LEVEL_IDLE;
-        pObj->corrPpm    = 0.0;
+        pObj->corrPpm    = 0.0f;
     }
     else
     {
@@ -136,13 +176,13 @@ static double swasrc_levelControl(SwAsrc_Obj *pObj)
             pObj->levelState          = SWASRC_LEVEL_SETTLE;
             pObj->levelTicks          = 0U;
             pObj->stats.levelSetpoint = 0;
-            pObj->corrPpm             = 0.0;    /* no correction until the setpoint is known */
+            pObj->corrPpm             = 0.0f;   /* no correction until the setpoint is known */
         }
 
         /* No level sample this period (no block processed): keep the last correction */
         if (count != 0U)
         {
-            double level = sum / (double)count;
+            float level = sum / (float)count;
             pObj->stats.levelFrames = (int32_t)level;
 
             switch (pObj->levelState)
@@ -151,7 +191,7 @@ static double swasrc_levelControl(SwAsrc_Obj *pObj)
                     if (++pObj->levelTicks >= p->settleTicks)
                     {
                         pObj->levelState   = SWASRC_LEVEL_CAPTURE;
-                        pObj->captureSum   = 0.0;
+                        pObj->captureSum   = 0.0f;
                         pObj->captureCount = 0U;
                     }
                     break;
@@ -160,7 +200,7 @@ static double swasrc_levelControl(SwAsrc_Obj *pObj)
                     pObj->captureSum += level;
                     if (++pObj->captureCount >= p->setpointTicks)
                     {
-                        pObj->setpoint            = pObj->captureSum / (double)pObj->captureCount;
+                        pObj->setpoint            = pObj->captureSum / (float)pObj->captureCount;
                         pObj->levelState          = SWASRC_LEVEL_LOCKED;
                         pObj->stats.levelSetpoint = (int32_t)pObj->setpoint;
                     }
@@ -189,12 +229,17 @@ static double swasrc_levelControl(SwAsrc_Obj *pObj)
     return pObj->corrPpm;
 }
 
+/**
+ * \brief  Runs one control step on the last latched counters: clock
+ *         supervision, CalcRatio and level correction (control task).
+ *         Public API, documented in swasrc.h.
+ */
 void SwAsrc_control(SwAsrc_Handle handle)
 {
-    SwAsrc_Obj        *pObj = handle;
-    const SwAsrc_Plan *p    = &pObj->plan;
-    uint32_t           curIn, curOut, dIn, dOut;
-    uintptr_t          key;
+    SwAsrc_Obj               *pObj = handle;
+    const SwAsrc_ChainParams *p    = &pObj->params;
+    uint32_t                  curIn, curOut, dIn, dOut;
+    uintptr_t                 key;
 
     /* Snapshot latched by SwAsrc_latch(); unsigned deltas handle wrap and missed ticks */
     key    = HwiP_disable();
@@ -220,11 +265,12 @@ void SwAsrc_control(SwAsrc_Handle handle)
 
     {
         /* Frames at the anchor rate of each side: tx / rx is the ASRC ratio
-         * (anchor_out / anchor_in times the clock drift) */
+         * (anchor_out / anchor_in times the clock drift). Double here: CalcRatio
+         * and AUDIOLIB_asrc_set() take double, and the ratio needs sub-ppm steps. */
         double tx       = (double)dOut * p->txToAnchor;
         double rx       = (double)dIn  * p->rxToAnchor;
         double measured = tx / rx;
-        double trimPpm;
+        float  trimPpm;
 
         if (pObj->clkOkTicks < p->warmupTicks)
         {
@@ -235,20 +281,20 @@ void SwAsrc_control(SwAsrc_Handle handle)
                  (measured > (p->nominalRatio * (1.0 + SWASRC_RATIO_TOLERANCE))))
         {
             /* Clock glitch or wrong rate: keep the last good ratio */
-            swasrc_statInc(&pObj->stats.ratioRejects);
+            SwAsrc_incrementStat(&pObj->stats.ratioRejects);
         }
         else if (calcRatio_exec(&pObj->calcRatio, &tx, &rx) == SystemP_SUCCESS)
         {
             pObj->baseRatio          = calcRatio_getActualratio(&pObj->calcRatio);
-            pObj->stats.calcRatioPpm = (int32_t)(((pObj->baseRatio / p->nominalRatio) - 1.0) * 1.0e6);
+            pObj->stats.calcRatioPpm = (int32_t)(((pObj->baseRatio / p->nominalRatio) - 1.0) * SWASRC_PPM_SCALE);
         }
         else
         {
             /* CalcRatio refused the measurement: keep the last good ratio */
         }
 
-        trimPpm     = swasrc_levelControl(pObj);
-        pObj->ratio = pObj->baseRatio * (1.0 + (trimPpm * 1.0e-6));
+        trimPpm     = SwAsrc_computeLevelCorrection(pObj);
+        pObj->ratio = pObj->baseRatio * (1.0 + ((double)trimPpm / SWASRC_PPM_SCALE));
 
         /* Both clocks running: open the FIFO path. The output stays muted until primed. */
         pObj->running = true;

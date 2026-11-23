@@ -138,9 +138,10 @@ SWASRC data path from McASP RX to McASP TX (16 kHz to 96 kHz, 8 channels)
 | swasrc_config.h | User configuration: rates, memory size, kernel selection |
 | swasrc_multichannel_playback.c | Example glue: McASP callbacks, tasks, timer, logging |
 | swasrc/swasrc.h | SWASRC public API (the only header an application includes) |
-| swasrc/swasrc.c | Conversion plan, memory layout, FIFOs, conversion stages |
-| swasrc/swasrc_ctrl.c | Ratio control: CalcRatio and FIFO level correction |
-| swasrc/swasrc_priv.h | Internal structures |
+| swasrc/swasrc.c | Chain parameters, memory map, kernel setup and the conversion stages (SSRC_in, ASRC, SSRC_out) |
+| swasrc/swasrc_ctrl.c | Ratio control: CalcRatio and buffer level correction |
+| swasrc/swasrc_fifo.c, swasrc/swasrc_fifo.h | Lock-free single-producer / single-consumer byte FIFO. It does not depend on the converter and can be reused on its own |
+| swasrc/swasrc_priv.h | Internal structures and design constants (block size, FIFO sizing, buffer alignment) |
 
 ## Changing the Sample Rates
 
@@ -151,7 +152,7 @@ Edit the USER CONFIGURATION section of `swasrc_config.h`:
 1. Set `SWASRC_IN_RATE` and `SWASRC_OUT_RATE` (Hz).
 2. Set the McASP bit clock dividers in the board's `example.syscfg` (`rxClkDiv`, `txClkDiv`);
    the divider table is in `swasrc_config.h`. The 44.1 kHz family needs a 22.5792 MHz HCLK.
-3. Rebuild and run. The start-up log prints the conversion plan and the memory used; if
+3. Rebuild and run. The start-up log prints the conversion stages and the memory used; if
    `SWASRC_MEM_BYTES` is too small the log prints the size needed.
 
 ::::
@@ -162,7 +163,7 @@ Edit the USER CONFIGURATION section of `swasrc_config.h`:
 2. Set the McASP bit clock dividers in the board's `example.syscfg` (`rxClkDiv`, `txClkDiv`);
    the divider table is in `swasrc_config.h`. The 44.1 kHz family needs a 22.5792 MHz HCLK.
 3. Set `SWASRC_AM62DX_RX_CLK_DIV` to the same `rxClkDiv`.
-4. Rebuild and run. The start-up log prints the conversion plan and the memory used; if
+4. Rebuild and run. The start-up log prints the conversion stages and the memory used; if
    `SWASRC_MEM_BYTES` is too small the log prints the size needed.
 
 ::::
@@ -172,8 +173,8 @@ Optional settings: `SWASRC_STATS_LOG_TICKS` (statistics print interval) and
 
 ## Using SWASRC in an Application
 
-Copy the `swasrc/` folder into the application and add `swasrc.c` and `swasrc_ctrl.c` to the
-build. The integration needs five calls:
+Copy the `swasrc/` folder into the application and add `swasrc.c`, `swasrc_ctrl.c` and `swasrc_fifo.c`
+to the build. The integration needs five calls:
 
 ```c
 SwAsrc_Config cfg;
@@ -193,6 +194,10 @@ SwAsrc_create(&handle, &cfg, gMem, sizeof(gMem));
 `SwAsrc_writeInput()` and `SwAsrc_readOutput()` never block and need no locks (single producer,
 single consumer). `SwAsrc_getStats()` returns FIFO levels, the ratio and drift in ppm and the
 overflow / underrun counters.
+
+The ratio and the CalcRatio inputs are double precision, because CalcRatio and
+`AUDIOLIB_asrc_set()` take double and the ratio needs sub-ppm resolution. They run once per
+control period, not per sample; the audio itself is processed in 32-bit float.
 
 ## Steps to Run the Example
 

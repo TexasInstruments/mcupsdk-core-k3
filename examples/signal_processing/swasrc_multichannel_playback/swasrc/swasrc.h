@@ -49,8 +49,8 @@
  * Integration, five calls:
  *
  *   setup        : SwAsrc_defaultConfig(), SwAsrc_getMemSize(), SwAsrc_create()
- *   input  cb    : SwAsrc_writeInput()    (e.g. McASP RX DMA callback)
- *   output cb    : SwAsrc_readOutput()    (e.g. McASP TX DMA callback)
+ *   input  cb    : SwAsrc_writeInput()    (for example McASP RX DMA callback)
+ *   output cb    : SwAsrc_readOutput()    (for example McASP TX DMA callback)
  *   one task     : SwAsrc_process()       (wake it after every SwAsrc_writeInput())
  *   periodic     : SwAsrc_latch() from a timer ISR, then SwAsrc_control() from a low priority task
  *
@@ -134,17 +134,17 @@ typedef struct
     uint32_t numChannels;
 
     /** Largest frame count passed to one SwAsrc_writeInput() / SwAsrc_readOutput()
-     *  call, e.g. one DMA buffer. Used to size the FIFOs. */
+     *  call, for example one DMA buffer. Used to size the FIFOs. */
     uint32_t inChunkFrames;
     uint32_t outChunkFrames;
 
-    /** Period of SwAsrc_latch() in seconds, e.g. 0.1 */
+    /** Period of SwAsrc_latch() in seconds, for example 0.1 */
     float    ctrlPeriodSec;
 
     /* ---- Optional, 0 selects the default -------------------------------- */
 
     /** Real frame-sync rate of the input / output clock in Hz when it is not
-     *  exactly the nominal rate (e.g. 16276 Hz from a 25 MHz clock). The ratio
+     *  exactly the nominal rate (for example 16276 Hz from a 25 MHz clock). The ratio
      *  estimate starts here. Default: the nominal rate. */
     float    hwInRate;
     float    hwOutRate;
@@ -199,7 +199,7 @@ typedef struct
     bool     primed;            /**< Output is playing (not muted)                         */
 } SwAsrc_Stats;
 
-/** \brief Conversion plan and memory layout chosen for the configuration */
+/** \brief Chain parameters and memory chosen for the configuration */
 typedef struct
 {
     uint32_t    anchorIn;           /**< ASRC input rate, Hz                              */
@@ -283,7 +283,7 @@ void SwAsrc_readOutput(SwAsrc_Handle handle, int32_t *pOut, uint32_t frames);
 /**
  * \brief Runs the conversion chain on all queued input, as far as output room allows.
  *
- * Call from one task, every time after SwAsrc_writeInput() (e.g. post a
+ * Call from one task, every time after SwAsrc_writeInput() (for example post a
  * semaphore from the input callback).
  *
  * \return ASRC blocks processed
@@ -301,7 +301,7 @@ void SwAsrc_control(SwAsrc_Handle handle);
 /** \brief Copies the statistics. clearPeriod = true restarts the period fields. */
 void SwAsrc_getStats(SwAsrc_Handle handle, SwAsrc_Stats *pStats, bool clearPeriod);
 
-/** \brief Copies the conversion plan of the instance. */
+/** \brief Copies the chain parameters of the instance. */
 void SwAsrc_getInfo(SwAsrc_Handle handle, SwAsrc_Info *pInfo);
 
 /** \brief Flushes all audio and filter history, mutes and re-primes. The ratio

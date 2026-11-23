@@ -136,6 +136,8 @@
         </file>
         <file path="../../../swasrc/swasrc_ctrl.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
+        <file path="../../../swasrc/swasrc_fifo.c" openOnCreation="false" excludeFromBuild="false" action="copy">
+        </file>
         <file path="../main.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="linker.cmd" openOnCreation="false" excludeFromBuild="false" action="copy">

@@ -42,6 +42,7 @@ FILES_common := \
 	swasrc_multichannel_playback.c \
 	swasrc.c \
 	swasrc_ctrl.c \
+	swasrc_fifo.c \
 	main.c \
 	ti_drivers_config.c \
 	ti_drivers_open_close.c \

@@ -8,6 +8,7 @@ const files = {
 		"swasrc_multichannel_playback.c",
 		"swasrc.c",
 		"swasrc_ctrl.c",
+		"swasrc_fifo.c",
 		"main.c",
 	],
 };

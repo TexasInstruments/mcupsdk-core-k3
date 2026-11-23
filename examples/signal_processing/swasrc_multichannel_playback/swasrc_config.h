@@ -86,7 +86,7 @@
  *         AM62Dx 25 MHz), TX from the external clock generator (24.576 MHz,
  *         Board_clockgenConfig() in board.c). The 44.1 kHz family (11025 22050
  *         44100 88200 176400) needs an HCLK that is a multiple of
- *         44.1 kHz x slots x 32 (e.g. 22.5792 MHz) on the side that uses it:
+ *         44.1 kHz x slots x 32 (for example 22.5792 MHz) on the side that uses it:
  *         for TX program the clock generator, for RX select such an HCLK
  *         source in example.syscfg.
  *

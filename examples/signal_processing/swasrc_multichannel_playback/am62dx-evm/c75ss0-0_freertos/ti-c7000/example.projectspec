@@ -43,6 +43,7 @@
             -I${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src
             -I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback
             -I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc
+            -I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/fifo
             -mv7504
             -q
             -mo
@@ -136,7 +137,7 @@
         </file>
         <file path="../../../swasrc/swasrc_ctrl.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
-        <file path="../../../swasrc/swasrc_fifo.c" openOnCreation="false" excludeFromBuild="false" action="copy">
+        <file path="../../../fifo/swasrc_fifo.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="../main.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>

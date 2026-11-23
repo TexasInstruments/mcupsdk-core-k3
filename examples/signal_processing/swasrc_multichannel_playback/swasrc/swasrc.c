@@ -34,17 +34,24 @@
  * \file   swasrc.c
  *
  * \brief  SWASRC conversion chain: chain parameters, memory map, kernel setup,
- *         audio I/O and the two processing stages. Ratio control is in
- *         swasrc_ctrl.c, the FIFO in swasrc_fifo.c.
+ *         audio I/O and the processing steps. Ratio control is in
+ *         swasrc_ctrl.c, the FIFO in fifo/swasrc_fifo.c.
  *
  * Data path (the two FIFOs are single-producer / single-consumer):
  *
- *   writeInput --> RX FIFO (Q31 @ fin)
- *                    | stage A: Q31 -> float, [SSRC_in]
- *                  ASRC input block (float @ anchor_in, filled to 'blockSize' frames)
- *                    | stage B: ASRC, [SSRC_out], float -> Q31
- *                  TX FIFO (Q31 @ fout) --> readOutput
+ *   SwAsrc_writeInput()  RX ISR:  input --> RX FIFO (Q31 @ fin)
  *
+ *   SwAsrc_process()     task, per ASRC block:
+ *     1. SwAsrc_runSsrcInStage()      RX FIFO -> Q31 to float -> [SSRC_in] -> ASRC input block
+ *     2. SwAsrc_canRunSsrcOutStage()  TX FIFO can take the whole output of the block
+ *     3. SwAsrc_runAsrc()             ASRC at the latest ratio
+ *     4. SwAsrc_runSsrcOutStage()     [SSRC_out] -> float to Q31 -> TX FIFO
+ *     5. SwAsrc_sampleLevel()         buffer level for the level correction
+ *
+ *   SwAsrc_readOutput()  TX ISR:  TX FIFO (Q31 @ fout) --> output
+ *
+ * [ ] = only when the rate needs it. The SSRC_in / SSRC_out stages always run: without
+ *       their SSRC they only convert between Q31 and float.
  * Every kernel works on fixed size blocks, only the ASRC output length varies.
  * SSRC_out takes it in fixed chunks and keeps the rest (less than one chunk) in
  * its own input ring until the next block. With a power of two channel count
@@ -81,15 +88,15 @@ typedef struct
 } SwAsrc_FilterTable;
 
 /**
- * \brief One of the 15 supported rates: the anchor of each rate's family (32 / 44.1 / 48 kHz)
- * and the matching AUDIOLIB rate enums. The ASRC enum is only defined for the
- * anchors, the only rates the ASRC runs at.
+ * \brief One supported rate. The same table is used for the input and the output rate.
+ * The AUDIOLIB ASRC enum (sample_rate_t, AUDIOLIB_asrc.h) only has the anchors;
+ * other rates use its SAMPLE_RATE_NA, which is never passed to the ASRC.
  */
 typedef struct
 {
-    uint32_t           hz;          /* sample rate                             */
+    uint32_t           hz;          /* rate of this row, input or output        */
     uint32_t           anchorHz;    /* anchor of its family: 32 / 44.1 / 48 kHz */
-    sample_rate_t      asrcRate;    /* AUDIOLIB ASRC enum (anchors only)        */
+    sample_rate_t      asrcRate;    /* AUDIOLIB ASRC enum, SAMPLE_RATE_NA if not an anchor */
     ssrc_sample_rate_t ssrcRate;    /* AUDIOLIB SSRC enum                       */
 } SwAsrc_RateInfo;
 
@@ -155,9 +162,13 @@ static SwAsrc_Status SwAsrc_initConversion(const SwAsrc_ChainParams *p, SwAsrc_M
 static inline void SwAsrc_convertFormat(SwAsrc_Obj *pObj, AUDIOLIB_kernelHandle handle, void *pIn, void *pOut);
 static void SwAsrc_writeRing(SwAsrc_SsrcStage *pSsrc, const float *pSrc, uint32_t elems);
 static bool SwAsrc_runSsrc(SwAsrc_SsrcStage *pSsrc, float *pOut);
-static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj);
+static void SwAsrc_runInputChunk(SwAsrc_Obj *pObj);
+static bool SwAsrc_runSsrcInStage(SwAsrc_Obj *pObj);
+static bool SwAsrc_canRunSsrcOutStage(const SwAsrc_Obj *pObj);
+static uint32_t SwAsrc_runAsrc(SwAsrc_Obj *pObj);
 static void SwAsrc_pushSsrcOut(SwAsrc_Obj *pObj, const float *pSrc, uint32_t frames);
-static bool SwAsrc_runAsrcStage(SwAsrc_Obj *pObj);
+static void SwAsrc_runSsrcOutStage(SwAsrc_Obj *pObj, uint32_t frames);
+static void SwAsrc_sampleLevel(SwAsrc_Obj *pObj);
 
 /* ========================================================================== */
 /*                              Global Variables                              */
@@ -416,7 +427,7 @@ static SwAsrc_Status SwAsrc_computeChainParams(const SwAsrc_Config *pCfg, SwAsrc
     p->nominalOutFrames = SwAsrc_divideRoundUp(p->blockSize * p->anchorOut, p->anchorIn);
     p->maxOutFrames     = p->nominalOutFrames + SWASRC_ASRC_MAX_MODULO;
     p->txPeriodFrames   = SwAsrc_divideRoundUp(p->blockSize * p->outRate, p->anchorIn);
-    /* One stage B call writes the whole output of one ASRC block to the TX FIFO:
+    /* Step 4 writes the whole output of one ASRC block to the TX FIFO:
      * with SSRC_out every complete chunk of leftover plus worst case ASRC output */
     p->txBlockFrames    = p->outStage ?
                           ((((p->ssrcOutInFrames - 1U) + p->maxOutFrames) / p->ssrcOutInFrames) * p->ssrcOutOutFrames) :
@@ -434,7 +445,7 @@ static SwAsrc_Status SwAsrc_computeChainParams(const SwAsrc_Config *pCfg, SwAsrc
     }
     p->txPrimeFrames = pEff->txPrimeFrames;
 
-    /* FIFO sizes, powers of two. RX: several stage A blocks or 12.5 ms. TX: the
+    /* FIFO sizes, powers of two. RX: several input chunks or 12.5 ms. TX: the
      * prime level, one block of level jitter and the block being written. */
     p->rxFifoBytes  = SwAsrc_roundUpPowerOf2(SwAsrc_getMax(SwAsrc_getMax(SWASRC_RX_FIFO_STAGE_CALLS * p->ssrcInFrames,
                                                                          p->inRate / SWASRC_RX_FIFO_MIN_DIVISOR),
@@ -949,32 +960,24 @@ static bool SwAsrc_runSsrc(SwAsrc_SsrcStage *pSsrc, float *pOut)
 }
 
 /* ========================================================================== */
-/*                         Processing stages                                  */
+/*                         Processing steps                                   */
 /* ========================================================================== */
 
 /**
- * \brief  Stage A: RX FIFO, Q31 to float, SSRC_in (if used), into the ASRC input block. Each call
- *         adds ssrcInOutFrames; blockSize is a whole number of them (1 call with SSRC_in up or
- *         off, 2 or 4 with SSRC_in down).
+ * \brief  Takes one input chunk (ssrcInFrames) from the RX FIFO, converts Q31 to float, runs
+ *         SSRC_in (if used) and appends the result (ssrcInOutFrames) to the ASRC input block.
+ *         The caller has checked that the RX FIFO holds the chunk and the block has room.
  *
  * \param  pObj  Instance
- *
- * \return true if a block was processed
  */
-static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj)
+static void SwAsrc_runInputChunk(SwAsrc_Obj *pObj)
 {
     const SwAsrc_ChainParams *p       = &pObj->params;
     const uint32_t            inBytes = p->ssrcInFrames * p->frameBytes;
-    float                    *pDst;
+    float                    *pDst    = &pObj->pAsrcIn[pObj->asrcInFill * p->numCh];
     void                     *pQ31;
 
-    if ((SwAsrcFifo_getFill(&pObj->rxFifo) < inBytes) || ((pObj->asrcInFill + p->ssrcInOutFrames) > p->blockSize))
-    {
-        return false;
-    }
-    pDst = &pObj->pAsrcIn[pObj->asrcInFill * p->numCh];
-
-    /* Q31 source: in place in the RX FIFO, or copied out when the block may straddle its end */
+    /* Q31 source: in place in the RX FIFO, or copied out when the chunk may straddle its end */
     if (p->zeroCopy)
     {
         pQ31 = SwAsrcFifo_getReadPtr(&pObj->rxFifo);
@@ -989,7 +992,7 @@ static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj)
     {
         SwAsrc_SsrcStage *pSsrc = &pObj->ssrcIn;
 
-        /* The new block goes where the SSRC kernel reads it next */
+        /* The new chunk goes where the SSRC kernel reads it next */
         if (p->zeroCopy)
         {
             SwAsrc_convertFormat(pObj, pObj->q2fHandle, pQ31, &pSsrc->pRing[pSsrc->wrIdx]);
@@ -1003,14 +1006,14 @@ static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj)
 
         if (!SwAsrc_runSsrc(pSsrc, pDst))
         {
-            /* Keep the timeline intact with a block of silence */
+            /* Keep the timeline intact with a chunk of silence */
             SwAsrc_incrementStat(&pObj->stats.asrcErrors);
             memset(pDst, 0, p->ssrcInOutFrames * p->frameBytes);
         }
     }
     else
     {
-        /* No SSRC_in: one call converts a whole ASRC block straight into pAsrcIn */
+        /* No SSRC_in: one chunk is a whole ASRC block, converted straight into pAsrcIn */
         SwAsrc_convertFormat(pObj, pObj->q2fHandle, pQ31, pDst);
         if (p->zeroCopy)
         {
@@ -1019,7 +1022,94 @@ static bool SwAsrc_runInputStage(SwAsrc_Obj *pObj)
     }
 
     pObj->asrcInFill += p->ssrcInOutFrames;
+}
+
+/**
+ * \brief  Step 1, SSRC_in stage: fills the ASRC input block (blockSize frames) from the RX
+ *         FIFO, one input chunk at a time (Q31 to float, then SSRC_in if the rate needs it):
+ *         1 chunk with SSRC_in up or off, 2 or 4 with SSRC_in down. Without SSRC_in the stage
+ *         only converts Q31 to float. A partly filled block is kept for the next call.
+ *
+ * \param  pObj  Instance
+ *
+ * \return true if the block is full
+ */
+static bool SwAsrc_runSsrcInStage(SwAsrc_Obj *pObj)
+{
+    const SwAsrc_ChainParams *p       = &pObj->params;
+    const uint32_t            inBytes = p->ssrcInFrames * p->frameBytes;
+
+    while (pObj->asrcInFill < p->blockSize)
+    {
+        if (SwAsrcFifo_getFill(&pObj->rxFifo) < inBytes)
+        {
+            /* Not enough input yet */
+            return false;
+        }
+        SwAsrc_runInputChunk(pObj);
+    }
     return true;
+}
+
+/**
+ * \brief  Step 2: checks that the TX FIFO has room for the whole output of one ASRC block
+ *         after the SSRC_out stage, so steps 3 and 4 never have to drop audio.
+ *
+ * \param  pObj  Instance
+ *
+ * \return true if there is room
+ */
+static bool SwAsrc_canRunSsrcOutStage(const SwAsrc_Obj *pObj)
+{
+    const SwAsrc_ChainParams *p = &pObj->params;
+    uint32_t                  needBytes;
+
+    if (p->outStage)
+    {
+        /* Complete SSRC_out chunks from the leftover in the ring plus worst case ASRC output */
+        needBytes = (((pObj->ssrcOut.fillElems / p->numCh) + p->maxOutFrames) / p->ssrcOutInFrames) *
+                    p->ssrcOutOutFrames * p->frameBytes;
+    }
+    else
+    {
+        needBytes = p->txBlockFrames * p->frameBytes;
+    }
+    return (SwAsrcFifo_getFree(&pObj->txFifo) >= needBytes);
+}
+
+/**
+ * \brief  Step 3: runs the ASRC on the full input block at the latest ratio from
+ *         SwAsrc_control() and empties the input block. The output length varies with the
+ *         ratio.
+ *
+ * \param  pObj  Instance
+ *
+ * \return Number of frames in pAsrcOut
+ */
+static uint32_t SwAsrc_runAsrc(SwAsrc_Obj *pObj)
+{
+    const SwAsrc_ChainParams *p = &pObj->params;
+    AUDIOLIB_STATUS           st;
+    uint32_t                  outFrames;
+
+    st = AUDIOLIB_asrc_set(pObj->asrcHandle, AUDIOLIB_ASRC_MODE_SET, pObj->ratio,
+                           pObj->pAsrcNonInterleaved, pObj->pAsrcIn);
+    if (st == AUDIOLIB_SUCCESS)
+    {
+        st = AUDIOLIB_asrc_exec(pObj->asrcHandle, pObj->pAsrcIn, pObj->pAsrcNonInterleaved, pObj->pAsrcCoeffs,
+                                pObj->pAsrcFilterRem, pObj->pAsrcOut, &pObj->asrcInArgs, &pObj->asrcOutArgs);
+    }
+    outFrames = pObj->asrcOutArgs.outputSampleCount;
+    if ((st != AUDIOLIB_SUCCESS) || (outFrames == 0U) || (outFrames > p->maxOutFrames))
+    {
+        SwAsrc_incrementStat(&pObj->stats.asrcErrors);
+        /* Keep the timeline intact with one block of silence */
+        outFrames = p->nominalOutFrames;
+        memset(pObj->pAsrcOut, 0, outFrames * p->frameBytes);
+    }
+    pObj->asrcInFill = 0U;
+
+    return outFrames;
 }
 
 /**
@@ -1074,77 +1164,49 @@ static void SwAsrc_pushSsrcOut(SwAsrc_Obj *pObj, const float *pSrc, uint32_t fra
 }
 
 /**
- * \brief  Stage B: full ASRC input block, ASRC, SSRC_out (if used), float to Q31, into the TX
- *         FIFO. Runs only when the TX FIFO has room for the whole output of the block. Also
- *         samples the buffer level for the level correction.
+ * \brief  Step 4, SSRC_out stage: writes the ASRC output to the TX FIFO, through SSRC_out if
+ *         the rate needs it, then float to Q31. Without SSRC_out the stage only converts float
+ *         to Q31.
  *
- * \param  pObj  Instance
- *
- * \return true if a block was processed
+ * \param  pObj    Instance
+ * \param  frames  Number of frames in pAsrcOut
  */
-static bool SwAsrc_runAsrcStage(SwAsrc_Obj *pObj)
+static void SwAsrc_runSsrcOutStage(SwAsrc_Obj *pObj, uint32_t frames)
 {
     const SwAsrc_ChainParams *p = &pObj->params;
-    AUDIOLIB_STATUS           st;
-    uint32_t                  outFrames, needBytes, txFill, rxFill;
-    float                     level;
-    uintptr_t                 key;
-
-    if (pObj->asrcInFill < p->blockSize)
-    {
-        return false;
-    }
-    if (p->outStage)
-    {
-        /* Complete SSRC_out chunks from the leftover in the ring plus worst case ASRC output */
-        needBytes = (((pObj->ssrcOut.fillElems / p->numCh) + p->maxOutFrames) / p->ssrcOutInFrames) *
-                    p->ssrcOutOutFrames * p->frameBytes;
-    }
-    else
-    {
-        needBytes = p->txBlockFrames * p->frameBytes;
-    }
-    if (SwAsrcFifo_getFree(&pObj->txFifo) < needBytes)
-    {
-        return false;
-    }
-
-    /* ASRC at the latest ratio from SwAsrc_control(), output length varies with the ratio */
-    st = AUDIOLIB_asrc_set(pObj->asrcHandle, AUDIOLIB_ASRC_MODE_SET, pObj->ratio,
-                           pObj->pAsrcNonInterleaved, pObj->pAsrcIn);
-    if (st == AUDIOLIB_SUCCESS)
-    {
-        st = AUDIOLIB_asrc_exec(pObj->asrcHandle, pObj->pAsrcIn, pObj->pAsrcNonInterleaved, pObj->pAsrcCoeffs,
-                                pObj->pAsrcFilterRem, pObj->pAsrcOut, &pObj->asrcInArgs, &pObj->asrcOutArgs);
-    }
-    outFrames = pObj->asrcOutArgs.outputSampleCount;
-    if ((st != AUDIOLIB_SUCCESS) || (outFrames == 0U) || (outFrames > p->maxOutFrames))
-    {
-        SwAsrc_incrementStat(&pObj->stats.asrcErrors);
-        /* Keep the timeline intact with one block of silence */
-        outFrames = p->nominalOutFrames;
-        memset(pObj->pAsrcOut, 0, outFrames * p->frameBytes);
-    }
-    pObj->asrcInFill = 0U;
 
     if (p->outStage)
     {
-        SwAsrc_pushSsrcOut(pObj, pObj->pAsrcOut, outFrames);
+        SwAsrc_pushSsrcOut(pObj, pObj->pAsrcOut, frames);
     }
     else
     {
-        /* Fixed size kernel: converts the worst case length, only outFrames are queued */
+        /* Fixed size kernel: converts the worst case length, only 'frames' are queued */
         SwAsrc_convertFormat(pObj, pObj->f2qHandle, pObj->pAsrcOut, pObj->pTxWorkQ31);
-        if (!SwAsrcFifo_write(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, outFrames * p->frameBytes))
+        if (!SwAsrcFifo_write(&pObj->txFifo, (const uint8_t *)pObj->pTxWorkQ31, frames * p->frameBytes))
         {
             SwAsrc_incrementStat(&pObj->stats.txOverflows);
         }
     }
+}
+
+/**
+ * \brief  Step 5: samples the buffered audio for the level correction in SwAsrc_control() and
+ *         updates the block statistics.
+ *
+ * \param  pObj  Instance
+ */
+static void SwAsrc_sampleLevel(SwAsrc_Obj *pObj)
+{
+    const SwAsrc_ChainParams *p = &pObj->params;
+    uint32_t                  txFill, rxFill;
+    float                     level;
+    uintptr_t                 key;
 
     /* Buffered audio of the whole chain in anchor_out frames, sampled at the same
      * point of every block cycle so the block sawtooth largely cancels:
      * TX FIFO + SSRC_out leftover (anchor_out) + RX FIFO + ASRC input (anchor_in, x ratio).
-     * The ASRC input block was just emptied above, so its term is 0 at this point. */
+     * The ASRC input block was just emptied by step 3, so its term is 0 at this point. */
     txFill = SwAsrcFifo_getFill(&pObj->txFifo);
     rxFill = SwAsrcFifo_getFill(&pObj->rxFifo);
     level  = ((float)txFill / (float)p->frameBytes) * (float)p->txToAnchor;
@@ -1163,8 +1225,6 @@ static bool SwAsrc_runAsrcStage(SwAsrc_Obj *pObj)
     pObj->levelSum += level;
     pObj->levelCount++;
     HwiP_restore(key);
-
-    return true;
 }
 
 /* ========================================================================== */
@@ -1280,7 +1340,7 @@ SwAsrc_Status SwAsrc_create(SwAsrc_Handle *pHandle, const SwAsrc_Config *pCfg, v
                              memMap.pSsrcOutRing, memMap.pSsrcOutCoeffs, memMap.pSsrcOutBlock);
     }
 
-    /* Q31 -> float: one stage A input block. float -> Q31: one SSRC_out output
+    /* Q31 -> float: one input chunk. float -> Q31: one SSRC_out output
      * block, or without SSRC_out the worst case ASRC output. */
     pObj->q2fHandle = memMap.pQ2fHandle;
     pObj->f2qHandle = memMap.pF2qHandle;
@@ -1462,24 +1522,40 @@ uint32_t SwAsrc_process(SwAsrc_Handle handle)
 {
     SwAsrc_Obj *pObj   = handle;
     uint32_t    blocks = 0U;
-    bool        progress;
+    uint32_t    outFrames;
 
     if (!pObj->running)
     {
         return 0U;
     }
 
-    /* Drain everything available, stage B first so it frees the ASRC input block
-     * for stage A. A stage held up by a full TX FIFO is retried on the next call. */
-    do
+    /* One ASRC block per pass, until the input runs out or the TX FIFO is full.
+     * Whatever is left is picked up on the next call. */
+    while (true)
     {
-        progress = SwAsrc_runAsrcStage(pObj);
-        if (progress)
+        /* 1. SSRC_in stage: RX FIFO -> Q31 to float -> SSRC_in (if used) -> ASRC input block */
+        if (!SwAsrc_runSsrcInStage(pObj))
         {
-            blocks++;
+            break;  /* not enough input yet */
         }
-        progress = SwAsrc_runInputStage(pObj) || progress;
-    } while (progress);
+
+        /* 2. The TX FIFO must take the whole output of this block (after the SSRC_out stage) */
+        if (!SwAsrc_canRunSsrcOutStage(pObj))
+        {
+            break;  /* retried on the next call */
+        }
+
+        /* 3. ASRC at the latest ratio from SwAsrc_control() */
+        outFrames = SwAsrc_runAsrc(pObj);
+
+        /* 4. SSRC_out stage: SSRC_out (if used) -> float to Q31 -> TX FIFO */
+        SwAsrc_runSsrcOutStage(pObj, outFrames);
+
+        /* 5. Buffer level sample for the level correction */
+        SwAsrc_sampleLevel(pObj);
+
+        blocks++;
+    }
 
     return blocks;
 }

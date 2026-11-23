@@ -87,7 +87,7 @@
 #define SWASRC_TX_PRIME_BLOCKS          (2U)        /* default prime level in block periods      */
 #define SWASRC_TX_FIFO_BLOCKS           (2U)        /* TX FIFO room above the prime level: level
                                                        jitter plus the block being written       */
-#define SWASRC_RX_FIFO_STAGE_CALLS      (4U)        /* RX FIFO holds at least 4 stage A inputs   */
+#define SWASRC_RX_FIFO_STAGE_CALLS      (4U)        /* RX FIFO holds at least 4 input chunks     */
 #define SWASRC_RX_FIFO_MIN_DIVISOR      (80U)       /* RX FIFO holds at least 1/80 s (12.5 ms)   */
 #define SWASRC_FIFO_MIN_CHUNKS          (2U)        /* RX FIFO holds at least 2 DMA chunks       */
 
@@ -120,14 +120,14 @@ typedef struct
     uint32_t outFactor; bool outUp; bool outStage;      /* SSRC_out */
 
     uint32_t blockSize;             /* ASRC input frames per block (anchor_in)        */
-    uint32_t ssrcInFrames;          /* input frames per stage A call                  */
-    uint32_t ssrcInOutFrames;       /* anchor_in frames per stage A call              */
+    uint32_t ssrcInFrames;          /* input frames per input chunk (step 1)         */
+    uint32_t ssrcInOutFrames;       /* anchor_in frames added per input chunk         */
     uint32_t ssrcOutInFrames;       /* anchor_out frames per SSRC_out call            */
     uint32_t ssrcOutOutFrames;      /* output frames per SSRC_out call                */
     uint32_t nominalOutFrames;      /* ASRC output per block, nominal (rounded up)    */
     uint32_t maxOutFrames;          /* ASRC output per block, worst case              */
     uint32_t txPeriodFrames;        /* output frames per block period                 */
-    uint32_t txBlockFrames;         /* largest TX FIFO write of one stage B call      */
+    uint32_t txBlockFrames;         /* largest TX FIFO write of one ASRC block        */
     uint32_t txPrimeFrames;         /* output prime level in frames                   */
 
     uint32_t rxFifoBytes, txFifoBytes;     /* FIFO sizes, powers of two          */
@@ -190,7 +190,7 @@ typedef struct SwAsrc_Obj_s
     AUDIOLIB_asrc_ExecInArgs  asrcInArgs;
     AUDIOLIB_asrc_ExecOutArgs asrcOutArgs;
     float                    *pAsrcIn, *pAsrcOut, *pAsrcNonInterleaved, *pAsrcFilterRem, *pAsrcCoeffs;
-    uint32_t                  asrcInFill;     /* frames in pAsrcIn, stage A fills it to blockSize */
+    uint32_t                  asrcInFill;     /* frames in pAsrcIn, step 1 fills it to blockSize */
 
     /* SSRC stages */
     SwAsrc_SsrcStage          ssrcIn, ssrcOut;
@@ -199,8 +199,8 @@ typedef struct SwAsrc_Obj_s
     AUDIOLIB_kernelHandle     q2fHandle, f2qHandle;
 
     /* Work buffers (only allocated where a block cannot be processed in place) */
-    int32_t                  *pRxWorkQ31;     /* stage A input, channel count not a power of two */
-    float                    *pRingWork;      /* stage A float block before the ring, idem       */
+    int32_t                  *pRxWorkQ31;     /* input chunk, channel count not a power of two    */
+    float                    *pRingWork;      /* input chunk as float before the ring, idem       */
     int32_t                  *pTxWorkQ31;     /* float -> Q31 output when not converted in place */
 
     /* Chain state */

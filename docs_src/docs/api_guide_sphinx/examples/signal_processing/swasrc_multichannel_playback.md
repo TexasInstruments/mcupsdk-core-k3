@@ -47,7 +47,8 @@ and audio out can be heard from the audio line out jacks (J3A, J3B, J4A, J4B).
   FIFO level correction keeps the latency constant (no integrator, no overshoot)
 - Only two FIFOs (input and output), all memory in one caller-provided block, no heap and
   no OS calls inside the module
-- Reusable module in `swasrc/`: the application includes only `swasrc.h`
+- Reusable module in `swasrc/`, with the FIFO in its own `fifo/` folder: the application includes
+  only `swasrc.h`
 
 ```{figure} ../../images/examples/swasrc_conversion_chain.png
 :align: center
@@ -124,8 +125,20 @@ SWASRC data path from McASP RX to McASP TX (16 kHz to 96 kHz, 8 channels)
 
 - **McASP RX callback** `mcasp_rxcb()`: `SwAsrc_writeInput()` copies the DMA buffer into the
   input FIFO and counts the frames, then wakes the processing task.
-- **Processing task** `swasrc_procTask()`: `SwAsrc_process()` runs SSRC_in, ASRC and SSRC_out
-  and writes the result into the output FIFO.
+- **Processing task** `swasrc_procTask()`: woken by each RX callback, calls `SwAsrc_process()`.
+  It processes one ASRC block per pass, in five steps, until the input runs out or the output
+  FIFO is full:
+  1. `SwAsrc_runSsrcInStage()`: input FIFO, Q31 to float, SSRC_in (if the rate needs it), into
+     the ASRC input block
+  2. `SwAsrc_canRunSsrcOutStage()`: checks that the output FIFO has room for the whole output
+     of the block
+  3. `SwAsrc_runAsrc()`: ASRC at the latest ratio from `SwAsrc_control()`
+  4. `SwAsrc_runSsrcOutStage()`: SSRC_out (if the rate needs it), float to Q31, into the output
+     FIFO
+  5. `SwAsrc_sampleLevel()`: samples the buffer level for the level correction
+
+  Without SSRC_in or SSRC_out (for example 44.1 kHz to 48 kHz) steps 1 and 4 only convert
+  between Q31 and float.
 - **McASP TX callback** `mcasp_txcb()`: `SwAsrc_readOutput()` copies from the output FIFO into
   the DMA buffer and counts the frames.
 - **Timer callback** (100 ms): `SwAsrc_latch()` snapshots both frame counters; the control
@@ -138,9 +151,9 @@ SWASRC data path from McASP RX to McASP TX (16 kHz to 96 kHz, 8 channels)
 | swasrc_config.h | User configuration: rates, memory size, kernel selection |
 | swasrc_multichannel_playback.c | Example glue: McASP callbacks, tasks, timer, logging |
 | swasrc/swasrc.h | SWASRC public API (the only header an application includes) |
-| swasrc/swasrc.c | Chain parameters, memory map, kernel setup and the conversion stages (SSRC_in, ASRC, SSRC_out) |
+| swasrc/swasrc.c | Chain parameters, memory map, kernel setup, and `SwAsrc_process()` with its five processing steps (SSRC_in stage, output room check, ASRC, SSRC_out stage, level sample) |
 | swasrc/swasrc_ctrl.c | Ratio control: CalcRatio and buffer level correction |
-| swasrc/swasrc_fifo.c, swasrc/swasrc_fifo.h | Lock-free single-producer / single-consumer byte FIFO. It does not depend on the converter and can be reused on its own |
+| fifo/swasrc_fifo.c, fifo/swasrc_fifo.h | Lock-free single-producer / single-consumer byte FIFO. It does not depend on the converter and can be reused on its own |
 | swasrc/swasrc_priv.h | Internal structures and design constants (block size, FIFO sizing, buffer alignment) |
 
 ## Changing the Sample Rates
@@ -173,8 +186,8 @@ Optional settings: `SWASRC_STATS_LOG_TICKS` (statistics print interval) and
 
 ## Using SWASRC in an Application
 
-Copy the `swasrc/` folder into the application and add `swasrc.c`, `swasrc_ctrl.c` and `swasrc_fifo.c`
-to the build. The integration needs five calls:
+Copy the `swasrc/` and `fifo/` folders into the application, add `swasrc.c`, `swasrc_ctrl.c` and
+`swasrc_fifo.c` to the build, and add both folders to the include path. The integration needs five calls:
 
 ```c
 SwAsrc_Config cfg;

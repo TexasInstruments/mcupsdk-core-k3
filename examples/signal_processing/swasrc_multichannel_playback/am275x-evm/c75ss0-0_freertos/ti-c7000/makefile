@@ -53,6 +53,7 @@ FILES_PATH_common = \
 	.. \
 	../../.. \
 	../../../swasrc \
+	../../../fifo \
 	../../ \
 	generated \
 
@@ -71,6 +72,7 @@ INCLUDES_common := \
 	-I${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src \
 	-I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback \
 	-I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc \
+	-I${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/fifo \
 	-Igenerated \
 
 DEFINES_common := \

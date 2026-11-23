@@ -21,6 +21,7 @@ const filedirs = {
 		"..",       /* core_os_combo base */
 		"../../..", /* Example base */
 		"../../../swasrc", /* SWASRC module */
+		"../../../fifo",   /* FIFO module */
         "../../",   /* Board base */
 	],
 };
@@ -53,6 +54,7 @@ const includes_freertos_c75 = {
         "${MCU_PLUS_SDK_PATH}/source/signal_processing/calcratio/src",
         "${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback",
         "${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/swasrc",
+        "${MCU_PLUS_SDK_PATH}/examples/signal_processing/swasrc_multichannel_playback/fifo",
     ],
 };
 

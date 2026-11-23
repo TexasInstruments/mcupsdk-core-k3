@@ -17,7 +17,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 project = "MCU+ SDK"
 author = "Texas Instruments"
-release = "12.01.00"
+release = "12.02.00"
 version = release
 copyright = f"{datetime.datetime.now().year} Texas Instruments Incorporated"
 

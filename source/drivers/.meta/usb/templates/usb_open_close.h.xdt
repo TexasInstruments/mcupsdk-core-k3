@@ -11,6 +11,9 @@
 /* USB Driver handles */
 extern USB_Handle gUsbHandle[CONFIG_USB_NUM_INSTANCES];
 
+/* USB Driver parameters */
+extern USB_Params gUsbParams[CONFIG_USB_NUM_INSTANCES];
+
 /* USB Driver open/close functions */
 void Drivers_usbOpen(void);
 void Drivers_usbClose(void);

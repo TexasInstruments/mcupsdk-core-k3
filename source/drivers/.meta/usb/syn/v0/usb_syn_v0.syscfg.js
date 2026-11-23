@@ -1,4 +1,3 @@
-
 let common = system.getScript("/common");
 let hwi = system.getScript("/kernel/dpl/hwi.js");
 
@@ -18,11 +17,17 @@ function getInstanceConfig(moduleInstance) {
 }
 
 function getClockEnableIds(inst) {
+    if(common.isDMWithBootSupported() && inst.addedByBootloader) {
+        return;
+    }
     let instConfig = getInstanceConfig(inst);
     return instConfig.clockIds;
 }
 
 function getClockFrequencies(inst) {
+    if(common.isDMWithBootSupported() && inst.addedByBootloader) {
+        return;
+    }
     let instConfig = getInstanceConfig(inst);
     return instConfig.clockFrequencies;
 }
@@ -202,5 +207,9 @@ function validate(inst, report) {
     common.validate.checkNumberRange(inst, report, "intrPriority", 0, hwi.getHwiMaxPriority(), "dec");
 
 }
+
+if(common.isDMWithBootSupported()) {
+        usb_module.config.push(common.getDMWithBootConfig());
+    }
 
 exports = usb_module;

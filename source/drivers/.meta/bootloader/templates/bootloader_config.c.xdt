@@ -76,6 +76,8 @@ Bootloader_MmcsdArgs gBootloader`i`Args =
 Bootloader_BufIoArgs gBootloader`i`Args =
         % } else if((instance.bootMedia == "SD") && soc != "am275x") {
 Bootloader_MemArgs gBootloader`i`Args =
+        % } else if((soc == "am275x") && (instance.bootMedia == "DFU")) {
+Bootloader_DFUArgs gBootloader`i`Args =
         % } else {
 Bootloader_`common.camelSentence(instance.bootMedia)`Args gBootloader`i`Args =
         % }
@@ -128,6 +130,22 @@ Bootloader_`common.camelSentence(instance.bootMedia)`Args gBootloader`i`Args =
     .segmentSize        = 0,
     .loadAddress        = 0,
     .finalPacket        = 0,
+    %}
+    % else if ((soc == "am275x") && (instance.bootMedia == "DFU")) {
+    .curOffset          = 0,
+    .appImageBaseAddr   = 0,
+    .currentChunkSize   = 0,
+    .enableDmaTransfer  = FALSE,
+    .bootloaderDmaUdmaArgs = NULL,
+    .isDmaOpen          = FALSE,
+    .session            = {0},
+    .metadataBuf        = NULL,
+    .metadataBufSize    = 0,
+    .metadataOffset     = 0,
+    .currentHeader      = {0},
+    .headerBytesReceived = 0,
+    .payloadBytesReceived = 0,
+    .processingPhase    = BOOTLOADER_DFU_PHASE_DOWNLOAD,
     %}
 };
 % }
@@ -256,6 +274,8 @@ Bootloader_Config gBootloaderConfig[CONFIG_BOOTLOADER_NUM_INSTANCES] =
         &gBootloaderBufIoFxns,
     % } else if(module.$instances[i].bootMedia == "SD" && soc != "am275x") {
         &gBootloaderMemFxns,
+    % } else if((soc == "am275x") && (instance.bootMedia == "DFU")) {
+        &gBootloaderDFUFxns,
     % } else {
         &gBootloader`common.camelSentence(instance.bootMedia)`Fxns,
     % }

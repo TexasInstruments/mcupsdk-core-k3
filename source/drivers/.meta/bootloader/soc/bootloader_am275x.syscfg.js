@@ -13,6 +13,7 @@ const bootloader_bootmedia = [
     { name: "EMMC", displayName: "EMMC"},
     { name: "SD", displayName: "SD"},
     { name: "UART", displayName: "UART"},
+    { name: "DFU", displayName: "DFU"},
 ];
 
 const dma_restrict_regions = [

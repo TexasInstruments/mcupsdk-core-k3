@@ -1,4 +1,5 @@
 %%{
+    let common = system.getScript("/common");
     let module = system.modules['/drivers/bootloader/bootloader'];
 %%}
 /*
@@ -7,6 +8,12 @@
 #include <drivers/bootloader.h>
 
 extern Bootloader_MemArgs gMemBootloaderArgs;
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+    % if((common.getSocName() == "am275x") && (instance.bootMedia == "DFU")) {
+extern Bootloader_DFUArgs gBootloader`i`Args;
+    % }
+% }
 
 /* BOOTLOADER Instance Macros */
 % for(let i = 0; i < module.$instances.length; i++) {

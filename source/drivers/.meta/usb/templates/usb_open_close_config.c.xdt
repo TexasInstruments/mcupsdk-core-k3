@@ -12,19 +12,9 @@
 /* USB Driver handles */
 USB_Handle gUsbHandle[CONFIG_USB_NUM_INSTANCES];
 
-void Drivers_usbOpen(void)
+/* USB Driver Parameters */
+USB_Params gUsbParams[CONFIG_USB_NUM_INSTANCES] =
 {
-    uint32_t instCnt;
-    int32_t  status = SystemP_SUCCESS;
-
-    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
-    {
-        gUsbHandle[instCnt] = NULL;   /* Init to NULL so that we can exit gracefully */
-    }
-
-    /* Open all instances */
-    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
-    {
 % for(let i = 0; i < module.$instances.length; i++) {
     % let instance = module.$instances[i];
     % let config = module.getInstanceConfig(instance);
@@ -45,31 +35,66 @@ void Drivers_usbOpen(void)
     %     } else if (instance.tinyusb.enableAudio) {
     %         deviceClass = "USB_CLASS_AUDIO";
     %     } else if (instance.tinyusb.enableDFU) {
-    %         deviceClass = "USB_CLASS_VENDOR"; // DFU uses vendor class
+    %         deviceClass = "USB_CLASS_VENDOR"; 
     %     }
     % }
+    {
+        .transferMode = `instance.transferMode`,
+        .deviceClass = `deviceClass`,
+        .speed = `instance.speed`,
+        .vendorId = `instance.vendorId`,
+        .productId = `instance.productId`,
+        .manufacturer = "`instance.manufacturer`",
+        .product = "`instance.product`",
+        .serialNumber = "`instance.serialNumber`",
+    },
+% }
+};
+
+% if (common.isDMWithBootSupported()) {
+static uint32_t gUsbAddedByBootloader[CONFIG_USB_NUM_INSTANCES] =
+{
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+    % let config = module.getInstanceConfig(instance);
+    `config.addedByBootloader.toString(10).toUpperCase()`,
+% }
+};
+% }
+
+void Drivers_usbOpen(void)
+{
+    uint32_t instCnt;
+    int32_t  status = SystemP_SUCCESS;
+
+    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
+    {
+        gUsbHandle[instCnt] = NULL;   /* Init to NULL so that we can exit gracefully */
+    }
+
+    /* Open all instances */
+    for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
+    {
+% for(let i = 0; i < module.$instances.length; i++) {
+    % let instance = module.$instances[i];
+    % let config = module.getInstanceConfig(instance);
         /* `instance.$name` */
         if(instCnt == `instance.$name`)
         {
-            USB_Params params;
-
-            USB_Params_init(&params);
-            params.transferMode = `instance.transferMode`;
-            params.deviceClass = `deviceClass`;
-            params.speed = `instance.speed`;
-            params.vendorId = `instance.vendorId`;
-            params.productId = `instance.productId`;
-            params.manufacturer = "`instance.manufacturer`";
-            params.product = "`instance.product`";
-            params.serialNumber = "`instance.serialNumber`";
-
-            gUsbHandle[instCnt] = USB_open(`instance.$name`, &params);
-            if(NULL == gUsbHandle[instCnt])
+            % if (common.isDMWithBootSupported()) {
+            if(!gUsbAddedByBootloader[instCnt])
             {
-                DebugP_logError("USB open failed for instance %d !!!\r\n", instCnt);
-                status = SystemP_FAILURE;
-                break;
+            % }
+                gUsbHandle[instCnt] = USB_open(`instance.$name`, &gUsbParams[instCnt]);
+                if(NULL == gUsbHandle[instCnt])
+                {
+                    DebugP_logError("USB open failed for instance %d !!!\r\n", instCnt);
+                    status = SystemP_FAILURE;
+                    break;
+                }
+            % if (common.isDMWithBootSupported()) {
             }
+            % }
         }
 % }
     }
@@ -79,7 +104,14 @@ void Drivers_usbOpen(void)
         Drivers_usbClose();   /* Exit gracefully */
     }
 
+    % if (common.isDMWithBootSupported()) {
+    if(!gUsbAddedByBootloader[0U])
+    {
+        tusb_init();
+    }
+% } else {
     tusb_init();
+% }
 
     return;
 }
@@ -91,11 +123,18 @@ void Drivers_usbClose(void)
     /* Close all instances that are open */
     for(instCnt = 0U; instCnt < CONFIG_USB_NUM_INSTANCES; instCnt++)
     {
+        % if (common.isDMWithBootSupported()) {
+        if(!gUsbAddedByBootloader[instCnt])
+        {
+        % }
         if(gUsbHandle[instCnt] != NULL)
         {
             USB_close(gUsbHandle[instCnt]);
             gUsbHandle[instCnt] = NULL;
         }
+        % if (common.isDMWithBootSupported()) {
+        }
+        % }
     }
 
     return;

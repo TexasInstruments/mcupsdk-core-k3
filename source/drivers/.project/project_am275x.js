@@ -107,6 +107,7 @@ const files_r5f = {
 const files_wkup_r5f = {
     common: [
         "bootloader.c",
+        "bootloader_dfu.c",
         "bootloader_dma.c",
         "bootloader_flash.c",
         "bootloader_mcelf.c",

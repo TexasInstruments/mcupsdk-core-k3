@@ -305,6 +305,8 @@ void outEp0XferCmplCb(usb_ep_t *ep, usb_request_t *req) {
 
     TU_LOG2("[outEp0XferCmplCb] memcpy: from (0x%08X) to (0x%08X) redIdx(%d) (%d)bytes \n",
         (uintptr_t)req->dma, (uintptr_t)req->buf, 0x80, req->actual);
+    /* Invalidate cache before reading DMA buffer to ensure we see actual USB data */
+    CacheP_inv((void *)req->dma, req->actual, CacheP_TYPE_ALL);
     /* copy the received data from completed request buffer to TinyUSB buffer */
     memcpy((void *)req->buf, (void *)req->dma, req->actual);
     /* inform the tud_task the transfer is completed */

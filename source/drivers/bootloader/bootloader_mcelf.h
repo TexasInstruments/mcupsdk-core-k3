@@ -91,6 +91,7 @@ extern "C"
 #define BOOTLOADER_MEDIA_SD        ((uint32_t)0xB0070004U)
 #define BOOTLOADER_MEDIA_BUFIO     ((uint32_t)0xB0070005U)
 #define BOOTLOADER_MEDIA_UART      ((uint32_t)0xB0070006U)
+#define BOOTLOADER_MEDIA_DFU       ((uint32_t)0xB0070007U)
 
 /**
  * \brief Handle to the Bootloader driver returned by Bootloader_open()
@@ -243,6 +244,7 @@ typedef struct Bootloader_Config_s
 #include <drivers/bootloader/bootloader_buf_io.h>
 #include <drivers/bootloader/bootloader_sd.h>
 #include <drivers/bootloader/bootloader_uart.h>
+#include <drivers/bootloader/bootloader_dfu.h>
 
 /**
  * \brief Data structure containing information related to a particular CPU, required for MCELF loading
@@ -494,6 +496,54 @@ void Bootloader_openDma();
  *  \brief API to close DMA channel
  */
 void Bootloader_closeDma();
+
+/**
+ * \brief API to initialize the CPU
+ *
+ * This API will initialize the CPU, i.e a CPU on which the bootloader application is running or will run.
+ *
+ * \param handle  [in] Bootloader driver handle from \ref Bootloader_open
+ * \param cpuInfo [in] Data structure containing information regarding the CPU.
+ *
+ * \return SystemP_SUCCESS on success, else failure
+ */
+int32_t Bootloader_initCpu(Bootloader_Handle handle, Bootloader_CpuInfo *cpuInfo);
+
+/**
+ * \brief API to check if the mcelf image is encrypted
+ *
+ * This API checks if the mcelf image is encrypted by verifying the certificate address and length.
+ *
+ * \param certAddr [in] Certificate address
+ * \param certLen  [in] Certificate length
+ *
+ * \return TRUE if the mcelf image is encrypted, FALSE otherwise
+ */
+bool Bootloader_mcelfIsEncrypted(uint32_t certAddr, uint32_t certLen);
+
+/**
+ * \brief API to update the authentication
+ *
+ * This API updates the authentication for the given segment address and size.
+ *
+ * \param segAddr   [in] Segment address
+ * \param segSize   [in] Segment size
+ * \param finalPkt  [in] Final packet indicator
+ * \param dst       [in] Destination address
+ *
+ * \return SystemP_SUCCESS on success, else failure
+ */
+int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t finalPkt, uint64_t dst);
+
+/**
+ * \brief API to finish the authentication
+ *
+ * This API finishes the authentication process.
+ *
+ * \return SystemP_SUCCESS on success, else failure
+ */
+int32_t Bootloader_authFinish(void);
+
 /** @} */
 
 #ifdef __cplusplus

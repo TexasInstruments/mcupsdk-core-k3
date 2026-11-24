@@ -107,7 +107,7 @@ typedef struct
 /* ========================================================================== */
 
 /* Buffer to store the elf header, program header table(PHT) and note segment */
-uint8_t gElfBuffer[BOOTLOADER_MCELF_META_DATA_SIZE_MAX];
+uint8_t gElfBuffer[BOOTLOADER_MCELF_META_DATA_SIZE_MAX] __attribute__((aligned(128)));
 
 /* Map to store cores booted */
 static uint32_t gCoresBootedMap = 0;
@@ -117,7 +117,7 @@ static uint32_t gCoresBootedMap = 0;
 /* ========================================================================== */
 
 /* Function to initialize CPU core */
-static int32_t Bootloader_initCpu(Bootloader_Handle handle, Bootloader_CpuInfo *cpuInfo);
+int32_t Bootloader_initCpu(Bootloader_Handle handle, Bootloader_CpuInfo *cpuInfo);
 
 /* Function to authenticate the certificate */
 int32_t Bootloader_authCertificate(Bootloader_Config *config, Bootloader_McelfMeta *mcelfMetaInfo);
@@ -132,10 +132,10 @@ static int32_t Bootloader_parseNoteSegment(Bootloader_Handle handle,
                                     uint8_t elfClass);
 
 /* Functions to call TISCI APIs for authentication */
-static int32_t Bootloader_authInit(uint32_t certLoadAddr);
-static int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t final_pkt, uint64_t dst);
-static int32_t Bootloader_authFinish(void);
-static bool Bootloader_mcelfIsEncrypted(uint32_t certAddr, uint32_t certLen);
+int32_t Bootloader_authInit(uint32_t certLoadAddr);
+int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t final_pkt, uint64_t dst);
+int32_t Bootloader_authFinish(void);
+bool Bootloader_mcelfIsEncrypted(uint32_t certAddr, uint32_t certLen);
 
 /* Function to copy DMA restricted regions */
 static void Bootloader_restrictedRegionCopy(Bootloader_Handle handle, uint32_t segmentSize, uint32_t loadAddr);
@@ -144,7 +144,7 @@ static void Bootloader_restrictedRegionCopy(Bootloader_Handle handle, uint32_t s
 /*                             Function Definitions                           */
 /* ========================================================================== */
 
-static bool Bootloader_mcelfIsEncrypted(uint32_t certAddr, uint32_t certLen)
+bool Bootloader_mcelfIsEncrypted(uint32_t certAddr, uint32_t certLen)
 {
     /* DER encoding of OID 1.3.6.1.4.1.294.1.4 (encryption extension) */
     const uint8_t encOID[] = {
@@ -770,7 +770,7 @@ void Bootloader_BootImageInfo_init(Bootloader_BootImageInfo *bootImageInfo)
     }
 }
 
-static int32_t Bootloader_initCpu(Bootloader_Handle handle, Bootloader_CpuInfo *cpuInfo)
+int32_t Bootloader_initCpu(Bootloader_Handle handle, Bootloader_CpuInfo *cpuInfo)
 {
     int32_t status = SystemP_SUCCESS;
     uint8_t numOfCores;
@@ -993,7 +993,7 @@ static int32_t Bootloader_parseNoteSegment(Bootloader_Handle handle,
     return status;
 }
 
-static int32_t Bootloader_authInit(uint32_t certLoadAddr)
+int32_t Bootloader_authInit(uint32_t certLoadAddr)
 {
     int32_t status, authStatus = SystemP_FAILURE;
     struct tisci_security_mesg_mcelf_init_req request;
@@ -1031,7 +1031,7 @@ static int32_t Bootloader_authInit(uint32_t certLoadAddr)
     return authStatus;
 }
 
-static int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t final_pkt, uint64_t dst)
+int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t final_pkt, uint64_t dst)
 {
     int32_t status;
     struct tisci_security_mesg_mcelf_update_req request;
@@ -1074,7 +1074,7 @@ static int32_t Bootloader_authUpdate(uint32_t segAddr, uint32_t segSize, uint8_t
     return status;
 }
 
-static int32_t Bootloader_authFinish(void)
+int32_t Bootloader_authFinish(void)
 {
     int32_t status;
     struct tisci_security_mesg_mcelf_finish_req request;
@@ -1429,9 +1429,10 @@ int32_t Bootloader_authCertificate(Bootloader_Config *config, Bootloader_McelfMe
                 Bootloader_UartArgs *uartArgs = (Bootloader_UartArgs *)(config->args);
                 certLoadAddr = (uint32_t)(uartArgs->appImageBaseAddr);
             }
-            else
+            else if(config->bootMedia == BOOTLOADER_MEDIA_DFU)
             {
-                /* do nothing */
+                Bootloader_DFUArgs *dfuArgs = (Bootloader_DFUArgs *)(config->args);
+                certLoadAddr = (uint32_t)(dfuArgs->appImageBaseAddr);
             }
 
             /* Check if the certificate length is within valid range */

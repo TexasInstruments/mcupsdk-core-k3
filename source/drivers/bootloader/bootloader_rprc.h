@@ -90,6 +90,7 @@ extern "C"
 #define BOOTLOADER_MEDIA_SD        ((uint32_t)0xB0070004U)
 #define BOOTLOADER_MEDIA_BUFIO     ((uint32_t)0xB0070005U)
 #define BOOTLOADER_MEDIA_UART      ((uint32_t)0xB0070006U)
+#define BOOTLOADER_MEDIA_DFU       ((uint32_t)0xB0070007U)
 
 /**
  * \brief Handle to the Bootloader driver returned by Bootloader_open()

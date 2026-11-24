@@ -17,6 +17,7 @@ LIBNAME:=drivers-mmcsd-inject-fault.am275x.wkup-r5f.ti-arm-clang.$(PROFILE).lib
 
 FILES_common := \
     bootloader.c \
+    bootloader_dfu.c \
     bootloader_dma.c \
     bootloader_flash.c \
     bootloader_mcelf.c \

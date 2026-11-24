@@ -174,6 +174,9 @@ void Bootloader_profilePrintProfileLog(void)
         case BOOTLOADER_MEDIA_UART:
             bootMediaName = "Uart";
             break;
+        case BOOTLOADER_MEDIA_DFU:
+            bootMediaName = "DFU";
+            break;
         default:
             bootMediaName = "undefined";
             break;

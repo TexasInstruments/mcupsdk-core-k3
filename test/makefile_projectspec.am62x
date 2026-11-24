@@ -5,6 +5,7 @@
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL =
 # Various Example Projectspec Build Targets
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_build
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += sbl_emmc_linux_stage1_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang_build
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk-lp_r5fss0-0_nortos_ti-arm-clang_build
@@ -41,6 +42,9 @@ all-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_PRIVATE_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_build:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec all
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_build:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec all
 
  sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_build:
 	$(MAKE) -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec all
@@ -119,6 +123,7 @@ all-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_BUILD_PRIVATE_ALL)
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL =
 # Various Example Projectspec Clean Targets
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += sbl_emmc_linux_stage1_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk-lp_r5fss0-0_nortos_ti-arm-clang_clean
@@ -155,6 +160,9 @@ clean-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_PRIVATE_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec clean
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec clean
 
  sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec clean
@@ -233,6 +241,7 @@ clean-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_CLEAN_PRIVATE_ALL)
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL =
 # Various Example Projectspec Export Targets
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_export
+BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += sbl_emmc_linux_stage1_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang_export
 BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_ALL += sbl_emmc_linux_stage1_falcon_am62x-sk-lp_r5fss0-0_nortos_ti-arm-clang_export
@@ -269,6 +278,9 @@ export-private: $(BUILD_COMBO_EXAMPLE_PROJECTSPEC_EXPORT_PRIVATE_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_export:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec export
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_export:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec export
 
  sbl_emmc_linux_stage1_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_export:
 	$(MAKE) -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec export
@@ -363,6 +375,7 @@ help:
 	@echo  Example ProjectSpec build targets,
 	@echo  ==================================
 	@echo  $(MAKE) -s -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec [export all clean]
+	@echo  $(MAKE) -s -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sip-sk/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec [export all clean]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk-lp/r5fss0-0_nortos/ti-arm-clang -f makefile_projectspec [export all clean]

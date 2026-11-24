@@ -73,6 +73,7 @@ help:
 	@echo  Example build targets,
 	@echo  ======================
 	@echo  $(MAKE) -s -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C board/flash/am62x-sk-lp/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sip-sk/r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -785,6 +786,7 @@ $(BUILD_COMBO_SCRUB_doxy_samples):
 BUILD_COMBO_EXAMPLE_ALL =
 # Various Example Targets
 BUILD_COMBO_EXAMPLE_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += sbl_emmc_linux_stage2_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang
@@ -1241,6 +1243,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile all
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile all
 
  test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C board/flash/am62x-sk-lp/r5fss0-0_freertos/ti-arm-clang -f makefile all
@@ -2602,6 +2607,7 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 BUILD_COMBO_EXAMPLE_CLEAN_ALL =
 # Various Example Clean Targets
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sbl_emmc_linux_stage2_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang_clean
@@ -3058,6 +3064,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile clean
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile clean
 
  test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C board/flash/am62x-sk-lp/r5fss0-0_freertos/ti-arm-clang -f makefile clean
@@ -4419,6 +4428,7 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 BUILD_COMBO_EXAMPLE_SCRUB_ALL =
 # Various Example Scrub Targets
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sbl_emmc_linux_stage2_falcon_am62x-sip-sk_r5fss0-0_nortos_ti-arm-clang_scrub
@@ -4875,6 +4885,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile scrub
+
+ enet_test_cpsw_layer2_performance_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub:
+	$(MAKE) -C ../source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile scrub
 
  test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C board/flash/am62x-sk-lp/r5fss0-0_freertos/ti-arm-clang -f makefile scrub

@@ -227,6 +227,7 @@ const example_file_list = [
     "source/networking/ethfw/apps/app_remoteswitchcfg_server/sitara/avb_audio_sink/.project/project.js",
     "source/networking/ethfw/apps/app_remoteswitchcfg_client/sitara/.project/project.js",
     "source/networking/enet/core/test/clock_sync_demo/.project/project.js",
+    "source/networking/enet/core/test/performance_benchmarks/ethernet_cpsw/layer2_performance/.project/project.js",
     "examples/edge-ai/tvm/.project/project.js",
     "examples/sdl/dcc/dcc_modes/.project/project.js",
     "examples/sdl/ecc/.project/project.js",

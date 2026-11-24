@@ -79,6 +79,17 @@ const templates_a53 = [
     },
 ];
 
+const robot_template = {
+    input: ".project/templates/am62dx/astra/tests.robot.xdt",
+    output: "../tests.robot",
+    options: {
+        componentName: "GTC",
+        testCaseName: "GTC SMP Concurrent Init application",
+        testCaseIds: "SITSW-13836",
+        expectTimeout: 300,
+    },
+};
+
 const buildOptionCombos = [
     { device: device, cpu: "a53ss0-0", cgt: "gcc-aarch64", board: "am62dx-evm", os: "freertos-smp" },
 ];
@@ -89,7 +100,7 @@ function getComponentProperty() {
     property.dirPath = path.resolve(__dirname, "..");
     property.type = "executable";
     property.name = "gtc_init_smp";
-    property.isInternal = true;
+    property.isInternal = false;
     property.skipProjectSpec = true;
     property.buildOptionCombos = buildOptionCombos;
 
@@ -108,7 +119,7 @@ function getComponentBuildProperty(buildOption) {
         build_property.files = files_a53;
         build_property.includes = includes_a53;
         build_property.libs = libs_a53;
-        build_property.templates = templates_a53;
+        build_property.templates = [...templates_a53, robot_template];
         build_property.defines = defines_a53_smp;
     }
 

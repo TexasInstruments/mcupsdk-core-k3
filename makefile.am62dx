@@ -164,6 +164,9 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_smp_periodic_interrupt/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_smp_read_write_consistency/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/epwm/epwm_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/eqep/eqep_capture/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/eqep/eqep_capture/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/eqep/eqep_frequency_measurement/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -181,6 +184,12 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gpio/gpio_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gpio/gpio_state_sync_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gtc/gtc_smp_concurrent_init/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gtc/gtc_smp_read_accuracy/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gtc/gtc_smp_read_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/gtc/gtc_smp_simultaneous_read/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -193,6 +202,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/mcan/mcan_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -234,6 +244,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/mcspi/mcspi_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
@@ -242,6 +253,9 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -262,6 +276,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_temperature/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_temperature/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_temperature/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/i2c/i2c_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/ipc/ipc_rpmsg_echo/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/ipc/ipc_rpmsg_echo_linux/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -298,6 +313,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/a53ss1-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/a53ss1-1_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/spinlock/spinlock_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/spinlock/spinlock_example/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/spinlock/spinlock_example/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/uart/uart_echo/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -328,6 +344,9 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/uart/uart_smp_concurrent_loopback/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/uart/uart_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/uart/uart_smp_variable_payload/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_chaining/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_chaining/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_chaining/am62dx-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -352,11 +371,15 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/c75ss0-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/udma/udma_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/udma/udma_shared_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/drivers/watchdog/watchdog_interrupt_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/empty/am62dx-evm/a53ss0-1_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/empty/am62dx-evm/a53ss1-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/empty/am62dx-evm/a53ss1-1_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
@@ -1062,6 +1085,9 @@ BUILD_COMBO_EXAMPLE_ALL += epwm_duty_cycle_am62dx-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += eqep_capture_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += eqep_frequency_measurement_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
@@ -1079,6 +1105,12 @@ BUILD_COMBO_EXAMPLE_ALL += gpio_led_blink_am62dx-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += gpio_led_blink_am62dx-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += mcan_external_read_write_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
@@ -1091,6 +1123,7 @@ BUILD_COMBO_EXAMPLE_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0_norto
 BUILD_COMBO_EXAMPLE_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
@@ -1132,6 +1165,7 @@ BUILD_COMBO_EXAMPLE_ALL += mcspi_loopback_turbo_mode_am62dx-evm_mcu-r5fss0-0_fre
 BUILD_COMBO_EXAMPLE_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_file_io_am62dx-evm_c75ss0-0_freertos_ti-c7000
@@ -1140,6 +1174,9 @@ BUILD_COMBO_EXAMPLE_ALL += mmcsd_raw_io_am62dx-evm_r5fss0-0_freertos_ti-arm-clan
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += i2c_led_blink_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
@@ -1160,6 +1197,7 @@ BUILD_COMBO_EXAMPLE_ALL += i2c_temperature_am62dx-evm_mcu-r5fss0-0_freertos_ti-a
 BUILD_COMBO_EXAMPLE_ALL += i2c_temperature_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += i2c_temperature_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += ipc_rpmsg_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += ipc_rpmsg_echo_linux_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
@@ -1195,6 +1233,7 @@ BUILD_COMBO_EXAMPLE_ALL += sciclient_get_version_am62dx-evm_a53ss0-1_freertos_gc
 BUILD_COMBO_EXAMPLE_ALL += sciclient_get_version_am62dx-evm_a53ss1-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += sciclient_get_version_am62dx-evm_a53ss1-1_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += spinlock_example_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += uart_echo_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
@@ -1225,6 +1264,9 @@ BUILD_COMBO_EXAMPLE_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0-0_nor
 BUILD_COMBO_EXAMPLE_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += uart_echo_low_latency_polling_am62dx-evm_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += udma_chaining_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += udma_chaining_am62dx-evm_r5fss0-0_freertos_ti-arm-clang
@@ -1249,11 +1291,15 @@ BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am62dx-evm_r5fss0-0_freertos_ti-arm-c
 BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000
+BUILD_COMBO_EXAMPLE_ALL += udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
+BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += empty_am62dx-evm_a53ss1-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += empty_am62dx-evm_a53ss1-1_freertos_gcc-aarch64
@@ -1503,6 +1549,15 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_periodic_interrupt/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_read_write_consistency/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64:
 	$(MAKE) -C examples/drivers/eqep/eqep_capture/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile all
 
@@ -1554,6 +1609,24 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile all
 
+ gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gpio/gpio_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gpio/gpio_state_sync_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_concurrent_init/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_accuracy/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_simultaneous_read/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
@@ -1589,6 +1662,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64:
 	$(MAKE) -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile all
+
+ mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/mcan/mcan_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
@@ -1713,6 +1789,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/mcspi/mcspi_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile all
 
@@ -1736,6 +1815,15 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
+
+ mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile all
@@ -1796,6 +1884,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/i2c/i2c_temperature/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
+
+ i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/i2c/i2c_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
@@ -1905,6 +1996,9 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
 
+ spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/spinlock/spinlock_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/spinlock/spinlock_example/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile all
 
@@ -1995,6 +2089,15 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/uart/uart_smp_concurrent_loopback/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/uart/uart_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/uart/uart_smp_variable_payload/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64:
 	$(MAKE) -C examples/drivers/udma/udma_chaining/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile all
 
@@ -2067,6 +2170,12 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
  udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile all
 
+ udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/udma/udma_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/udma/udma_shared_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
  watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile all
 
@@ -2081,6 +2190,12 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
  watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile all
+
+ watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
+
+ watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64:
 	$(MAKE) -C examples/empty/am62dx-evm/a53ss0-1_freertos/gcc-aarch64 -f makefile all
@@ -2491,6 +2606,9 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_duty_cycle_am62dx-evm_c75ss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += eqep_capture_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += eqep_frequency_measurement_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
@@ -2508,6 +2626,12 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_led_blink_am62dx-evm_c75ss0-0_freertos_ti-
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_led_blink_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_external_read_write_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
@@ -2520,6 +2644,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
@@ -2561,6 +2686,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_loopback_turbo_mode_am62dx-evm_mcu-r5fss0
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_file_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
@@ -2569,6 +2695,9 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_raw_io_am62dx-evm_r5fss0-0_freertos_ti-ar
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_led_blink_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
@@ -2589,6 +2718,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_temperature_am62dx-evm_mcu-r5fss0-0_freerto
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_temperature_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_temperature_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += ipc_rpmsg_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += ipc_rpmsg_echo_linux_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
@@ -2624,6 +2754,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += sciclient_get_version_am62dx-evm_a53ss0-1_freer
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sciclient_get_version_am62dx-evm_a53ss1-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sciclient_get_version_am62dx-evm_a53ss1-1_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += spinlock_example_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_echo_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
@@ -2654,6 +2785,9 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_echo_low_latency_polling_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_chaining_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_chaining_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean
@@ -2678,11 +2812,15 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am62dx-evm_r5fss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += empty_am62dx-evm_a53ss1-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += empty_am62dx-evm_a53ss1-1_freertos_gcc-aarch64_clean
@@ -2928,6 +3066,15 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_periodic_interrupt/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_read_write_consistency/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/eqep/eqep_capture/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile clean
 
@@ -2979,6 +3126,24 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
+ gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gpio/gpio_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gpio/gpio_state_sync_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_concurrent_init/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_accuracy/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_simultaneous_read/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
@@ -3014,6 +3179,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile clean
+
+ mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/mcan/mcan_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
@@ -3138,6 +3306,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/mcspi/mcspi_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile clean
 
@@ -3161,6 +3332,15 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
+
+ mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile clean
@@ -3221,6 +3401,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/i2c/i2c_temperature/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
+
+ i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/i2c/i2c_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
@@ -3330,6 +3513,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
+ spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/spinlock/spinlock_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/spinlock/spinlock_example/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile clean
 
@@ -3420,6 +3606,15 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/uart/uart_smp_concurrent_loopback/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/uart/uart_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/uart/uart_smp_variable_payload/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/udma/udma_chaining/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile clean
 
@@ -3492,6 +3687,12 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000_clean:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile clean
 
+ udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/udma/udma_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/udma/udma_shared_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
  watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_clean:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile clean
 
@@ -3506,6 +3707,12 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
+ watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
+
+ watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_clean:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64_clean:
 	$(MAKE) -C examples/empty/am62dx-evm/a53ss0-1_freertos/gcc-aarch64 -f makefile clean
@@ -3916,6 +4123,9 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_duty_cycle_am62dx-evm_c75ss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_duty_cycle_sync_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += eqep_capture_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += eqep_frequency_measurement_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
@@ -3933,6 +4143,12 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_led_blink_am62dx-evm_c75ss0-0_freertos_ti-
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_led_blink_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_external_read_write_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
@@ -3945,6 +4161,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_loopback_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcasp_audio_presentation_time_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
@@ -3986,6 +4203,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_loopback_turbo_mode_am62dx-evm_mcu-r5fss0
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_loopback_turbo_mode_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_file_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_file_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
@@ -3994,6 +4212,9 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_raw_io_am62dx-evm_r5fss0-0_freertos_ti-ar
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_raw_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_led_blink_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
@@ -4014,6 +4235,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_temperature_am62dx-evm_mcu-r5fss0-0_freerto
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_temperature_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_temperature_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += ipc_rpmsg_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += ipc_rpmsg_echo_linux_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
@@ -4049,6 +4271,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += sciclient_get_version_am62dx-evm_a53ss0-1_freer
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sciclient_get_version_am62dx-evm_a53ss1-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sciclient_get_version_am62dx-evm_a53ss1-1_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += spinlock_example_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_echo_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
@@ -4079,6 +4302,9 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_echo_low_latency_polling_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_echo_low_latency_polling_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_chaining_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_chaining_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub
@@ -4103,11 +4329,15 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am62dx-evm_r5fss0-0_freertos_ti
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += empty_am62dx-evm_a53ss1-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += empty_am62dx-evm_a53ss1-1_freertos_gcc-aarch64_scrub
@@ -4353,6 +4583,15 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  epwm_duty_cycle_sync_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/epwm/epwm_duty_cycle_sync/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
 
+ epwm_periodic_intr_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_periodic_interrupt/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ epwm_rw_consistency_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_read_write_consistency/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ epwm_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/epwm/epwm_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  eqep_capture_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/eqep/eqep_capture/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile scrub
 
@@ -4404,6 +4643,24 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  gpio_led_blink_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/gpio/gpio_led_blink/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
+ gpio_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gpio/gpio_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ gpio_state_sync_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gpio/gpio_state_sync_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ gtc_init_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_concurrent_init/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ gtc_read_acc_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_accuracy/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ gtc_read_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_read_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ gtc_simult_read_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/gtc/gtc_smp_simultaneous_read/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  mcan_external_read_write_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/mcan/mcan_external_read_write/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
@@ -4439,6 +4696,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  mcan_loopback_interrupt_am62dx-evm_a53ss0-0_freertos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/mcan/mcan_loopback_interrupt/am62dx-evm/a53ss0-0_freertos/gcc-aarch64 -f makefile scrub
+
+ mcan_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/mcan/mcan_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  mcasp_audio_presentation_time_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/mcasp/mcasp_audio_presentation_time/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
@@ -4563,6 +4823,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  mcspi_loopback_turbo_mode_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/mcspi/mcspi_loopback_turbo_mode/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
 
+ mcspi_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/mcspi/mcspi_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  mmcsd_file_io_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_file_io/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile scrub
 
@@ -4586,6 +4849,15 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  mmcsd_raw_io_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/mmcsd/mmcsd_raw_io/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
+
+ mmcsd_shared_emmc_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ mmcsd_shared_emmc_raw_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ mmcsd_shared_sd_fat_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  i2c_led_blink_am62dx-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/i2c/i2c_led_blink/am62dx-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
@@ -4646,6 +4918,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  i2c_temperature_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/i2c/i2c_temperature/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
+
+ i2c_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/i2c/i2c_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  ipc_notify_echo_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/ipc/ipc_notify_echo/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
@@ -4755,6 +5030,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  sciclient_get_version_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/sciclient/sciclient_get_version/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
+ spinlock_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/spinlock/spinlock_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  spinlock_example_am62dx-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/spinlock/spinlock_example/am62dx-evm/mcu-r5fss0-0_freertos/ti-arm-clang -f makefile scrub
 
@@ -4845,6 +5123,15 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  uart_echo_low_latency_polling_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/uart/uart_echo_low_latency_polling/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
 
+ uart_concurrent_lpbk_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/uart/uart_smp_concurrent_loopback/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ uart_stress_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/uart/uart_smp_stress/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ uart_var_payload_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/uart/uart_smp_variable_payload/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  udma_chaining_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/udma/udma_chaining/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile scrub
 
@@ -4917,6 +5204,12 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  udma_sw_trigger_am62dx-evm_c75ss0-0_freertos_ti-c7000_scrub:
 	$(MAKE) -C examples/drivers/udma/udma_sw_trigger/am62dx-evm/c75ss0-0_freertos/ti-c7000 -f makefile scrub
 
+ udma_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/udma/udma_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ udma_shared_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/udma/udma_shared_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
  watchdog_interrupt_am62dx-evm_a53ss0-0_nortos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/a53ss0-0_nortos/gcc-aarch64 -f makefile scrub
 
@@ -4931,6 +5224,12 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  watchdog_interrupt_am62dx-evm_r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt/am62dx-evm/r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
+ watchdog_concurrent_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_concurrent_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
+
+ watchdog_interrupt_smp_am62dx-evm_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
+	$(MAKE) -C examples/drivers/watchdog/watchdog_interrupt_smptest/am62dx-evm/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  empty_am62dx-evm_a53ss0-1_freertos_gcc-aarch64_scrub:
 	$(MAKE) -C examples/empty/am62dx-evm/a53ss0-1_freertos/gcc-aarch64 -f makefile scrub

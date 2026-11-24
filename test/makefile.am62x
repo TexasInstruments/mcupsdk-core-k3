@@ -72,35 +72,6 @@ help:
 	@echo  .
 	@echo  Example build targets,
 	@echo  ======================
-	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gpio/gpio_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gpio/gpio_state_sync_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_read_accuracy/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_read_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/gtc/gtc_smp_simultaneous_read/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/i2c/i2c_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mcan/mcan_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mcspi/mcspi_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/spinlock/spinlock_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/uart/uart_smp_concurrent_loopback/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/uart/uart_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/uart/uart_smp_variable_payload/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/udma/udma_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/udma/udma_shared_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/watchdog/watchdog_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
-	@echo  $(MAKE) -s -C ../examples/drivers/watchdog/watchdog_interrupt_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C board/flash/am62x-sk-lp/r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C drivers/boot/sbl_emmc_linux_multistage_falcon_mode/sbl_emmc_linux_stage1/am62x-sk/r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -813,35 +784,6 @@ $(BUILD_COMBO_SCRUB_doxy_samples):
 
 BUILD_COMBO_EXAMPLE_ALL =
 # Various Example Targets
-BUILD_COMBO_EXAMPLE_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
-BUILD_COMBO_EXAMPLE_ALL += watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64
 BUILD_COMBO_EXAMPLE_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang
@@ -1296,93 +1238,6 @@ BUILD_COMBO_EXAMPLE_PRIVATE_ALL =
 examples: $(BUILD_COMBO_EXAMPLE_ALL)
 
 examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
-
- epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_state_sync_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_accuracy/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_simultaneous_read/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/i2c/i2c_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mcan/mcan_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mcspi/mcspi_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/spinlock/spinlock_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_concurrent_loopback/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_variable_payload/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/udma/udma_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/udma/udma_shared_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
-
- watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_interrupt_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile all
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile all
@@ -2746,35 +2601,6 @@ examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
 
 BUILD_COMBO_EXAMPLE_CLEAN_ALL =
 # Various Example Clean Targets
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
-BUILD_COMBO_EXAMPLE_CLEAN_ALL += watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_clean
@@ -3229,93 +3055,6 @@ BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL =
 examples-clean: $(BUILD_COMBO_EXAMPLE_CLEAN_ALL)
 
 examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
-
- epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_state_sync_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_accuracy/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_simultaneous_read/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/i2c/i2c_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mcan/mcan_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mcspi/mcspi_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/spinlock/spinlock_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_concurrent_loopback/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_variable_payload/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/udma/udma_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/udma/udma_shared_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
-
- watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_clean:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_interrupt_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile clean
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_clean:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile clean
@@ -4679,35 +4418,6 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
 BUILD_COMBO_EXAMPLE_SCRUB_ALL =
 # Various Example Scrub Targets
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
-BUILD_COMBO_EXAMPLE_SCRUB_ALL += watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += test_flash_am62x-sk-lp_r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sbl_emmc_linux_stage2_falcon_am62x-sk_r5fss0-0_nortos_ti-arm-clang_scrub
@@ -5162,93 +4872,6 @@ BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL =
 examples-scrub: $(BUILD_COMBO_EXAMPLE_SCRUB_ALL)
 
 examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
-
- epwm_periodic_intr_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_periodic_interrupt/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- epwm_rw_consistency_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_read_write_consistency/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- epwm_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/epwm/epwm_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gpio_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gpio_state_sync_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gpio/gpio_state_sync_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gtc_init_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_concurrent_init/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gtc_read_acc_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_accuracy/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gtc_read_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_read_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- gtc_simult_read_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/gtc/gtc_smp_simultaneous_read/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- i2c_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/i2c/i2c_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mcan_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mcan/mcan_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mcspi_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mcspi/mcspi_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_raw_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_raw_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_emmc_raw_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_emmc_raw/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_sd_fat_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_sd_fat_smp_am62x-sip-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sip-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- mmcsd_shared_sd_fat_smp_am62x-sk-lp_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/mmcsd/mmcsd_smp_shared_sd_fat/am62x-sk-lp/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- spinlock_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/spinlock/spinlock_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- uart_concurrent_lpbk_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_concurrent_loopback/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- uart_stress_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_stress/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- uart_var_payload_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/uart/uart_smp_variable_payload/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- udma_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/udma/udma_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- udma_shared_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/udma/udma_shared_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- watchdog_concurrent_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_concurrent_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
-
- watchdog_interrupt_smp_am62x-sk_a53ss0-0_freertos-smp_gcc-aarch64_scrub:
-	$(MAKE) -C ../examples/drivers/watchdog/watchdog_interrupt_smptest/am62x-sk/a53ss0-0_freertos-smp/gcc-aarch64 -f makefile scrub
 
  enet_cpsw_iet_loopback_am62x-sk_a53ss0-0_freertos_gcc-aarch64_scrub:
 	$(MAKE) -C ../source/networking/enet/core/test/enet_cpsw_iet/loopback_phy_end/am62x-sk/a53ss0-0_freertos/gcc-aarch64 -f makefile scrub

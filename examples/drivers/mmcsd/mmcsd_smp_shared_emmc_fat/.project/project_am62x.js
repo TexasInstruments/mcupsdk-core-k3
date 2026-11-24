@@ -92,8 +92,8 @@ const robot_template = {
     output: "../tests.robot",
     options: {
         componentName: "MMCSD",
-        testCaseName: "MMCSD SMP test application",
-        testCaseIds: "SITSW-8312",
+        testCaseName: "MMCSD SMP Shared eMMC FAT application",
+        testCaseIds: "SITSW-13851",
         expectTimeout: 300,
     },
 };
@@ -110,7 +110,7 @@ function getComponentProperty() {
     property.dirPath = path.resolve(__dirname, "..");
     property.type = "executable";
     property.name = "mmcsd_shared_emmc_fat_smp";
-    property.isInternal = true;
+    property.isInternal = false;
     property.skipProjectSpec = true;
     property.buildOptionCombos = buildOptionCombos;
 

@@ -2166,12 +2166,18 @@ int32_t MCASP_clkAdjEnable(MCASP_Handle handle)
     else
     {
         attrs = ((MCASP_Config *)handle)->attrs;
-        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
-
-        if((NULL != attrs) && (NULL != pReg))
+        if(NULL != attrs)
         {
-            CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
-                       CSL_MCASP_CLKADJEN_ENABLE_ENABLE);
+            pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+            if(NULL != pReg)
+            {
+                CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
+                        CSL_MCASP_CLKADJEN_ENABLE_ENABLE);
+            }
+            else
+            {
+                status = SystemP_FAILURE;
+            }            
         }
         else
         {
@@ -2195,12 +2201,18 @@ int32_t MCASP_clkAdjDisable(MCASP_Handle handle)
     else
     {
         attrs = ((MCASP_Config *)handle)->attrs;
-        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
-
-        if((NULL != attrs) && (NULL != pReg))
+        if(NULL != attrs)
         {
-            CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
-                        CSL_MCASP_CLKADJEN_ENABLE_DISABLE);
+            pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+            if(NULL != pReg)
+            {
+                CSL_REG32_FINS(&pReg->CLKADJEN, MCASP_CLKADJEN_ENABLE,
+                            CSL_MCASP_CLKADJEN_ENABLE_DISABLE);
+            }
+            else
+            {
+                status = SystemP_FAILURE;
+            }            
         }
         else
         {
@@ -2234,9 +2246,15 @@ int32_t MCASP_clkAdjSet(MCASP_Handle handle, uint32_t dir, uint32_t sel, uint32_
     else
     {
         attrs = ((MCASP_Config *)handle)->attrs;
-        pReg = (const CSL_McaspRegs *)attrs->baseAddr;
-
-        if((NULL == attrs) || (NULL == pReg))
+        if(NULL != attrs)
+        {
+            pReg = (const CSL_McaspRegs *)attrs->baseAddr;
+            if(NULL == pReg)
+            {
+                status = SystemP_FAILURE;
+            }            
+        }
+        else
         {
             status = SystemP_FAILURE;
         }

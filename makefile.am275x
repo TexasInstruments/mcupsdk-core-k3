@@ -124,6 +124,7 @@ help:
 	@echo  .
 	@echo  Example build targets,
 	@echo  ======================
+	@echo  $(MAKE) -s -C examples/drivers/boot/sbl_dfu/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/boot/sbl_dfu_uniflash/am275x-evm/wkup-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/boot/sbl_emmc/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/drivers/boot/sbl_eth_uniflash/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -1176,6 +1177,9 @@ endif
 examples-xlibs: $(BUILD_COMBO_EXAMPLE_XLIBS_ALL)
 
 examples-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_ALL)
+
+ sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C examples/drivers/boot/sbl_dfu/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang -f makefile all
 
  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/drivers/boot/sbl_dfu_uniflash/am275x-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile all
@@ -2258,6 +2262,9 @@ examples-xlibs-clean: $(BUILD_COMBO_EXAMPLE_XLIBS_CLEAN_ALL)
 
 examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
+ sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C examples/drivers/boot/sbl_dfu/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/drivers/boot/sbl_dfu_uniflash/am275x-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
@@ -3339,6 +3346,9 @@ examples-xlibs-scrub: $(BUILD_COMBO_EXAMPLE_XLIBS_SCRUB_ALL)
 
 examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
+ sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/drivers/boot/sbl_dfu/am275x-evm/wkup-r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/drivers/boot/sbl_dfu_uniflash/am275x-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
@@ -4157,6 +4167,7 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
 
 sbl: libs
+	$(MAKE) -f makefile.am275x  sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang
 	$(MAKE) -f makefile.am275x  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang
 	$(MAKE) -f makefile.am275x  sbl_emmc_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang
 	$(MAKE) -f makefile.am275x  sbl_eth_uniflash_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang
@@ -4185,6 +4196,7 @@ sbl: libs
 	$(MAKE) -f makefile.am275x  task_switch_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang
 
 sbl-clean:
+	$(MAKE) -f makefile.am275x  sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_clean
 	$(MAKE) -f makefile.am275x  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean
 	$(MAKE) -f makefile.am275x  sbl_emmc_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_clean
 	$(MAKE) -f makefile.am275x  sbl_eth_uniflash_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_clean
@@ -4213,6 +4225,7 @@ sbl-clean:
 	$(MAKE) -f makefile.am275x  task_switch_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_clean
 
 sbl-scrub:
+	$(MAKE) -f makefile.am275x  sbl_dfu_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_scrub
 	$(MAKE) -f makefile.am275x  sbl_dfu_uniflash_am275x-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub
 	$(MAKE) -f makefile.am275x  sbl_emmc_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_scrub
 	$(MAKE) -f makefile.am275x  sbl_eth_uniflash_am275x-evm_wkup-r5fss0-0_freertos_ti-arm-clang_scrub

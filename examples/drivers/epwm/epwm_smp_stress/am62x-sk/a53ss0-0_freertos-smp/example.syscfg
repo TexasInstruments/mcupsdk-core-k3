@@ -27,10 +27,8 @@ epwm1.$name                              = "CONFIG_EPWM0";
 epwm1.EPWM_pinmux.peripheral.$assign     = "EHRPWM0";
 epwm1.EPWM_pinmux.peripheral.A.$assign   = "SPI0_CS0";
 epwm1.EPWM_pinmux.peripheral.B.$used     = false;
-epwm1.EPWM_pinmux.peripheral.SYNCI.rx    = false;
 epwm1.EPWM_pinmux.peripheral.SYNCI.$used = false;
 epwm1.EPWM_pinmux.peripheral.SYNCO.$used = false;
-scripting.suppress("Read only value changed\\. This is likely caused by an incorrect text edit of the script, a backwards compatibility discrepancy, and/or by a unsaved change that temporarily made this value writable\\.", epwm1.EPWM_pinmux.peripheral.SYNCI, "rx");
 
 debug_log.enableUartLog                              = true;
 debug_log.uartLog.$name                              = "CONFIG_UART0";

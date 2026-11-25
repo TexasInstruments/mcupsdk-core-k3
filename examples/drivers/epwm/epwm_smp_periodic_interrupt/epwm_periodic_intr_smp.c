@@ -354,7 +354,7 @@ void epwm_periodic_intr_smp_main(void *args)
 
     baseAddr = (uint32_t)AddrTranslateP_getLocalAddr(
                    CONFIG_EPWM0_BASE_ADDR);
-    DebugP_assert(baseAddr == 0U);
+    DebugP_assert(baseAddr != 0U);
 
     status = SemaphoreP_constructMutex(&Epwm_InstanceMutex);
     DebugP_assert(SystemP_SUCCESS == status);

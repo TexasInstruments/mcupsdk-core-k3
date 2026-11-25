@@ -43,12 +43,35 @@ int _system_pre_init(void);
 void _system_post_cinit(void);
 void _c_int00_secure(void);
 
+#if (defined (SOC_AM62AX)) || (defined (SOC_AM62DX))
+#define C7x_EL2_SNOOP_CFG_REG (0x7C00000Cu)
+#endif
+
 extern char __TI_STACK_END[];
 register volatile uint64_t __SP;
 
 /* Below symbols are set in linker command file */
 extern uint32_t __BSS_START;
 extern uint32_t __BSS_END;
+
+#if (defined (SOC_AM62AX)) || (defined (SOC_AM62DX))
+/**
+ * Workaround for errata i2506: The C7x L1D Cache May Stall Indefinitely Due to
+ * Premature Clock Gating on Delayed Snoop Responses.
+ *
+ * Description: The C7x L1D cache may stall indefinitely when clock gating occurs
+ * prematurely on delayed snoop responses, causing system hang.
+
+ * Workaround: Disable snoops and configure L1D as write-through (disable writebacks via L1DCFG). Software must perform all cache maintenance through L1D ECRs instead of streaming engine CMOs. This has moderate performance impact due to write-through behavior.
+ */
+static void C75_disableSnoop()
+{
+    volatile uint32_t *pReg = (uint32_t *)C7x_EL2_SNOOP_CFG_REG;
+
+    /* Disable all snoops by clearing the snoop config register (Workaround 1) */
+    *pReg = (uint32_t)(0u);
+}
+#endif
 
 /*****************************************************************************/
 /* C_INT00() - C ENVIRONMENT ENTRY POINT                                     */
@@ -60,6 +83,11 @@ void _c_int00_secure(void)
    /* SETUP __SP IN A POSITION-INDEPENDENT MANNER (I.E. NO _symval())        */
    /*------------------------------------------------------------------------*/
     __SP = (((uint64_t)&__TI_STACK_END) - 16U) & ~((uint64_t)(0b111));
+
+#if (defined (SOC_AM62AX)) || (defined (SOC_AM62DX))
+    /* Workaround for errata i2506: Disable snoops to prevent L1D cache stall */
+    C75_disableSnoop();
+#endif
 
    MmuP_init();
 }

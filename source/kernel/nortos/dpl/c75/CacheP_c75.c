@@ -45,7 +45,7 @@
 __attribute__((weak)) void CacheP_Module_startup(void)
 {
     CacheP_enable(CacheP_TYPE_L1D);
-#if (defined (SOC_AM62DX))
+#if (defined (SOC_AM62AX)) || (defined (SOC_AM62DX))
     CacheP_enableWT(CacheP_TYPE_L1D);
 #else
     CacheP_enableWB(CacheP_TYPE_L1D);
@@ -178,12 +178,20 @@ void CacheP_invL1dAll(void)
  *  cache lines in each cache.  All cache lines in range are invalidated in L1D
  *  cache.
  */
-void CacheP_inv(void * blockPtr, uint32_t byteCnt, uint32_t type)
+void CacheP_inv(void *blockPtr, uint32_t byteCnt, uint32_t type)
 {
-    bool wait = true;
-    if (byteCnt < 1280)
+#if defined (SOC_AM62DX) || defined (SOC_AM62AX)
+    (void)blockPtr;
+    (void)byteCnt;
+    if ((type & CacheP_TYPE_L1D) != 0U)
     {
-        __se_cache_op((void *)blockPtr, __DCCIC, 1280);
+        CacheP_setL1DINV(1);
+    }
+#else
+    bool wait = (bool)true;
+    if (byteCnt < 1280U)
+    {
+        __se_cache_op((void *)blockPtr, __DCCIC, 1280U);
     }
     else
     {
@@ -194,6 +202,7 @@ void CacheP_inv(void * blockPtr, uint32_t byteCnt, uint32_t type)
     {
         CacheP_wait();
     }
+#endif
 }
 
 /*
@@ -204,26 +213,35 @@ void CacheP_inv(void * blockPtr, uint32_t byteCnt, uint32_t type)
  *  are left valid in L1D cache and the data within the range in L1D cache
  *  will be written back to external.
  */
-void CacheP_wb(void * blockPtr, uint32_t byteCnt, uint32_t type)
+void CacheP_wb(void * addr, uint32_t size, uint32_t type)
 {
-    bool wait= true;
+#if defined (SOC_AM62DX) || defined (SOC_AM62AX)
+    (void)addr;
+    (void)size;
+    if ((type & CacheP_TYPE_L1D) != 0U)
+    {
+        CacheP_setL1DWB(1);
+    }
+#else
+    bool wait = (bool)true;
     /*
      * There is no SE operation for just WB, so do the next closest thing
      * which is WBINV.
      */
-    if (byteCnt < 1280)
+    if (size < 1280U)
     {
-        __se_cache_op((void *)blockPtr, __DCCIC, 1280);
+        __se_cache_op((void *)addr, __DCCIC, 1280U);
     }
     else
     {
-        __se_cache_op((void *)blockPtr, __DCCIC, byteCnt);
+        __se_cache_op((void *)addr, __DCCIC, size);
     }
 
     if (wait)
     {
         CacheP_wait();
     }
+#endif
 }
 
 /*
@@ -233,22 +251,31 @@ void CacheP_wb(void * blockPtr, uint32_t byteCnt, uint32_t type)
  *  quantized to whole cache lines in each cache.  All cache lines within
  *  the range are written back to external and then invalidated in L1D cache.
  */
-void CacheP_wbInv(void * blockPtr, uint32_t byteCnt, uint32_t type)
+void CacheP_wbInv(void * addr, uint32_t size, uint32_t type)
 {
-    bool wait = true;
-    if (byteCnt < 1280)
+#if defined (SOC_AM62DX) || defined (SOC_AM62AX)
+    (void)addr;
+    (void)size;
+    if ((type & CacheP_TYPE_L1D) != 0U)
     {
-        __se_cache_op((void *)blockPtr, __DCCIC, 1280);
+        CacheP_setL1DWBINV(1);
+    }
+#else
+    bool wait = (bool)true;
+    if (size < 1280U)
+    {
+        __se_cache_op((void *)addr, __DCCIC, 1280U);
     }
     else
     {
-        __se_cache_op((void *)blockPtr, __DCCIC, byteCnt);
+        __se_cache_op((void *)addr, __DCCIC, size);
     }
 
     if (wait)
     {
         CacheP_wait();
     }
+#endif
 }
 
 /*
@@ -257,13 +284,13 @@ void CacheP_wbInv(void * blockPtr, uint32_t byteCnt, uint32_t type)
  */
 void CacheP_wait(void)
 {
-    __SE0ADV(char);
+    (void)__SE0ADV(char);
     /*
      *  Stall CPU while memory system is busy.
      */
     _mfence();
 
-}
+} 
 
 
 /* Module_state */

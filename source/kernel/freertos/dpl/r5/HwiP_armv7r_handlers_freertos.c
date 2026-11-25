@@ -34,6 +34,7 @@
 #include <kernel/nortos/dpl/r5/HwiP_armv7r_vim.h>
 #include <drivers/hw_include/csl_types.h>
 #include <stdbool.h>
+#include <FreeRTOSConfig.h>
 
 static volatile uint32_t gdummy;
 
@@ -48,7 +49,7 @@ void __attribute__((interrupt("UNDEF"), section(".text.hwi"))) HwiP_reserved_han
 void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
 {
     int32_t status;
-    uint32_t intNum;
+    uint32_t intNum, priority;
 
     #ifndef HWIP_VIM_VIC_ENABLE
     volatile uint32_t gdummy;
@@ -57,9 +58,18 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
     gdummy = HwiP_getIRQVecAddr();
     #endif
 
-    status = HwiP_getIRQ(&intNum);
+    status = HwiP_getIRQ(&intNum, &priority);
     if(status == SystemP_SUCCESS)
     {
+        /* Store the current active interrupt priority in software,
+        *  This is required for usecases like `vPortValidateInterruptPriority`.
+         * `oldPriority` will be used to restore upon exiting from this handler. */
+        uint32_t oldPriority = HwiP_updateActivePrioritySW(priority);
+        
+        #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+        uint32_t priMaskKey;
+        #endif
+
         bool isPulse = (bool)(HwiP_isPulse(intNum));
         HwiP_FxnCallback isr;
         void *args;
@@ -71,6 +81,10 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
 
         isr = gHwiCtrl.isr[intNum];
         args = gHwiCtrl.isrArgs[intNum];
+
+        #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+        priMaskKey = HwiP_setVimIrqPriMaskAtomic(priority);
+        #endif
 
         #ifdef HWIP_NESTED_INTERRUPTS_IRQ_ENABLE
         /* allow nesting of interrupts */
@@ -89,7 +103,16 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
         {
             HwiP_clearInt(intNum);
         }
+
+        #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+        /* Note: Restore the priority mask only after clearing the interrupt. 
+         *       Else VIM would fire this again. */
+        HwiP_restoreVimIrqPriMask(priMaskKey);
+        #endif
+
         HwiP_ackIRQ(intNum);
+
+        HwiP_restoreActivePrioritySW(oldPriority);
     }
     else
     {

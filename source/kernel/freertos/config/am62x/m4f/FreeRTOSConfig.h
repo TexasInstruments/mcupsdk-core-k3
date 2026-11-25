@@ -142,10 +142,12 @@ uint32_t uiPortGetRunTimeCounterValue();
 #define configTIMER_QUEUE_LENGTH                (16)
 #define configTIMER_TASK_STACK_DEPTH            (256)
 
-/* used in M4F, not applicable in R5F, C66x, A53 */
-#define configMAX_SYSCALL_INTERRUPT_PRIORITY    (0xE0U)
-#define configKERNEL_INTERRUPT_PRIORITY         (configMAX_SYSCALL_INTERRUPT_PRIORITY)
-#define configMAX_API_CALL_INTERRUPT_PRIORITY   (configMAX_SYSCALL_INTERRUPT_PRIORITY)
+    /* used in M4F & R5F, not applicable in C66x, A53 */
+    #define configMAX_SYSCALL_INTERRUPT_PRIORITY    (0xE0U)
+    
+    /* used in M4F, not applicable in R5F, C66x, A53 */
+    #define configKERNEL_INTERRUPT_PRIORITY         (configMAX_SYSCALL_INTERRUPT_PRIORITY)
+    #define configMAX_API_CALL_INTERRUPT_PRIORITY   (configMAX_SYSCALL_INTERRUPT_PRIORITY)
 
 #if (configOPTIMIZE_FOR_LATENCY==0)
 #define configASSERT(x)                        DebugP_assert( (uint32_t)(x))

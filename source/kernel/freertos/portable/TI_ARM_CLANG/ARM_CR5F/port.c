@@ -25,7 +25,7 @@
  * 1 tab == 4 spaces!
  */
 /*
- *  Copyright (C) 2018-2025 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -66,6 +66,7 @@
 #include <kernel/dpl/HwiP.h>
 #include <kernel/dpl/ClockP.h>
 #include <kernel/dpl/DebugP.h>
+#include <kernel/nortos/dpl/r5/HwiP_armv7r_vim.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
@@ -271,7 +272,13 @@ BaseType_t xPortStartScheduler(void)
      * automatically turned back on in the CPU when the first task starts
      * executing.
      */
-    portDISABLE_INTERRUPTS();
+    __asm__ volatile ( "CPSID	i" ::: "cc" );
+
+    #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1)
+    /* Set the initial VIM priority mask to enable all priorities, so that when the
+     * first task starts and enables IRQ, all interrupts are enabled. */
+    (void)HwiP_setVimIrqPriMaskAtomic( HwiP_MAX_PRIORITY );
+    #endif
 
     /* Start the ISR handling of the timer that generates the tick ISR. */
     ulPortSchedularRunning = pdTRUE;
@@ -299,6 +306,15 @@ void vPortYeildFromISR( uint32_t xSwitchRequired )
 
 void vPortTimerTickHandler( void )
 {
+    #ifdef HWIP_NESTED_INTERRUPTS_IRQ_ENABLE
+    /* The tick ISR runs with nesting enabled, so a higher priority ISR can preempt it and call
+     * a FreeRTOS "FromISR" API while xTaskIncrementTick() is updating the kernel lists.
+     * Mask interrupts (all, or up to configMAX_SYSCALL_INTERRUPT_PRIORITY if priority based
+     * critical sections are enabled) to prevent that.
+     * Without nesting the tick ISR cannot be preempted, so this cost is avoided. */
+    uint32_t key = taskENTER_CRITICAL_FROM_ISR();
+    #endif
+
     if( ulPortSchedularRunning == pdTRUE )
     {
         /* Increment the RTOS tick. */
@@ -307,6 +323,10 @@ void vPortTimerTickHandler( void )
             ulPortYieldRequired = pdTRUE;
         }
     }
+
+    #ifdef HWIP_NESTED_INTERRUPTS_IRQ_ENABLE
+    taskEXIT_CRITICAL_FROM_ISR( key );
+    #endif
 }
 
 void vPortTaskUsesFPU( void )
@@ -325,10 +345,11 @@ void vPortTaskUsesFPU( void )
 
 void vPortEnterCritical( void )
 {
-    /* Mask interrupts up to the max syscall interrupt priority. */
+    /* Disable interrupts: globally, or only up to configMAX_SYSCALL_INTERRUPT_PRIORITY
+     * when configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS is 1. */
     __asm__ __volatile__ ("dsb  sy"   "\n\t": : : "memory");
     __asm__ __volatile__ ("isb  sy" "\n\t": : : "memory");
-    __asm__ volatile ( "CPSID	i" ::: "cc" );
+    portDISABLE_INTERRUPTS();
     __asm__ __volatile__ ("dsb sy"   "\n\t": : : "memory");
     __asm__ __volatile__ ("isb sy" "\n\t": : : "memory");
 
@@ -358,26 +379,20 @@ void vPortEnterCritical( void )
 
 void vPortExitCritical( void )
 {
-    /* if( ulCriticalNesting > portNO_CRITICAL_NESTING ) */
-    {
-        /* Decrement the nesting count as the critical section is being
-         * exited. */
-        __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
-        __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
-        ulCriticalNesting--;
-        __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
-        __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
+    /* Decrement the nesting count as the critical section is being exited. */
+    __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
+    __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
+    ulCriticalNesting--;
+    __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
+    __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
 
-        /* If the nesting level has reached zero then all interrupt
-         * priorities must be re-enabled. */
-        if( ulCriticalNesting == portNO_CRITICAL_NESTING )
-        {
-            /* Critical nesting has reached zero so all interrupt priorities
-             * should be unmasked. */
-            __asm__ volatile ( "CPSIE	i" ::: "cc" );
-            __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
-            __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
-        }
+    /* If the nesting level has reached zero then all interrupt
+     * priorities must be re-enabled. */
+    if( ulCriticalNesting == portNO_CRITICAL_NESTING )
+    {
+        portENABLE_INTERRUPTS();
+        __asm__ __volatile__ (" dsb sy"   "\n\t": : : "memory");
+        __asm__ __volatile__ (" isb sy"   "\n\t": : : "memory");
     }
 }
 
@@ -410,6 +425,19 @@ uint32_t uiPortGetRunTimeCounterValue( void )
  */
 void vPortValidateInterruptPriority( void )
 {
+    #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1)
+    /* The following assertion will fail if an ISR for an interrupt that has been
+     * assigned a priority above configMAX_SYSCALL_INTERRUPT_PRIORITY calls an ISR
+     * safe FreeRTOS API function. ISR safe FreeRTOS API functions must *only* be
+     * called from interrupts that have been assigned a priority at or below
+     * configMAX_SYSCALL_INTERRUPT_PRIORITY.
+     *
+     * Numerically low interrupt priority numbers represent logically high
+     * interrupt priorities, therefore the priority of the interrupt must
+     * be set to a value equal to or numerically *higher* than
+     * configMAX_SYSCALL_INTERRUPT_PRIORITY. */
+    configASSERT( HwiP_getActivePriority() >= ( uint32_t ) configMAX_SYSCALL_INTERRUPT_PRIORITY );
+    #endif
 }
 
 /* This is called as part of vTaskEndScheduler(), in our port, there is nothing to do here.

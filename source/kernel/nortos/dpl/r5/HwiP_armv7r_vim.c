@@ -34,6 +34,42 @@
 #include <kernel/nortos/dpl/r5/HwiP_armv7r_vim.h>
 #include <drivers/hw_include/csl_types.h>
 
+/* The VIM interrupt priority mask helpers are needed only when interrupt priority mask based critical sections
+ * are enabled, so they are compiled in only then. This saves code space, since they are placed in `.text.hwi`
+ * which is usually located in the (small) TCM.
+ *  - FreeRTOS : `configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS` in FreeRTOSConfig.h
+ *  - NoRTOS   : `HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS` in HwiP.h
+ * FreeRTOSConfig.h is only on the include path when building the FreeRTOS library.
+ *
+ * NOTE: The library MUST be rebuilt after changing the above setting.
+ *       Else, applications using the helpers fail at link time with undefined references.
+ */
+#if defined(__has_include)
+#if __has_include(<FreeRTOSConfig.h>)
+#include <FreeRTOSConfig.h>
+#endif
+#endif
+
+#if defined(HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS) || \
+    (defined(configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS) && (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1))
+#define HWIP_VIM_IRQ_PRIMASK_ENABLE
+#endif
+
+#ifdef HWIP_VIM_IRQ_PRIMASK_ENABLE
+/** Each bit in IRQPRIMASK corresponds to a priority level.
+ *  - bit = 1 -> Interrupts of this priority are enabled.
+ *  - bit = 0 -> Interrupts of this priority are disabled.
+ *
+ * Computes the mask such that only interrupts with priority value < `pri` are enabled
+ * (lower the value, higher the priority).
+ */
+#define GET_PRIMSK_FROM_PRIORITY(pri)   ((uint32_t)((0x1U << (pri)) - 1U))
+
+#define NOP1()  do { __asm__ __volatile__("NOP");            } while(0)
+#define NOP5()  do { NOP1(); NOP1(); NOP1(); NOP1(); NOP1(); } while(0)
+#define NOP10() do { NOP5(); NOP5();                         } while(0)
+#endif /* HWIP_VIM_IRQ_PRIMASK_ENABLE */
+
 static volatile uint32_t gdummy;
 
 static void Utils_dataAndInstructionBarrier(void)
@@ -214,8 +250,9 @@ void HWI_SECTION HwiP_init(void)
 
     DebugP_assertNoLog(gHwiConfig.intcBaseAddr != 0U);
 
-    gHwiCtrl.spuriousIRQCount = 0;
-    gHwiCtrl.spuriousFIQCount = 0;
+    gHwiCtrl.spuriousIRQCount  = 0U;
+    gHwiCtrl.spuriousFIQCount  = 0U;
+    gHwiCtrl.activeIntPriority = HwiP_MAX_PRIORITY;
 
     /* initalize local data structure, and set all interrupts to lowest priority
      * and set ISR address as IRQ handler
@@ -284,3 +321,75 @@ uint32_t HWI_SECTION HwiP_inISR(void)
     }
     return result;
 }
+
+#ifdef HWIP_VIM_IRQ_PRIMASK_ENABLE
+
+static inline uint32_t HwiP_setVimIrqPriMaskRawNonAtomic(uint32_t priMask)
+{
+    volatile uint32_t *addr;
+    uint32_t oldPriMask;
+
+    /* Store the current priority mask and set to new value */
+    addr       = (volatile uint32_t *)(gHwiConfig.intcBaseAddr + VIM_IRQPRIMASK);
+    oldPriMask = *addr;
+    *addr      = priMask;
+
+    return oldPriMask;
+}
+
+/* Set the priority mask and return the old mask (to be used as a key for restore).
+ *
+ * Cost: this briefly disables ALL interrupts, including the high priority ones that are meant to stay
+ * enabled in the critical section. The window is short and fixed (it does not depend on the length of the
+ * critical section), but it is paid on every call, so this is more expensive than a plain CPSID.
+ *
+ * Why the global disable: IRQPRIMASK is also written from the IRQ handler. If an ISR ran between reading
+ * the old mask and writing the new one, the returned old mask would be stale and a later restore would
+ * put back the wrong mask.
+ *
+ * The NOPs and the IRQVEC read/write after the write make the VIM re-evaluate and apply the new mask
+ * immediately, so that no interrupt which should now be masked gets delivered.
+ *
+ * The non-atomic variant skips all of this and must be used only when nothing else can change the mask.
+ */
+static uint32_t HwiP_setVimIrqPriMaskRawAtomic(uint32_t priMask)
+{
+    volatile uint32_t *addr;
+    uint32_t oldPriMask;
+    uintptr_t oldIntrState;
+
+    /* Disable the interrupts globally before modifying priority mask */
+    oldIntrState = HwiP_disable();
+
+    oldPriMask = HwiP_setVimIrqPriMaskRawNonAtomic(priMask);
+
+    /* Wait for priority mask update to take effect */
+    NOP10();
+
+    /* Read & Write IRQVEC to force re-evaluation */
+    addr = (volatile uint32_t *)(gHwiConfig.intcBaseAddr + VIM_IRQVEC);
+    __asm__ __volatile__("LDR r2,[%0]"::"r"(addr):"r2");
+    __asm__ __volatile__("STR r2,[%0]"::"r"(addr):"r2");
+
+    /* Restore the interrupts globally */
+    HwiP_restore(oldIntrState);
+
+    return oldPriMask;
+}
+
+uint32_t HwiP_setVimIrqPriMaskNonAtomic(uint32_t priority)
+{
+    return HwiP_setVimIrqPriMaskRawNonAtomic(GET_PRIMSK_FROM_PRIORITY(priority));
+}
+
+uint32_t HwiP_setVimIrqPriMaskAtomic(uint32_t priority)
+{
+    return HwiP_setVimIrqPriMaskRawAtomic(GET_PRIMSK_FROM_PRIORITY(priority));
+}
+
+void HwiP_restoreVimIrqPriMask(uint32_t key)
+{
+    (void)HwiP_setVimIrqPriMaskRawNonAtomic(key);
+}
+
+#endif /* HWIP_VIM_IRQ_PRIMASK_ENABLE */

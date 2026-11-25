@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2018-2025 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -45,6 +45,7 @@
 #include <semphr.h>
 #include <event_groups.h>
 #include <unity.h>
+#include "test_critical_section.h"
 #include "ti_drivers_open_close.h"
 #if defined(__ARM_ARCH_7R__) || defined(__aarch64__)
 #include <stdatomic.h>
@@ -81,8 +82,28 @@
 #define EVENT_PING    (0x000001u)
 #define EVENT_PONG    (0x000002u)
 
+/**
+ * Interrupt priorities for PING and PONG ISRs based on FreeRTOS configuration.
+ *
+ * When interrupt priority mask based critical sections are enabled (R5F only),
+ * ISR safe FreeRTOS API functions must only be called from interrupts that have been assigned
+ * a priority at or below configMAX_SYSCALL_INTERRUPT_PRIORITY.
+ *
+ * Numerically low interrupt priority numbers represent logically high interrupt priorities, therefore
+ * the priority of the interrupt must be set to a value equal to or numerically higher than
+ * configMAX_SYSCALL_INTERRUPT_PRIORITY.
+ *
+ * Else there will be assertion failures that occur when an ISR with a priority above
+ * configMAX_SYSCALL_INTERRUPT_PRIORITY calls an ISR safe FreeRTOS API function.
+ * In all other cases, default priorities are assigned.
+ */
+#if defined(__ARM_ARCH_7R__) && (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+#define PING_INT_PRIORITY   (configMAX_SYSCALL_INTERRUPT_PRIORITY)
+#define PONG_INT_PRIORITY   (configMAX_SYSCALL_INTERRUPT_PRIORITY + 1u)
+#else
 #define PING_INT_PRIORITY   (3u)
 #define PONG_INT_PRIORITY   (4u)
+#endif
 
 #if defined(__C7504__) || defined(__C7524__)
 #define PING_TASK_SIZE (1024*64u)
@@ -729,6 +750,11 @@ void ping_main(void *args)
 #if 0
     RUN_TEST(test_atomics, 1457, NULL);
 #endif
+#endif
+#if defined(__ARM_ARCH_7R__) && (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+    /** Run freertos critical section specific tests for R5F,
+     *  enabled only when interrupt priority mask based critical sections are used */
+    test_freertos_critical_section_run();
 #endif
     RUN_TEST(test_taskLoad, 1279, NULL);
 

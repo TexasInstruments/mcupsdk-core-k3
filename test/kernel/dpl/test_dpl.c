@@ -123,6 +123,12 @@ static MailboxP_Object gMyMboxClientRx;
 static TaskP_Object gTestMboxTaskObj;
 static uint8_t gMailBoxBuff[TEST_MBOX_MSG_SIZE*TEST_MBOX_BUFF_COUNT];
 
+#if defined(__ARM_ARCH_7R__)
+#ifdef HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS
+void test_r5f_critical_section(void);
+#endif
+#endif
+
 
 /* User defined heap memory and handle */
 #define MY_HEAP_MEM_SIZE (2 * 1024u)
@@ -1647,6 +1653,14 @@ void test_main(void *args)
     #if defined(__ARM_ARCH_7R__) && !defined(OS_SAFERTOS)
     /* debug aid for exceptions supported in R5F only */
     RUN_TEST(test_exceptionUserHandlers, 7111, NULL);
+
+    #ifdef HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS
+    /** Test critical sections for R5F.
+     * This is run only for NoRTOS.
+     * Make sure the macro HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS is uncommented in source/kernel/dpl/HwiP.h to run this test.
+     * For FreeRTOS, this is tested extensively by the freertos unit tests for critical sections */
+    test_r5f_critical_section();
+    #endif
     #endif
     #if defined (CODE_COVERAGE)
         __llvm_profile_write_file();

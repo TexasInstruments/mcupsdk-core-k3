@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2018-2024 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -110,7 +110,7 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_profile_c(uint32_t intNum)
 void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
 {
     int32_t status;
-    uint32_t intNum;
+    uint32_t intNum, priority;
 
     #ifndef HWIP_VIM_VIC_ENABLE
     volatile uint32_t gdummy;
@@ -119,7 +119,8 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
     gdummy = HwiP_getIRQVecAddr();
     #endif
 
-    status = HwiP_getIRQ(&intNum);
+    /* `priority` (priority of the active interrupt) is not used by ThreadX, which doesn't use interrupt priority mask based critical sections */
+    status = HwiP_getIRQ(&intNum, &priority);
 
     if(status==SystemP_SUCCESS)
     {
@@ -181,7 +182,7 @@ void __attribute__((interrupt("FIQ"), section(".text.hwi"))) HwiP_fiq_handler(vo
     int32_t status;
     uint32_t intNum;
 
-    #ifdef EN_SAVE_RESTORE_FPU_CONTEXT
+    #ifdef HWIP_FPU_CONTEXT_SAVE_RESTORE_ENABLE
     Hwip_save_fpu_context();
     #endif
 
@@ -229,7 +230,7 @@ void __attribute__((interrupt("FIQ"), section(".text.hwi"))) HwiP_fiq_handler(vo
         HwiP_ackFIQ(0);
     }
 
-    #ifdef EN_SAVE_RESTORE_FPU_CONTEXT
+    #ifdef HWIP_FPU_CONTEXT_SAVE_RESTORE_ENABLE
     Hwip_restore_fpu_context();
     #endif
 }

@@ -49,7 +49,7 @@ void __attribute__((interrupt("UNDEF"), section(".text.hwi"))) HwiP_reserved_han
 void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
 {
     int32_t status;
-    uint32_t intNum;
+    uint32_t intNum, priority;
 
     #ifndef HWIP_VIM_VIC_ENABLE
     volatile uint32_t dummy;
@@ -58,9 +58,17 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
     dummy = HwiP_getIRQVecAddr();
     #endif
 
-    status = HwiP_getIRQ(&intNum);
+    status = HwiP_getIRQ(&intNum, &priority);
     if(status == SystemP_SUCCESS)
     {
+        /* Store the current active interrupt priority in software for any later use.
+         * `oldPriority` will be used to restore upon exiting from this handler. */
+        uint32_t oldPriority = HwiP_updateActivePrioritySW(priority);
+
+        #ifdef HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS
+        uint32_t priMaskKey;
+        #endif
+
         bool isPulse = (bool)(HwiP_isPulse(intNum));
         HwiP_FxnCallback isr;
         void *args;
@@ -72,6 +80,10 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
 
         isr = gHwiCtrl.isr[intNum];
         args = gHwiCtrl.isrArgs[intNum];
+
+        #ifdef HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS
+        priMaskKey = HwiP_setVimIrqPriMaskAtomic(priority);
+        #endif
 
         #ifdef HWIP_NESTED_INTERRUPTS_IRQ_ENABLE
         /* allow nesting of interrupts */
@@ -90,7 +102,16 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
         {
             HwiP_clearInt(intNum);
         }
+
+        #ifdef HWIP_USE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS
+        /* Note: Restore the priority mask only after clearing the interrupt.
+         *       Else VIM would fire this again. */
+        HwiP_restoreVimIrqPriMask(priMaskKey);
+        #endif
+
         HwiP_ackIRQ(intNum);
+
+        HwiP_restoreActivePrioritySW(oldPriority);
     }
     else
     {

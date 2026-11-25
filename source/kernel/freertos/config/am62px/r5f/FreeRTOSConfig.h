@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2018-2025 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -136,10 +136,42 @@ uint32_t uiPortGetRunTimeCounterValue();
 #define configTIMER_QUEUE_LENGTH                (16)
 #define configTIMER_TASK_STACK_DEPTH            (256)
 
-/* used in M4F, not applicable in R5F, C66x, A53 */
-#define configMAX_SYSCALL_INTERRUPT_PRIORITY    (0xE0U)
-#define configKERNEL_INTERRUPT_PRIORITY         (configMAX_SYSCALL_INTERRUPT_PRIORITY)
-#define configMAX_API_CALL_INTERRUPT_PRIORITY   (configMAX_SYSCALL_INTERRUPT_PRIORITY)
+    /* Keep below as 1 to disable/enable interrupts in critical sections based on 
+     * "interrupt priority mask" for max syscall interrupt priority. 
+     * Else interrupts are disabled/enabled globally.
+     *
+     * This is not a FreeRTOS defined config and is defined by TI to quickly switch
+     * between priority mask based control and global interrupt control.
+     *
+     * Note: Interrupt priority based critical section have some overheads in taking critical section,
+     *       so unless this feature is really needed, keep it as 0.
+     *
+     *       Cost: every critical section ENTRY briefly disables ALL IRQs (CPSR I-bit), writes the VIM
+     *       IRQPRIMASK register, waits a fixed delay (10 NOPs) and accesses VIM IRQVEC so that the VIM
+     *       applies the new mask immediately. During this short window, even the higher priority
+     *       interrupts (which stay enabled inside the critical section) are blocked.
+     *       This cost is fixed per entry and does not depend on the length of the critical section.
+     *       EXIT is cheaper: a single write to IRQPRIMASK, with no global disable.
+     *
+     *       Why the global disable on entry: the IRQ handler and the critical section macros both write
+     *       IRQPRIMASK. Without it, an ISR could change the mask between reading the old mask and
+     *       writing the new one, and the returned key (old mask) restored on exit would be wrong.
+     * 
+     * Used in R5F, not applicable in M4F, C66x, A53 */
+    #define configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS    (0)
+    
+    #if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS==1)
+    /* All IRQs with higher priority will be enabled in critical section. 
+     * For R5F VIM, lower the value higher the priority.
+     * i.e, Value 'x' means all IRQs with priority value '0' to 'x-1' are enabled in critical section.
+     * 
+     * Valid values on R5F for VIM are 1 to 15.
+     * - 1 means IRQs with priority 0 is only enabled in critical section.
+     * - 15 means all IRQs with priority other than 15 are enabled in critical section.
+     * Note: 0 means all IRQs gets disabled in critical section (effectively masking all interrupts) 
+     *       For this case instead set 'configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS' to '0'. */
+    #define configMAX_SYSCALL_INTERRUPT_PRIORITY    (0x4U)
+    #endif
 
 #if (configOPTIMIZE_FOR_LATENCY==0)
 #define configASSERT(x)                        DebugP_assert( (uint32_t)(x))

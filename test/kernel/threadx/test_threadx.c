@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2018-2024 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -783,9 +783,9 @@ void ping_main(ULONG args)
     #endif
 
 
-    #ifdef EN_SAVE_RESTORE_FPU_CONTEXT
+    #ifdef HWIP_FPU_CONTEXT_SAVE_RESTORE_ENABLE
     /** floating point operations in FIQ ISR supported in R5F only.
-     *  Make sure the macro EN_SAVE_RESTORE_FPU_CONTEXT is uncommented in source/kernel/dpl/HwiP.h, otherwise the test will fail.
+     *  Make sure the macro HWIP_FPU_CONTEXT_SAVE_RESTORE_ENABLE is uncommented in source/kernel/dpl/HwiP.h, otherwise the test will fail.
     */
     RUN_TEST(test_taskToFiqIsrWithFloatOperations, 20112, NULL);
     #endif

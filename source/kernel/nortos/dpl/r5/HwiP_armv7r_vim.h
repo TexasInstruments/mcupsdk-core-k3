@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2018-2021 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -55,6 +55,7 @@ extern "C"
 #define VIM_FIQVEC       (0x1Cu)
 #define VIM_ACTIRQ       (0x20u)
 #define VIM_ACTFIQ       (0x24u)
+#define VIM_IRQPRIMASK   (0x28u)
 #define VIM_RAW(j)       (0x400U + ((((j) >> 5) & 0xFU) * 0x20U))
 #define VIM_STS(j)       (0x404U + ((((j) >> 5) & 0xFU) * 0x20U))
 #define VIM_INT_EN(j)    (0x408U + ((((j) >> 5) & 0xFU) * 0x20U))
@@ -63,6 +64,9 @@ extern "C"
 #define VIM_INT_TYPE(j)  (0x41CU + ((((j) >> 5) & 0xFU) * 0x20U))
 #define VIM_INT_PRI(j)   (0x1000u + ((j) * 0x4u))
 #define VIM_INT_VEC(j)   (0x2000u + ((j) * 0x4u))
+
+#define VIM_ACTIRQ_PRI_OFS     (16U)
+#define VIM_ACTIRQ_PRI_MASK    (0x000F0000U)
 
 #define ARMV7R_FIQ_MODE       (0x11u)
 #define ARMV7R_IRQ_MODE       (0x12u)
@@ -77,6 +81,8 @@ typedef struct HwiP_Ctrl_s {
     uint32_t spuriousIRQCount;
     uint32_t spuriousFIQCount;
 
+    /* Priority of the IRQ currently being serviced (software tracked) */
+    uint32_t activeIntPriority;
 } HwiP_Ctrl;
 
 extern HwiP_Ctrl gHwiCtrl;
@@ -90,6 +96,14 @@ void HwiP_disableVIC(void);
 
 void HwiP_fiq_handler(void);
 void HwiP_irq_handler(void);
+
+/* VIM IRQ priority mask based critical section APIs.
+ * All interrupts with priority value >= 'priority' are masked, i.e only
+ * interrupts with priority value 0 to 'priority-1' remain enabled.
+ * The returned key must be passed to HwiP_restoreVimIrqPriMask() */
+uint32_t HwiP_setVimIrqPriMaskNonAtomic(uint32_t priority);
+uint32_t HwiP_setVimIrqPriMaskAtomic(uint32_t priority);
+void     HwiP_restoreVimIrqPriMask(uint32_t key);
 
 
 static inline void  HWI_SECTION HwiP_setAsFIQ(uint32_t intNum, uint32_t isFIQ)
@@ -176,23 +190,44 @@ static inline uint32_t HWI_SECTION HwiP_getFIQVecAddr(void)
     return *addr;
 }
 
-static inline int32_t HWI_SECTION HwiP_getIRQ(uint32_t *intNum)
+static inline int32_t HWI_SECTION HwiP_getIRQ(uint32_t *intNum, uint32_t *priority)
 {
     volatile uint32_t *addr;
     int32_t status = SystemP_FAILURE;
     uint32_t value;
 
-    *intNum = 0;
+    *intNum   = 0;
+    *priority = 0;
 
     addr = (volatile uint32_t *)(gHwiConfig.intcBaseAddr + VIM_ACTIRQ);
     value = *addr;
 
     if((value & 0x80000000U) != 0U)
     {
-        *intNum = (value & (HwiP_MAX_INTERRUPTS-1U));
-        status = SystemP_SUCCESS;
+        *intNum   = (value & (HwiP_MAX_INTERRUPTS-1U));
+        *priority = ((value & VIM_ACTIRQ_PRI_MASK) >> VIM_ACTIRQ_PRI_OFS);
+        status    = SystemP_SUCCESS;
     }
     return status;
+}
+
+static inline uint32_t HWI_SECTION HwiP_updateActivePrioritySW(uint32_t priority)
+{
+    uint32_t currentPriority = gHwiCtrl.activeIntPriority;
+
+    gHwiCtrl.activeIntPriority = priority;
+
+    return currentPriority;
+}
+
+static inline void HWI_SECTION HwiP_restoreActivePrioritySW(uint32_t priority)
+{
+    gHwiCtrl.activeIntPriority = priority;
+}
+
+static inline uint32_t HWI_SECTION HwiP_getActivePriority(void)
+{
+    return gHwiCtrl.activeIntPriority;
 }
 
 static inline int32_t HWI_SECTION HwiP_getFIQ(uint32_t *intNum)

@@ -5,6 +5,7 @@ let device = "am62px";
 const files_r5f = {
     common: [
         "test_dpl.c",
+        "test_r5f_critical_section.c",
         "main.c",
     ],
 };

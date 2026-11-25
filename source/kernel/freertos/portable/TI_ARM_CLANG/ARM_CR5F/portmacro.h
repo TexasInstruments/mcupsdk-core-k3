@@ -64,6 +64,8 @@
     #endif
 
 #include <kernel/dpl/HwiP.h>
+#include <kernel/nortos/dpl/r5/HwiP_armv7r_vim.h>
+#include <FreeRTOSConfig.h>
 
 /*-----------------------------------------------------------
  * Port specific definitions.
@@ -109,12 +111,24 @@
     extern void vPortExitCritical( void );
     extern uint32_t ulPortInterruptNesting;
     #define portASSERT_IF_IN_ISR() configASSERT( ulPortInterruptNesting == 0 )
-    #define portENTER_CRITICAL()                      vPortEnterCritical()
-    #define portEXIT_CRITICAL()                       vPortExitCritical()
+    #define portENTER_CRITICAL()    vPortEnterCritical()
+    #define portEXIT_CRITICAL()     vPortExitCritical()
+
+#if (configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1)
+
+    #define portDISABLE_INTERRUPTS()                  (void)HwiP_setVimIrqPriMaskAtomic( configMAX_SYSCALL_INTERRUPT_PRIORITY )
+    #define portENABLE_INTERRUPTS()                   (void)HwiP_setVimIrqPriMaskNonAtomic( HwiP_MAX_PRIORITY )
+    #define portSET_INTERRUPT_MASK_FROM_ISR()         HwiP_setVimIrqPriMaskAtomic( configMAX_SYSCALL_INTERRUPT_PRIORITY )
+    #define portCLEAR_INTERRUPT_MASK_FROM_ISR( x )    HwiP_restoreVimIrqPriMask( x )
+
+#else /* #if configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1 */
+
     #define portDISABLE_INTERRUPTS()                  __asm__ volatile ( "CPSID	i" ::: "memory" )
     #define portENABLE_INTERRUPTS()                   __asm__ volatile ( "CPSIE	i" ::: "memory" )
     #define portSET_INTERRUPT_MASK_FROM_ISR()         HwiP_disable()
     #define portCLEAR_INTERRUPT_MASK_FROM_ISR( x )    HwiP_restore( x )
+
+#endif /* #else configUSE_INTERRUPT_PRIORITY_BASED_CRITICAL_SECTIONS == 1 */
 
 /* Task function macros as described on the FreeRTOS.org WEB site.  These are
  * not required for this port but included in case common demo code that uses these

@@ -219,7 +219,7 @@ static uint8_t MmuP_tableWalk(uint8_t level, uint64_t *tablePtr, uint64_t *vaddr
 
         if (((desc & (uint64_t)0x3) == (uint64_t)MmuP_DescriptorType_TABLE) && ((uint64_t)level != (uint64_t)3)) {
             if ((blockTranslation == 1U) && (*size >= blockSize) &&
-                (((*vaddr) & (uint64_t)(blockSize - 1U)) == (uint64_t)0))
+                (((*vaddr) & ((uint64_t)blockSize - 1ULL)) == (uint64_t)0))
             {
                 MmuP_addBlockEntry(level, tablePtr, tableIdx, *paddr, mapAttrs);
                 *size = *size - blockSize;

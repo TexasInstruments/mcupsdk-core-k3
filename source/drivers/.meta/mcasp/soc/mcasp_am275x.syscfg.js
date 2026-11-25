@@ -14,8 +14,8 @@ const mcasp_config = [
         wkupR5TxIntr                : 121,
         c7xRxIntr                   : 39,
         c7xTxIntr                   : 40,
-        c7xRxEvent                  : 267,
-        c7xTxEvent                  : 268,
+        c7xRxEvent                  : 235,
+        c7xTxEvent                  : 236,
         clockIds                    : ["TISCI_DEV_MCASP0"],
         clockFrequencies            : [
             {
@@ -46,8 +46,8 @@ const mcasp_config = [
         wkupR5TxIntr                : 123,
         c7xRxIntr                   : 41,
         c7xTxIntr                   : 42,
-        c7xRxEvent                  : 269,
-        c7xTxEvent                  : 270,
+        c7xRxEvent                  : 237,
+        c7xTxEvent                  : 238,
         clockIds                    : ["TISCI_DEV_MCASP1"],
         clockFrequencies            : [
             {
@@ -78,8 +78,8 @@ const mcasp_config = [
         wkupR5TxIntr                : 125,
         c7xRxIntr                   : 43,
         c7xTxIntr                   : 44,
-        c7xRxEvent                  : 271,
-        c7xTxEvent                  : 272,
+        c7xRxEvent                  : 239,
+        c7xTxEvent                  : 240,
         clockIds                    : ["TISCI_DEV_MCASP2"],
         clockFrequencies            : [
             {
@@ -110,8 +110,8 @@ const mcasp_config = [
         wkupR5TxIntr                : 127,
         c7xRxIntr                   : 45,
         c7xTxIntr                   : 46,
-        c7xRxEvent                  : 273,
-        c7xTxEvent                  : 274,
+        c7xRxEvent                  : 241,
+        c7xTxEvent                  : 242,
         clockIds                    : ["TISCI_DEV_MCASP3"],
         clockFrequencies            : [
             {
@@ -142,8 +142,8 @@ const mcasp_config = [
         wkupR5TxIntr                : 131,
         c7xRxIntr                   : 47,
         c7xTxIntr                   : 48,
-        c7xRxEvent                  : 275,
-        c7xTxEvent                  : 276,
+        c7xRxEvent                  : 243,
+        c7xTxEvent                  : 244,
         clockIds                    : ["TISCI_DEV_MCASP4"],
         clockFrequencies            : [
             {

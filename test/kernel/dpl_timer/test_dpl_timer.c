@@ -36,6 +36,7 @@
 
 #include "test_dpl_timer.h"
 #include <drivers/udma.h>
+#include <kernel/dpl/CycleCounterP.h>
 
 #define TestExecute_SkipTestIdMatrix TestExecute_SkipTestIdMatrix_weak_default
 #include "test_execute.h"
@@ -88,6 +89,9 @@ static SemaphoreP_Object TestDplTimer_stSemDone;
 /*===================================================================*/
 
 static void TestDplTimer_stTestcase(void);
+#if defined (SOC_AM62AX) || defined (SOC_AM62DX) || defined (SOC_AM62PX) || defined (SOC_AM62X) || defined (SOC_AM275X)
+static void TestDplTimer_timerTimingConsistency(void *args);
+#endif
 static void TestDplTimer_setup_period_nsec_overrides_usec(void *args);
 static void TestDplTimer_setup_invalid_inputs_assert(void *args);
 static void TestDplTimer_setup_period_usec_isr(void *args);
@@ -154,6 +158,9 @@ void test_main(void *args)
 
 static void TestDplTimer_stTestcase(void)
 {
+#if defined (SOC_AM62AX) || defined (SOC_AM62DX) || defined (SOC_AM62PX) || defined (SOC_AM62X) || defined (SOC_AM275X)
+    TEST_EXECUTE_TEST_CASE(TestDplTimer_timerTimingConsistency, 13589, NULL);
+#endif
     /* Testcase to validate if period in nsec overrides usec in setup. */
     TEST_EXECUTE_TEST_CASE(TestDplTimer_setup_period_nsec_overrides_usec, 10359, NULL);
     /* Testcase to validate that invalid inputs to TimerP_setup() assert as expected. */
@@ -205,6 +212,45 @@ static void TestDplTimer_stTestcase(void)
     /* Testcase to validate multithread ISR vs poll. */
     TEST_EXECUTE_TEST_CASE(TestDplTimer_multithread_isr_vs_poll, 10380, NULL);
 }
+
+#if defined (SOC_AM62AX) || defined (SOC_AM62DX) || defined (SOC_AM62PX) || defined (SOC_AM62X) || defined (SOC_AM275X)
+/**
+ * @brief Checks ClockP_usleep timing for a non-tick-aligned duration.
+ *
+ * Measures elapsed time using ClockP and verifies the sleep does not return
+ * before the requested duration.
+ *
+ * @param[in] args Optional user argument (unused).
+ *
+ * @return void
+ */
+static void TestDplTimer_timerTimingConsistency(void *args)
+{
+    uint32_t startCycleCount;
+    uint32_t elapsedCycleCount;
+    uint32_t sleepTimeUsec = 2500U;
+    uint64_t startTimeUsec;
+    uint64_t elapsedUsec;
+
+    DebugP_log("[DPL] Sleep for %d usecs ... \r\n", sleepTimeUsec);
+
+    CycleCounterP_reset(); /* enable and reset CPU cycle counter */
+
+    startTimeUsec = ClockP_getTimeUsec();
+    startCycleCount = CycleCounterP_getCount32();
+
+    ClockP_usleep(sleepTimeUsec);
+
+    elapsedCycleCount = CycleCounterP_getCount32() - startCycleCount;
+    elapsedUsec = ClockP_getTimeUsec() - startTimeUsec;
+
+    DebugP_log("[DPL] Sleep ... DONE (Measured time = %d usecs, CPU cycles = %d ) !!!\r\n",
+        (uint32_t)elapsedUsec, elapsedCycleCount);
+
+    /* Sleep must never return earlier than requested */
+    TEST_ASSERT_TRUE(elapsedUsec >= sleepTimeUsec);
+}
+#endif
 
 /**
  * @brief Unity per-test setup hook.

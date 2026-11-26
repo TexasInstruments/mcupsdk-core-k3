@@ -90,7 +90,8 @@ void __attribute__((section(".text.hwi"))) HwiP_irq_handler_c(void)
     gdummy = HwiP_getIRQVecAddr();
     #endif
 
-    status = HwiP_getIRQ(&intNum);
+    uint32_t priority = 0;
+    status = HwiP_getIRQ(&intNum, &priority);
     if(status == SystemP_SUCCESS)
     {
         bool isPulse = (bool)(HwiP_isPulse(intNum));

@@ -1,4 +1,4 @@
-# Enet-LLD
+# Enet LLD
 
 ```{toctree}
 :maxdepth: 1
@@ -30,7 +30,7 @@ The Enet LLD is composed of the following layers: top-layer APIs, peripheral lay
 
 The Enet LLD provides two sets of APIs: **control** and **data path (DMA)**. The control API is an IOCTL-based interface used to configure the Ethernet peripheral and its submodules. The DMA API is used for data movement operations such as opening/closing DMA channels and submitting/retrieving packets.
 
-::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM273X or SOC_AWR294X or SOC_AM62LX
+::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62LX
 Enet LLD supports CPSW peripheral. Common Port SWitch (CPSW) subsystems is an IP providing networking functionality between the connected port(s) and the System on Chip.
 ::::
 

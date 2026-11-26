@@ -21,35 +21,32 @@ The `get_frame337()` call returns a pointer to the SMPTE337 Frame which is copie
 
 ## Supported Combinations
 
-::::{only} SOC_AM243X
-Not Supported for AM243X Device
-::::
-
-::::{only} SOC_AM263X
-Not Supported for AM263X Device
-::::
 
 ::::{only} SOC_AM62DX
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | mcu-r5fss0-0_freertos, c75ss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/aes3_aaf_app/aes3_aaftalker_app, aes3_aaflistener_app
+| Parameter | Value |
+|---|---|
+| CPU + OS | mcu-r5fss0-0_freertos, c75ss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867 |
+| Example folder | source/networking/enet/core/examples/tsn/aes3_aaf/aes3_aaftalker_app, aes3_aaflistener_app |
 
 ::::
 
 ::::{only} SOC_AM275X
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos, c75ss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/aes3_aaf_app/aes3_aaftalker_app, aes3_aaflistener_app
+| Parameter | Value |
+|---|---|
+| CPU + OS | r5fss0-0_freertos, c75ss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867 |
+| Example folder | source/networking/enet/core/examples/tsn/aes3_aaf/aes3_aaftalker_app, aes3_aaflistener_app |
 
 ::::
+
+## HW Setup
+
+- Connect the One end of the CAT6 cable to the EVM and the other end of the CAT6 cable to the talker.
 
 ## Steps to Run the Example
 
@@ -65,14 +62,10 @@ Not Supported for AM263X Device
 - When using makefiles to build, note the required combination and build using
   make command.
 
-### HW Setup
-
-- Connect the One end of the CAT6 cable to the EVM and the other end of the CAT6 cable to the talker.
-
 ### Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST.
+If you need to reload and run again, a CPU power-cycle is required.
 :::
 
 :::{note}
@@ -86,7 +79,7 @@ mcu-r5 program has to be started before running c7x program.
 
 ### Sample output
 
-```
+```text
 ==========================
        TSN CPSW App
 ==========================

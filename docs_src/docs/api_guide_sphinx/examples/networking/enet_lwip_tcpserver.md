@@ -3,106 +3,74 @@
 ## Introduction
 
 :::{admonition} Note
-LwIP features are made available as is from public lwIP project. SDK configuration may only enable and exercise a subset of these features.
+LwIP features are made available as is from public LwIP project. SDK configuration may only enable and exercise a subset of these features.
 :::
-
-
 ::::{only} SOC_AM62DX
    :::{admonition} Note
    This example supports the AM62D-EVM-PROC180E2. To test with the AM62D-EVM-PROC180E1, change the phy addresses in TI BOARD DRIVERS -> ETHPHY -> CONFIG_ENET_ETHPHY(x) -> phy Address to 15 and 3.
    :::
 ::::
-
-
 This example shows about how to implement a simple TCP Server on LwIP networking stack using netconn API coupled with ethernet driver (ENET).
-
-::::{only} SOC_AM273X or SOC_AM263X or SOC_AM263PX
-   This example also demonstrates Rx Scatter-Gather, the buffer size is kept to 384 bytes. Send packets greater than 384 bytes to exercise scatter-gather on Rx.
-::::
-
-
-On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW as HW mechanism
-  - CPSW is a standard ethernet switch + port HW
-  - It uses ethernet driver underneath with LwIP TCP/IP networking stack
-  - CPSW can be configured in Switch mode
-
-The example does the following:
-- Initializes the ethernet driver for the underlying HW
-- Initializes the LwIP stack for TCP/UDP IP and Starts TCP Server task.
-- TCP Server task waits for connection from client on port 8888. When connection is established, it waits for any message from client.
-- TCP Server task sends back "Greetings from Texas Instruments!" message back to client and closes the connection.
-
+- On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW as HW mechanism
+   - CPSW is a standard ethernet switch + port HW.
+   - It uses ethernet driver underneath with LwIP TCP/IP networking stack.
+   - CPSW can be configured in Switch mode.
+- The example does the following:
+   - Initializes the ethernet driver for the underlying HW
+   - Initializes the LwIP stack for TCP/UDP IP and Starts TCP Server task.
+   - TCP Server task waits for connection from client on port 8888. When connection is established, it waits for any message from client.
+   - TCP Server task sends back `Greetings from Texas Instruments!` message back to client and closes the connection.
 
 ## Supported Combinations
-
-
 ::::{only} SOC_AM62PX
-
 | Parameter | Value |
 |---|---|
 | CPU + OS | wkup-r5fss0-0_freertos |
 | Toolchain | ti-arm-clang |
 | Board | {{ VAR_BOARD_NAME_LOWER }} |
 | Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_tcpserver |
-
-
    Note: To run the example on any core other than r5fss0-0, user needs to change the DMA channel resource ownership accordingly using the resource partioning tool in [Modifying resource allocation](../../developer_guides/resource_allocation.md) and build the new SBL.
 ::::
 
-
 ::::{only} SOC_AM62X
-
 | Parameter | Value |
 |---|---|
 | CPU + OS | a53ss0-0_freertos |
 | Toolchain | gcc-arch64 |
 | Boards | {{ VAR_BOARD_NAME_LOWER }} |
 | Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_tcpserver |
-
 ::::
-
 
 ::::{only} SOC_AM62LX
-
 | Parameter | Value |
 |---|---|
 | CPU + OS | a53ss0-0_freertos |
 | Toolchain | gcc-arch64 |
 | Boards | {{ VAR_BOARD_NAME_LOWER }} |
 | Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_tcpserver |
-
 ::::
 
-
 ::::{only} SOC_AM62DX
-
 | Parameter | Value |
 |---|---|
 | CPU + OS | mcu-r5fss0-0_freertos |
 | Toolchain | ti-arm-clang |
-| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867 |
 | Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_tcpserver |
-
-
 ::::
 
 ::::{only} SOC_AM275X
-
 | Parameter | Value |
 |---|---|
 | CPU + OS | r5fss0-0_freertos |
 | Toolchain | ti-arm-clang |
-| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867 |
 | Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_tcpserver |
-
-
 ::::
-
 
 ## Configuring Syscfg
 
 - Following Syscfg option allows flexibility to configure memory foot print based on required use case like: Number of DMA descriptors and buffering.
-
 - Supported Options with default configuration
 
 <table>
@@ -117,35 +85,35 @@ The example does the following:
     <td>Mdio Manual Mode Enable
     <td>TI Networking / Enet (CPSW)
     <td>Flag to enable MDIO manual mode in example. Driver support for Manual mode is enabled, so this parameter configures manual mode in the example.
-    <td>Default is true.\n If your silicon is affected with errata <a href="https://www.ti.com/lit/er/sprz457e/sprz457e.pdf" target="_blank">i2329— MDIO interface corruption</a>, then TI suggests to use MDIO_MANUAL_MODE as software workaround.
+    <td>Default is true.<br>If your silicon is affected with errata <a href="https://www.ti.com/lit/er/sprz457e/sprz457e.pdf" target="_blank">i2329— MDIO interface corruption</a>, then TI suggests to use MDIO_MANUAL_MODE as software workaround.
 </tr>
 
 <tr>
     <td>Enable Packet Pool Allocation
     <td>TI Networking / Enet (CPSW) / Packet Pool Config
     <td>Flag to enable packet buffer memory allocation from enet utils library. It should be disabled to avoid utils memory wastage, in case application allots packet via other mechanism.
-    <td>Default is true.\n If enabled size of pkt pool size depends on 'Large Pool Packet Size', 'Large Pool Packet Count', 'Medium Pool Packet Size', 'Medium Pool Packet Count', 'Small Pool Packet Size' and 'Small Pool Packet Count'. EnetMem_allocEthPkt API uses this memory to allocate the DMA Ethernet packet.
+    <td>Default is true.<br>If enabled size of pkt pool size depends on 'Large Pool Packet Size', 'Large Pool Packet Count', 'Medium Pool Packet Size', 'Medium Pool Packet Count', 'Small Pool Packet Size' and 'Small Pool Packet Count'. EnetMem_allocEthPkt API uses this memory to allocate the DMA Ethernet packet.
 </tr>
 
 <tr>
     <td>Only Enable Packet Info Allocation
     <td>TI Networking / Enet (CPSW) / Packet Pool Config
     <td>Flag to allocate only the DMA Packet Info structures, this does not include the buffer memory. This is useful when the buffer memory is internally allocated by the application. (Ex- Lwip pools)
-    <td>Default is true.\n If enabled "PktInfoMem Only Count" determines the number of additional DMA Packet Info structures allocated. EnetMem_allocEthPktInfoMem uses this memory to allocate empty DMA Packet Info structures.
+    <td>Default is true.<br>If enabled "PktInfoMem Only Count" determines the number of additional DMA Packet Info structures allocated. EnetMem_allocEthPktInfoMem uses this memory to allocate empty DMA Packet Info structures.
 </tr>
 
 <tr>
     <td>Number of Tx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Tx packets required for DMA channel
-    <td>Default is 16.\n For LwIP example, the Tx packet buffer memory is internally allocated in lwippools.h. Only the DMA Pkt Info structures are allocated via sysCfg, so this number should match the "PktInfoMem Only Count" described in the above item. To increase the Tx packet count, user needs to update the number correspondingly at "PktInfoMem Only Count" and lwippools.h and build the libs.
+    <td>Default is 16.<br>For LwIP example, the Tx packet buffer memory is internally allocated in lwippools.h. Only the DMA Pkt Info structures are allocated via sysCfg, so this number should match the "PktInfoMem Only Count" described in the above item. To increase the Tx packet count, user needs to update the number correspondingly at "PktInfoMem Only Count" and lwippools.h and build the libs.
 </tr>
 
 <tr>
     <td>Number of Rx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Rx packets required for DMA channel
-    <td>Default is 32.\n It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely mananged with application sysCfg, this is done by using Rx custom Pbuf in LwIP.
+    <td>Default is 32.<br>It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely managed with application sysCfg, this is done by using Rx custom Pbuf in LwIP.
 </tr>
 
 <tr>
@@ -161,18 +129,6 @@ The example does the following:
 Ncat is a general-purpose command-line tool for reading, writing, redirecting, and encrypting data across a network. It aims to be your network Swiss Army knife, handling a wide variety of security testing and administration tasks. Ncat is suitable for interactive use or as a network-connected back end for other tools.
  - Ncat is started as server to which EVM connects.
  - The version used for this example Version 7+ ( https://nmap.org/ncat )
-
-## Steps to Run the Example
-
-## To Configure Static IP
-Please refer to [NETWORKING_LWIP_STATIC_IP](../../components/networking/enet_lwip_static_ip.md).
-
-## Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using
-  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 
 ## HW Setup
 
@@ -195,88 +151,100 @@ Make sure you have setup the EVM with cable connections. In addition do below st
 [EVM Setup](../../getting_started/am275x_evm_setup.md)
 ::::
 
-Since the example runs on wkup R5, we cannot use CCS loading. Use example flashing methods from device-specific EVM Setup guide.
+::::{only} SOC_AM62PX
+Since the example runs on wkup R5, we cannot use CCS to load the application. Use example flashing methods from device-specific EVM Setup guide.
+::::
 :::
-
 
 ::::{only} SOC_AM62PX
    **AM62PX-SK**
-
    **For CPSW based example**
+   - Connect an Ethernet cable to the EVM from host PC as shown below
 
-   - Connect a ethernet cable to the EVM from host PC as shown below
+```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
+:align: center
 
-   ```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
-
 
 ::::{only} SOC_AM62X
-   **AM62X-SK**
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
-   **For CPSW based example**
+```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
+:align: center
 
-   - Connect a ethernet cable to the EVM from host PC as shown below
-
-   ```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
 
-
-## Create a network between EVM and host PC
-
+### Create a network between EVM and host PC
 - The EVM will get an IP address using DHCP, so make sure to connect the other end of the cable
 to a network which has a DHCP server running.
-
 - To get started one can create a simple local network
   between the EVM and the host PC by using a home broadband/wifi router as shown below.
   Most such routers run a DHCP server
 
-
 ```{figure} ../../images/examples/lwip_example_01.png
-   :align: center
+:align: center
 
-   **Local network between PC and EVM**
-   ```
-- To check the router connection with host PC, it is recommended to disconnect all other networking conenctions
+**Local network between PC and EVM**
+```
+
+- To check the router connection with host PC, it is recommended to disconnect all other networking connections
   on the PC, sometimes you may need to disable firewall SW, and make sure the router is able
-  to assign a IP address to your host PC.
-
-- After we run the example on the EVM (next step), the EVM will similarly be assigned a IP address, and then host
+  to assign an IP address to your host PC.
+- After we run the example on the EVM (next step), the EVM will similarly be assigned an IP address, and then host
   can communicate with the EVM using the assigned IP address.
+- To enable static IP, set the static IP in the ipAddr variable in the `App_setupNetif()` before passing it as argument
+  to initiate the netif, and stop the dhcp from starting in the `App_allocateIPAddress()` function.
 
-- To enable static IP, set the static IP in the ipAddr variable in the App_setupNetif() before passing it as argument
-  to initiate the netif, and stop the dhcp from starting in the App_allocateIPAddress() function.
+## Steps to Run the Example
 
-## Run the example
+### To Configure Static IP
+Please refer to [NETWORKING_LWIP_STATIC_IP](../../components/networking/enet_lwip_static_ip.md).
 
+### Build the example
+
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using
+  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+
+### Run the example
 :::{admonition} Attention
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
-
-
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM62X or SOC_AM62PX
+::::{only} SOC_AM62DX or SOC_AM62X
    - Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
 ::::
-
-
 ::::{only} SOC_AM62LX
    - To Load and Run an example (see `DFU_LOAD_CCS_DEBUG`)
 ::::
-
 - You will see logs in the UART terminal as shown in the next section.
 - Note the IP address seen in the log, this is what we will use to communicate with the EVM.
 
+### Steps to execute
 
-## Sample output for CPSW example
+1. Run example on EVM
+2. Using a command shell on the host PC, try to reach the EVM using ping as shown below. Replace `192.168.1.10` with the IP of the EVM.
+   ```bash
+   ping 192.168.1.10
+   ```
+3. Start TCP client using `ncat` as shown below. These steps have been tried with a Linux Ubuntu host PC running bash shell.
+   Install `ncat` if not installed:
+   ```bash
+   sudo apt install ncat
+   ```
+   Invoke `ncat` to connect to the EVM IP (replace `192.168.1.10` with the EVM IP):
+   ```bash
+   ncat 192.168.1.10 8888
+   ```
+4. Send any msg in ncat terminal and wait for reply from EVM.
+5. Close the connection using Ctrl + C.
 
-```
+### Sample output for CPSW example
+```text
 ==========================
   CPSW LWIP TCP ECHO SERVER
 ==========================
@@ -304,58 +272,23 @@ accepted new connection 700C2DA0
 accepted new connection 700C2DA0
      32. 85s : CPU load =   1.63 %
      37. 86s : CPU load =   1.59 %
-     42. 87s : CPU load =   1.61 %
-     47. 88s : CPU load =   1.68 %
-     52. 89s : CPU load =   1.63 %
 
 ```
-## Steps to execute
-
-1. Run example on EVM
-
-2. Using a command shell on the host PC, try to reach the EVM using ping as shown below
-        $ping 192.168.1.10
-        "192.168.1.10" should be replaced with IP of EVM.
-
-3. Start TCP client using 'ncat' cmds as shown below. Below steps have been tried with a Linux Ubuntu 18.04 host PC running bash shell
-
-   Install 'ncat' if not installed by doing below
-        $sudo apt install ncat
-    
-   Invoke 'ncat' to connect to EVM IP
-        $ncat 192.168.1.10 8888
-    $
-       "192.168.1.10" should be replaced with EVM IP.
-
-5. Send any msg in ncat terminal and wait for reply from EVM.
-
-6. Close the connection using Ctrl + C.
 
 ## Troubleshooting issues
 
+:::{only} SOC_AM62DX
+- If you see MAC address as `00:00:00:00:00:00`, likely you are using a very early Si sample which does not have MAC address "fused" in, in this case do below steps
+   - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
+   - Uncomment below line `#define ENET_MAC_ADDR_HACK (TRUE)` 
+   - Rebuild the libraries and examples, Refer [Using SDK with Makefiles](../../developer_guides/makefile_build.md)
+:::
 
-::::{only} SOC_AM62DX or SOC_AM275X
-   - If you see MAC address as `00:00:00:00:00:00`, likely you are using a very early Si sample which does not
-     have MAC address "fused" in, in this case do below steps
-
-      - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
-::::
-
-
-::::{only} SOC_AM275X
-      - Open file `source/networking/.meta/enet_cpsw/templates/am275x/enet_soc_cfg.c.xdt`
-::::
-
-   - Uncomment below line
-                #define ENET_MAC_ADDR_HACK (TRUE)
-           - Rebuild the libraries and examples ([Using SDK with Makefiles](../../developer_guides/makefile_build.md))
-
-- If you see a valid, non-zero MAC address and continuosly seieing "Waiting for network UP..." prints in UART terminal
+- If you see a valid, non-zero MAC address and continuously seeing `Waiting for network UP...` prints in UART terminal
    - Make sure you see `Enet IF UP Event.` message, if not check the ethernet cable
    - Check the local network and check if the DHCP server is indeed running as expected
-   - When using a home broadband/wifi router, its possible to check the clients connected to the DHCP server via a web
+   - When using a home broadband/wifi router, it's possible to check the clients connected to the DHCP server via a web
      browser. Check your router user manual for more details.
 
 ## See Also
-
 [Ethernet And Networking](../../components/networking/networking.rst)

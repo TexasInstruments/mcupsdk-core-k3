@@ -166,8 +166,7 @@ Default configuration: each use case uses one dedicated CPSW Tx DMA channel and 
 | [TSN EST](../../examples/networking/enet_cpsw_est.md) | Scheduled Traffic gate control list (GCL) | 802.1Qbv |
 | [AVTP AAF PCM](../../examples/networking/enet_cpsw_avtp_example.md) | AVTP AAF PCM Talker + Listener, CBS shaper | IEEE 1722-2016, 802.1Qav |
 | [AVTP AES3 AAF](../../examples/networking/enet_tsn_avtp_aes3_aaf_example.md) | AVTP AES3 (Dolby EC3) format listener | IEEE 1722-2016 |
-| [Multistream MCR](../../examples/networking/enet_cpsw_tsn_media_clock_recovery.md) | Multistream AAF PCM + CRF media clock recovery | IEEE 1722-2016 |
-| [CRF Master](../../examples/networking/enet_cpsw_tsn_crf.md) | CRF master clock reference stream | IEEE 1722-2016 |
+| [CRF Master](../../examples/networking/enet_cpsw_crf_master_slave_demo.md) | CRF master clock reference stream | IEEE 1722-2016 |
 | [CRF + AVTP](../../examples/networking/enet_cpsw_tsn_crf_avtp.md) | CRF combined with AVTP | IEEE 1722-2016 |
 | [AutoAmp Demo](../../examples/networking/enet_cpsw_tsn_crf_autoamp_demo.md) | Multistream AAF PCM + CRF + TCP control server | IEEE 1722-2016, 802.1Qav |
 | [AVB Audio Playback](../../examples/networking/enet_cpsw_avb_audio_playback.md) | End-to-end AVB audio playback | 802.1AS-2020, 802.1Qav, 1722 |
@@ -185,7 +184,6 @@ Default configuration: each use case uses one dedicated CPSW Tx DMA channel and 
 | [TSN EST](../../examples/networking/enet_cpsw_est.md) | Scheduled Traffic gate control list (GCL) | 802.1Qbv |
 | [AVTP AAF PCM](../../examples/networking/enet_cpsw_avtp_example.md) | AVTP AAF PCM Talker + Listener, CBS shaper | IEEE 1722-2016, 802.1Qav |
 | [AVTP AES3 AAF](../../examples/networking/enet_tsn_avtp_aes3_aaf_example.md) | AVTP AES3 (Dolby EC3) format listener | IEEE 1722-2016 |
-| [CRF Master](../../examples/networking/enet_cpsw_tsn_crf.md) | CRF master clock reference stream | IEEE 1722-2016 |
 | [CRF + AVTP](../../examples/networking/enet_cpsw_tsn_crf_avtp.md) | CRF combined with AVTP | IEEE 1722-2016 |
 | [AutoAmp Demo](../../examples/networking/enet_cpsw_tsn_crf_autoamp_demo.md) | Multistream AAF PCM + CRF + TCP control server | IEEE 1722-2016, 802.1Qav |
 
@@ -318,7 +316,7 @@ For memory optimization, time-to-sync tuning, troubleshooting, and known limitat
 - [TSN Userguide](enet_cpsw_tsn_architecture_guide.md) — gPTP/AVB design, hardware interaction, and EST/CBS/IET configuration via uniconf
 - [Ethernet TSN and gPTP Stack - API and Integration Guide](enet_cpsw_tsn_gptp_apiguide.md) — gPTP stack API and integration guide
 - [TSN Developer Guidelines](enet_cpsw_tsn_developer_guide.md) — TSN Developer Guidelines (memory, sync tuning, troubleshooting, limitations)
-- [Ethernet TSN gPTP Examples](../../examples/networking/enet_cpsw_tsn_gptp.md) — gPTP example index
+- [Ethernet TSN gPTP Examples](../../examples/examples_networking_gptp.rst) — gPTP example index
 - [Ethernet And Networking](networking.rst) — Ethernet and Networking overview
 
 :::{only} SOC_AM275X

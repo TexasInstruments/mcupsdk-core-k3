@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Ethernet LLDP Stack - API and Integration Guide
 
 ## Pre-requisites
@@ -11,10 +15,6 @@ Readers are expected to have basic knowledge on below IEEE specifications:
 
 This guide is intended to enhance user's understanding of the LLDP stack and provide guidance on how to seamlessly integrate LLDP modules into their own applications.
 
-## Demo and Examples
-
-Refer to [Ethernet LLDP Example](../../examples/networking/enet_cpsw_lldp_example.md) for example LLDP applications.
-
 ## TSN Stack
 
 ### Compilation
@@ -27,11 +27,11 @@ The TSN Stack library is composed of the following source modules:
 
 | Module Name | Location | Description |
 |-------------|----------|-------------|
-| Unibase | `${SDK_INSTALL_PATH}/source/networking/tsn/tsn_unibase` | Universal utility libraries that are platform-independent |
-| Combase | `${SDK_INSTALL_PATH}/source/networking/tsn/tsn_combase` | Communication utility libraries that provide support for functions like sockets, mutexes, and semaphores |
-| Uniconf | `${SDK_INSTALL_PATH}/source/networking/tsn/tsn_uniconf` | Universal configuration daemon for Yang, provides APIs for developing a client application which retrieves/writes yang parameters from/to database |
-| LLDP | `${SDK_INSTALL_PATH}/source/networking/tsn/tsn_lldp` | Implementation of the IEEE 802.1 AB LLDP |
-| yangemb | `<${SDK_INSTALL_PATH}>/source/networking/tsn/license_lib` | YangDB 1 hour limited access for LLDP Applications |
+| Unibase | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_unibase` | Universal utility libraries that are platform-independent |
+| Combase | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_combase` | Communication utility libraries that provide support for functions like sockets, mutexes, and semaphores |
+| Uniconf | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_uniconf` | Universal configuration daemon for Yang, provides APIs for developing a client application which retrieves/writes yang parameters from/to database |
+| LLDP | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_lldp` | Implementation of the IEEE 802.1 AB LLDP |
+| yangemb | `<${SDK_PATH}>/source/networking/tsn/tsn-stack/license_lib` | YangDB 1 hour limited access for LLDP Applications |
 
 ### Stack Initialization
 
@@ -56,17 +56,17 @@ Refer to the TSN/gPTP stack "TSN Deinitialization" section.
 
 :::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62DX
 
-There is `yangemb-freertos.<soc_name_lower>.r5f.ti-arm-clang.lib` located under `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib`, which must be added to all `tsn-stack` application's makefile.
+There is `yangemb-freertos.<soc_name_lower>.r5f.ti-arm-clang.lib` located under `<${SDK_PATH}>/source/networking/tsn/tsn-stack/license_lib`, which must be added to all `tsn-stack` application's makefile.
 
 :::
 
 :::{only} SOC_AM62PX
 
-There is `yangemb-freertos.<soc_name_lower>.wkup-r5f.ti-arm-clang.lib` located under `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib`, which must be added to all `tsn-stack` application's makefile.
+There is `yangemb-freertos.<soc_name_lower>.wkup-r5f.ti-arm-clang.lib` located under `<${SDK_PATH}>/source/networking/tsn/tsn-stack/license_lib`, which must be added to all `tsn-stack` application's makefile.
 
 :::
 
-Add `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib` to `LIBS_PATH_common` and the yangemb library file to `LIBS_common` flags.
+Add `<${SDK_PATH}>/source/networking/tsn/tsn-stack/license_lib` to `LIBS_PATH_common` and the yangemb library file to `LIBS_common` flags.
 
 The licensing library will prevent all LLDP applications running after 1 hour.
 

@@ -7,7 +7,7 @@
  - MAC mode - packets are only given to the Host port and are not forwarded to other MAC Ports.
 
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62PX
+::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62PX
    **CPSW DUAL MAC Mode**
 
    - In this mode, both the MAC ports of {{ VAR_SOC_NAME }} are configured to be in MAC mode.
@@ -16,11 +16,12 @@
    - A single implementation of network interface and shared pool is used for both the Netifs.
    - Dual MAC feature is illustrated by the below image:
 
-   ```{figure} ../../images/examples/dual_mac_operation.png
-   :align: center
+```{figure} ../../images/examples/dual_mac_operation.png
+:align: center
 
-   **DUAL MAC Operation**
-   ```
+
+**DUAL MAC Operation**
+```
 ::::
 
 

@@ -13,7 +13,7 @@ See also [Ethernet AVB Stack - API and Integration Guide](../../components/netwo
 - Timestamp‑gated rendering holds audio samples until the calculated presentation time, guaranteeing exact output timing.
 
 ### Media Clock Recovery Mechanism
-This demo uses the same CDCE-based media clock recovery as the CRF demo: a dedicated McASP derives a 300 Hz timestamp signal from the 48 kHz media clock, and a PID controller corrects CDCE frequency and phase. See [Ethernet CDCE CRF Master and Slave Demo](enet_cpsw_cdce_crf_demo.md) for the full mechanism, edge timestamp calculation, and synchronizing-starts details.
+This demo uses the same CDCE-based media clock recovery as the CRF demo: a dedicated McASP derives a 300 Hz timestamp signal from the 48 kHz media clock, and a PID controller corrects CDCE frequency and phase. See [Ethernet CRF Master and Slave Demo](enet_cpsw_crf_master_slave_demo.md) for the full mechanism, edge timestamp calculation, and synchronizing-starts details.
 
 ### Talker Presentation‑time Handling
 The talker (Central Compute) captures audio, timestamps it using the media‑clock edge count, adds the presentation‑time offset, and transmits the AVTP packet with the presentation time.
@@ -65,7 +65,7 @@ The index‑aware circular buffer retains sequence information of audio samples,
 | Number of Channels            | 8                   |
 | Sample Rate (Media Clock Freq)| 48 kHz              |
 | Bit Depth                     | 32 bits             |
-| McASP Transaction Size        | 16 Samples          |
+| McASP Transaction Size        | 6 Samples           |
 | Samples Per AVTPDU            | 6 Samples           |
 | AVB Transaction Frequency     | 8000 Hz (125 µs)    |
 | McASP Transaction Frequency   | 8000 Hz (125 µs)    |
@@ -93,7 +93,7 @@ If you need to reload and run the demo again, a CPU power cycle is REQUIRED.
 - Wait about 15 seconds. Audio playback will start and should be audible if the audio input is properly connected.
 
 #### Central Compute Log
-```
+```text
 ==========================
        TSN CPSW App       
 ==========================
@@ -142,7 +142,7 @@ INF:avtp:Calculated Edge Difference = -35195
 
 ```
 #### Auto Amplifier Log
-```
+```text
 ==========================
        TSN CPSW App       
 ==========================
@@ -207,7 +207,7 @@ INF:avtp:phase_err_ns:30.575313,freq_err_ppm:0.020218,stage_elapsed_us:13843916,
 ## Troubleshooting
 
 - **No Audio:** Ensure the audio source is properly connected and powered on. Verify that the PHY link is established and that the logs are similar to those shown in the previous section.
-- **No Link:** If you are using the DP83TG721 PHY, refer to the Troubleshooting section in [Ethernet AVB Multistream Media Clock Recovery](enet_cpsw_tsn_media_clock_recovery.md).
+- **No Link:** Verify the PHY link and cabling.
 
 ## Integration Guidelines
 
@@ -216,14 +216,14 @@ This section provides detailed steps to integrate AVB Talker or Listener functio
 ### 1. Compilation Requirements
 
 **Include paths to add:**
-```
+```text
 <SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_avb/avb_if
 <SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_avb/shm_cirbuf
 <SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_avb/clock_recovery
-<SDK_INSTALL_PATH>/source/networking/tsn/tsn_unibase
-<SDK_INSTALL_PATH>/source/networking/tsn/tsn_combase
+<SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_unibase
+<SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_combase
 <SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/eval_src/tsn_conl2
-<SDK_INSTALL_PATH>/source/networking/tsn/tsn_gptp
+<SDK_INSTALL_PATH>/source/networking/tsn/tsn-stack/tsn_gptp
 ```
 
 **Libraries to link (in order):**
@@ -272,7 +272,7 @@ This section provides detailed steps to integrate AVB Talker or Listener functio
 
 ### 3. Media Clock Recovery Integration
 
-The media clock recovery library (`clock_rec`) and its CDCE-based configuration are documented in [Ethernet CDCE CRF Master and Slave Demo](enet_cpsw_cdce_crf_demo.md). Key points for AVB integration: use `clkSrc = CLOCK_REC_SOURCE_CDCE` with `CLOCK_REC_CORRECT_FREQUENCY | CLOCK_REC_CORRECT_PHASE`, parent frequency 48000 Hz, timestamp interval 160, and keep the CRF task priority (8) above the AVB task priority (16).
+The media clock recovery library (`clock_rec`) and its CDCE-based configuration are documented in [Ethernet CRF Master and Slave Demo](enet_cpsw_crf_master_slave_demo.md). Key points for AVB integration: use `clkSrc = CLOCK_REC_SOURCE_CDCE` with `CLOCK_REC_CORRECT_FREQUENCY | CLOCK_REC_CORRECT_PHASE`, parent frequency 48000 Hz, timestamp interval 160, and keep the CRF task priority (8) above the AVB task priority (16).
 ### 4. Registering Talker and Listener Streams
 
 **Talker Registration:**

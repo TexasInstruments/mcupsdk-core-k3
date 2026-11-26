@@ -11,7 +11,7 @@ The following list of steps is provided as guideline when adding a new PHY drive
 
 Note: For the list of PHY drivers supported by Enet LLD, refer to [Using Ethphy devices supported out-of-box](enet_supported_phy_guide.md)
 
-- Select "CUSTOM" (ETHPHY (ENET CPSW/ICSS) -> ETHPHY Device) option in Sys-Cfg gui. This will modify the auto-generated ti_board_config.c file based on the "Custom Device Name" specified in the GUI.
+- Select "CUSTOM" (ETHPHY (ENET CPSW/ICSS) -> ETHPHY Device) option in Sysconfig gui. This will modify the auto-generated ti_board_config.c file based on the "Custom Device Name" specified in the GUI.
 - Add the PHY extendedCfg (if needed) to the "Extended Configuration" text box for the custom device. This configuration will be automtically updated in ti_board_config.c file.
 
   ![](../../../images/networking/EthphyExtendedCfg.png)
@@ -34,7 +34,7 @@ Note: For the list of PHY drivers supported by Enet LLD, refer to [Using Ethphy 
 
 - **When using makefiles to build**, add the PHY source file to "FILES_common" and header file path to "INCLUDES_common" in the example makefile.
 
-```
+```text
 FILES_common := \
   l2_cpsw_main.c \
   main.c \

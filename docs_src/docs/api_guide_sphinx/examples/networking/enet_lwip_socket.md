@@ -1,6 +1,5 @@
 # Enet Lwip Socket Example
 
-
 ## Introduction
 
 ::::{only} SOC_AM62DX
@@ -26,98 +25,38 @@ The example does the following:
 - TCP Socket Client gets server IP using UART terminal menu from USER and connect to server IP on port 8888
 - TCP Socket Client connects to server, sends data and expects the data from server.
 
-::::{only} SOC_AM263X or SOC_AM263PX
-NOTE: DSCP priority mapping is configured in the example but for the host port to recieve different priority pkts on the same dma channel, user needs to enable channel override (enChOverrideFlag) flag in dmacfg. Refer enet_lwip_cpsw example.
-::::
-
 ## Supported Combinations
-
-::::{only} SOC_AM64X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
-
-Note: To run the example on any core other than r5fss0-0, user needs to change the DMA channel resource ownership accordingly using the resource partioning tool in [RESOURCE_ALLOCATION_GUIDE](#resource_allocation_guide) and build the new SBL.
-::::
-
-::::{only} SOC_AM243X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
-
-Note: To run the example on any core other than r5fss0-0, user needs to change the DMA channel resource ownership accordingly using the resource partioning tool in [RESOURCE_ALLOCATION_GUIDE](#resource_allocation_guide) and build the new SBL.
-::::
 
 
 ::::{only} SOC_AM62X
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | a53ss0-0_freertos
- Toolchain      | gcc-arch64
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
-Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
+| Parameter | Value |
+|---|---|
+| CPU + OS | a53ss0-0_freertos |
+| Toolchain | gcc-arch64 |
+| Boards | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket |
 ::::
 
 ::::{only} SOC_AM62LX
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | a53ss0-0_freertos
- Toolchain      | gcc-arch64
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
-Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
+| Parameter | Value |
+|---|---|
+| CPU + OS | a53ss0-0_freertos |
+| Toolchain | gcc-arch64 |
+| Boards | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket |
 ::::
 
-::::{only} SOC_AM273X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
-
-::::
-
-::::{only} SOC_AWR294X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
-
-::::
-
-::::{only} SOC_AM263X or SOC_AM263PX
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
-
-::::
 
 ::::{only} SOC_AM62DX
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | mcu-r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
+| Parameter | Value |
+|---|---|
+| CPU + OS | mcu-r5fss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket |
 
 ::::
 
@@ -142,7 +81,7 @@ Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
     <td>Default is true.  If your silicon is affected with errata <a href="https://www.ti.com/lit/er/sprz457e/sprz457e.pdf" target="_blank">i2329— MDIO interface corruption</a>, then TI suggests to use MDIO_MANUAL_MODE as software workaround.
 </tr>
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX or SOC_AM62DX or SOC_AM62X or SOC_AM62LX
+::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM62LX
 <tr>
     <td>Disable Mac Port1, Disable Mac Port2
     <td>TI Networking / Enet (CPSW) / MAC Port Config
@@ -176,7 +115,7 @@ Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
     <td>Number of Rx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Rx packets required for DMA channel
-    <td>Default is 32.  It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely mananged with application sysCfg, this is done by using Rx custom Pbuf in LwIP.
+    <td>Default is 32.  It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely managed with application sysCfg, this is done by using Rx custom Pbuf in LwIP.
 </tr>
 
 <tr>
@@ -192,19 +131,6 @@ Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_socket
 Ncat is a general-purpose command-line tool for reading, writing, redirecting, and encrypting data across a network. It aims to be your network Swiss Army knife, handling a wide variety of security testing and administration tasks. Ncat is suitable for interactive use or as a network-connected back end for other tools.
  - Ncat is started as a server to which EVM connects.
  - The version used for this example Version 7+ ( https://nmap.org/ncat )
-
-## Steps to Run the Example
-
-## To Configure Static IP
-
-For IP configuration details, refer to [To Configure Static IP](../../components/networking/enet_lwip_static_ip.md#to-configure-static-ip).
-
-## Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using
-  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 
 ## HW Setup
 
@@ -231,26 +157,11 @@ Make sure you have setup the EVM with cable connections. In addition do below st
 ::::
 ```
 
-::::{only} SOC_AM64X
-
-### AM64X-EVM
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-  \imageStyle{am64x_evm_lwip_example_00.png,width:30%}
-  \image html am64x_evm_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-::::
 
 ::::{only} SOC_AM62X
 
-### AM62X-SK
 
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
 ![Ethernet cable for CPSW based ethernet](../../images/networking/am62x_sk_cpsw_example.jpg)
 
@@ -258,43 +169,14 @@ Make sure you have setup the EVM with cable connections. In addition do below st
 
 ::::{only} SOC_AM62LX
 
-### AM62LX-EVM
 
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
 ![Ethernet cable for CPSW based ethernet](../../images/networking/am62x_sk_cpsw_example.jpg)
 
 ::::
 
-::::{only} SOC_AM243X
-
-### AM243X-EVM
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-  \imageStyle{am64x_evm_lwip_example_00.png,width:30%}
-  \image html am64x_evm_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-### AM243X-LP
-
-```{note}
-AM243X-LP has two ethernet Ports which can be configured as both CPSW ports.
-```
-
-#### For CPSW based examples
-
-- Connect a ethernet cable to the AM243X-LP from host PC as shown below
-
-  \imageStyle{am243x_lp_lwip_example_00.png,width:30%}
-  \image html am243x_lp_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-::::
-
-## Create a network between EVM and host PC
+### Create a network between EVM and host PC
 
 - The EVM will get an IP address using DHCP, so make sure to connect the other end of the cable
 to a network which has a DHCP server running.
@@ -305,23 +187,36 @@ to a network which has a DHCP server running.
 
 ![Local network between PC and EVM](../../images/examples/lwip_example_01.png)
 
-- To check the router connection with host PC, recommend to disconnect all other networking conenctions
+- To check the router connection with host PC, recommend to disconnect all other networking connections
   on the PC, sometimes you may need to disable firewall SW, and make sure the router is able
-  to assign a IP address to your host PC
+  to assign an IP address to your host PC
 
-- After we run the example on the EVM (next step), the EVM will similarly be assigned a IP address, and then host
+- After we run the example on the EVM (next step), the EVM will similarly be assigned an IP address, and then host
   can communicate with the EVM using the assigned IP address.
 
 - To enable static IP, set the static IP in the ipAddr variable in the App_setupNetif() before passing it as arguement
   to initiate the netif, and stop the dhcp from starting in the App_allocateIPAddress() function.
 
-## Run the example
+## Steps to Run the Example
+
+### To Configure Static IP
+
+For IP configuration details, refer to [To Configure Static IP](../../components/networking/enet_lwip_static_ip.md#to-configure-static-ip).
+
+### Build the example
+
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using
+  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+
+### Run the example
 
 ```{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 ```
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM62X or SOC_AM62PX
+::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM62PX
 - Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
 ::::
 ::::{only} SOC_AM62LX
@@ -330,28 +225,25 @@ If you need to reload and run again, a CPU power-cycle is MUST
 - You will see logs in the UART terminal as shown in the next section.
 - Note the IP address seen in the log, this is what we will use to communicate with the EVM.
 
-## Steps to execute
+### Steps to execute
 
 1. Start TCP server using 'ncat' cmds as shown below. Below steps have been tried with a Linux Ubuntu 18.04 host PC running bash shell
 
 2. Install 'ncat' if not installed by doing below
-    ```
-    $sudo apt install ncat
-    ```
+```bash
+sudo apt install ncat
+```
 
 3. Invoke 'ncat' to start TCP echo server  on port 8888 as below
-    ```
-    $ncat -e /bin/cat -kv -l 8888
-    ```
-
+```bash
+ncat -e /bin/cat -kv -l 8888
+```
 4. Then, run the example on EVM.
 5. Enter host PC IP address when example prompts on UART terminal.
 
-
 ## Sample output for CPSW example
 
-```
-
+```text
 ==========================
   CPSW LWIP SIMPLE SOCKET 
 ==========================
@@ -415,10 +307,7 @@ Message to host: Greetings from Texas Instruments!
 Message from host: Greetings from Texas Instruments!
 Closed Socket connection
      50.499s : CPU load =   1.76 %
-
-
 ```
-
 
 ## Troubleshooting issues
 
@@ -426,21 +315,19 @@ Closed Socket connection
 - If you see MAC address as `00:00:00:00:00:00`, likely you are using a very early Si sample which does not
   have MAC address "fused" in, in this case do below steps
 
-   - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
-   - Uncomment below line
-        ```
+- Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
+  - Uncomment below line
+        ```c
         #define ENET_MAC_ADDR_HACK (TRUE)
         ```
-   - Rebuild the libraries and examples ([Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+  - Rebuild the libraries and examples ([Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 ::::
 
-- If you see a valid, non-zero MAC address and continuosly seieing "Waiting for network UP..." prints in UART terminal
+- If you see a valid, non-zero MAC address and continuously seeing "Waiting for network UP..." prints in UART terminal
    - Make sure you see `Enet IF UP Event.` message, if not check the ethernet cable
    - Check the local network and check if the DHCP server is indeed running as expected
-   - When using a home broadband/wifi router, its possible to check the clients connected to the DHCP server via a web
+   - When using a home broadband/wifi router, it's possible to check the clients connected to the DHCP server via a web
      browser. Check your router user manual for more details.
 
 ## See Also
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM62X or SOC_AM62LX
 [Networking Components](../../components/networking/networking.rst)
-::::

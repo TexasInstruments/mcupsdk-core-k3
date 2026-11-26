@@ -1,4 +1,4 @@
-# Ethernet CDCE CRF Master and Slave Demo
+# Ethernet CRF Master and Slave Demo
 
 ## Introduction
 
@@ -21,6 +21,7 @@ The demo uses a dedicated McASP to derive a 300 Hz signal from the same main clo
 ```{figure} ../../images/networking/cdce_mcr.png
 :align: center
 :width: 50%
+
 
 Media Clock Recovery Mechanism
 ```
@@ -76,6 +77,7 @@ The oscilloscope capture below shows the timelapse of both the `crf_master` and 
 :align: center
 :width: 60%
 
+
 Timelapse of the crf_master and crf_slave media clocks. The edges are within 300 ns of each other.
 ```
 
@@ -87,8 +89,9 @@ Timelapse of the crf_master and crf_slave media clocks. The edges are within 300
  ---------------|-----------
  CPU + OS       | r5fss0-0_freertos
  Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}-dp83867
- Example folder | source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_master, cdce_crf_slave
+ Board          | {{ VAR_BOARD_NAME_LOWER }}-dp83867, {{ VAR_BOARD_NAME_LOWER }}-dp83tg721
+ Example folder | source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master <br> 
+                  source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave
 
 :::
 
@@ -105,12 +108,13 @@ No audio source, earphones, or 3.5mm cable is required because the demo does not
 :align: center
 :width: 60%
 
+
 Hardware setup: two AM275x EVMs with PHY add-on cards, connected over Ethernet.
 ```
 
 ## Demo Configuration Parameters
 
-| Parameter                     | Master (`cdce_crf_master`) | Slave (`cdce_crf_slave`)     |
+| Parameter                     | Master (`crf_master`) | Slave (`crf_slave`)     |
 |-------------------------------|----------------------------|------------------------------|
 | gPTP role                     | MASTER                     | SLAVE                        |
 | Clock source                  | CDCE (`CLOCK_REC_SOURCE_CDCE`) | CDCE (`CLOCK_REC_SOURCE_CDCE`) |
@@ -138,9 +142,9 @@ Hardware setup: two AM275x EVMs with PHY add-on cards, connected over Ethernet.
 - When using CCS projects to build, import the CCS project for the required combination and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
 - When using makefiles to build, build each board with make (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md)):
 
-```
-make -s -C source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang all PROFILE=release
-make -s -C source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang all PROFILE=release
+```bash
+make -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang all PROFILE=release
+make -s -C source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave/am275x-evm-dp83867/am275x-evm/r5fss0-0_freertos/ti-arm-clang all PROFILE=release
 ```
 
 ### Run the example
@@ -148,7 +152,7 @@ make -s -C source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave/am27
 - Both boards wait for gPTP to start and print `Waiting for tsn_gptpd to be initialzied...` until it does. When CRF bootstrap starts, both print `Clock Started...`.
 - The slave prints one statistics line per second:
 
-```
+```text
 CRF slave: sync=<UNSYNCED|ACQUIRING|LOCKED|STABLE> period_ns=<n> tsMiss=<n> edgeDisc=<n> dcoDrop=<n> lockSlip=<n> courseCorr=<n> fineCorr=<n> submitRej=<n>
 ```
 
@@ -156,7 +160,7 @@ CRF slave: sync=<UNSYNCED|ACQUIRING|LOCKED|STABLE> period_ns=<n> tsMiss=<n> edge
 - The master does not print statistics. Its status is visible only through the CRF stream on the wire.
 
 #### Master Log
-```
+```text
 ==========================
        TSN CPSW App       
 ==========================
@@ -204,7 +208,7 @@ WRN:gptp:000003-093193:waiting_for_pdelay_interval_timer_proc:portIndex=1, sourc
 ```
 
 #### Slave Log
-```
+```text
 ==========================
        TSN CPSW App       
 ==========================
@@ -334,13 +338,11 @@ CRF slave: sync=STABLE period_ns=20831 tsMiss=1447 edgeDisc=5 dcoDrop=165 lockSl
 
 ## Source Files
 
-- `source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_app.c`: CRF task setup, McASP start, sync callbacks, and slave statistics.
-- `source/networking/enet/core/examples/tsn/cdce_crf/board.c`: CDCE6214 configuration, fine tuning, and McASP4 mux selection.
-- `source/networking/enet/core/examples/tsn/cdce_crf/default_flow_cfg.c`: Default TSN flow configuration.
-- `source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_master/.project/project_am275x.js` and `cdce_crf_slave/.project/project_am275x.js`: Per-role build defines and file lists.
+- `source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_app.c`: CRF task setup, McASP start, sync callbacks, and slave statistics.
+- `source/networking/enet/core/examples/tsn/media_clock_recovery_demo/board.c`: CDCE6214 configuration, fine tuning, and McASP4 mux selection.
+- `source/networking/enet/core/examples/tsn/media_clock_recovery_demo/default_flow_cfg.c`: Default TSN flow configuration.
+- `source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master/.project/project_am275x.js` and `crf_slave/.project/project_am275x.js`: Per-role build defines and file lists.
 
 ## See Also
 
 [Ethernet AVB Audio Playback Demo](enet_cpsw_avb_audio_playback.md) |
-[Ethernet AVB Multistream Media Clock Recovery](enet_cpsw_tsn_media_clock_recovery.md) |
-[Ethernet CRF Master Example](enet_cpsw_tsn_crf.md)

@@ -217,6 +217,7 @@ _EXCLUDE_BY_DEVICE = {
         "components/drivers/dss.md",
         "components/drivers/fvid2.md",
         "components/drivers/gpmc.md",
+        "components/networking/enet_cpsw_avtp_apiguide.md",
         "components/networking/enet_cpsw_tsn_architecture_guide.md",
         "components/networking/enet_cpsw_tsn_developer_guide.md",
         "components/networking/enet_cpsw_tsn_landing_page.md",
@@ -241,7 +242,6 @@ _EXCLUDE_BY_DEVICE = {
         "examples/examples_networking_avb.rst",
         "examples/examples_signal_processing.rst",
         "examples/networking/enet_cpsw_tsn_est_example.md",
-        "examples/networking/enet_cpsw_tsn_gptp.md",
         "examples/signal_processing/calcratio.md",
         "examples/signal_processing/sigchain_biquad_cascade.md",
         "examples/signal_processing/sigchain_biquad_linux_example.md",
@@ -261,7 +261,6 @@ _EXCLUDE_BY_DEVICE = {
         "components/fs/fs.rst",
         "components/kernel/dpl/MmuP_arm_v8.md",
         "components/networking/enet_cpsw_avtp_apiguide.md",
-        "components/networking/enet_cpsw_lldp_apiguide.md",
         "components/optiflash/optiflash.md",
         "components/signal_processing/calcratio.md",
         "components/signal_processing/signal_processing.rst",
@@ -322,6 +321,7 @@ _EXCLUDE_BY_DEVICE = {
         "examples/examples_benchmark.rst",
         "examples/examples_otp.rst",
         "examples/examples_safety_checkers.rst",
+        "examples/networking/enet_cpsw_tsn_est_example.md",
         "getting_started/getting_started_smart_placement.md",
     ],
     "am62lx": [
@@ -333,6 +333,7 @@ _EXCLUDE_BY_DEVICE = {
         "components/drivers/ddr.md",
         "components/drivers/gpmc.md",
         "components/drivers/gtc.md",
+        "components/networking/enet_cpsw_avtp_apiguide.md",
         "components/networking/networking_ethfw.md",
         "components/optiflash/optiflash.md",
         "components/safety_checkers/safety_app.md",
@@ -415,6 +416,14 @@ _EXCLUDE_BY_DEVICE = {
         "components/drivers/fvid2.md",
         "components/drivers/gpmc.md",
         "components/networking/networking_ethfw.md",
+        "examples/networking/enet_cpsw_gptp_lwip.md",
+        "examples/networking/enet_cpsw_tsn_est_example.md",
+        "examples/networking/cpsw_lwip_https.md",
+        "examples/networking/enet_lwip_httpserver.md",
+        "examples/networking/enet_lwip_socket.md",
+        "examples/networking/enet_lwip_tcpclient.md",
+        "examples/networking/enet_lwip_udp_igmp.md",
+        "examples/networking/enet_lwip_udpclient.md",
         "components/safety_checkers/safety_app.md",
         "components/safety_checkers/safety_checkers.md",
         "components/safety_checkers/safety_checkers.rst",
@@ -467,7 +476,6 @@ _EXCLUDE_BY_DEVICE = {
         "components/drivers/adc.md",
         "components/drivers/gtc.md",
         "components/networking/enet_cpsw_avtp_apiguide.md",
-        "components/networking/enet_cpsw_lldp_apiguide.md",
         "components/networking/networking_ethfw.md",
         "components/optiflash/optiflash.md",
         "components/signal_processing/calcratio.md",
@@ -578,8 +586,7 @@ _AM275X_ONLY_PAGES = [
     "examples/drivers/sbl_uart_uniflash.md",
     "examples/networking/enet_cpsw_avb_audio_etherring_demo.md",
     "examples/networking/enet_cpsw_avb_audio_playback.md",
-    "examples/networking/enet_cpsw_cdce_crf_demo.md",
-    "examples/networking/enet_cpsw_tsn_media_clock_recovery.md",
+    "examples/networking/enet_cpsw_crf_master_slave_demo.md",
 ]
 
 _AM62X_ONLY_PAGES = [
@@ -738,8 +745,18 @@ def _filter_toctree_for_device(app, doctree):
             node.parent.remove(node)
 
 
+def _expand_vars_in_code(app, docname, source):
+    """MyST does not substitute {{ VAR_* }} inside code fences; do it up front."""
+    subs = getattr(app.config, 'myst_substitutions', {}) or {}
+    fence = re.compile(r'(^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\2[ \t]*$)', re.S | re.M)
+    var = re.compile(r'\{\{\s*(VAR_\w+)\s*\}\}')
+    expand = lambda m: str(subs.get(m.group(1), m.group(0)))
+    source[0] = fence.sub(lambda b: var.sub(expand, b.group(1)), source[0])
+
+
 def setup(app):
     """Register event handlers."""
+    app.connect('source-read', _expand_vars_in_code)
     # Use doctree-read which fires after parsing but before toctree collection
     app.connect('doctree-read', _filter_toctree_for_device)
     app.connect('html-page-context', _remove_secondary_toc_for_dpl_pages)
@@ -772,7 +789,6 @@ def _remove_secondary_toc_for_dpl_pages(app, pagename, templatename, context, do
         'components/networking/networking_lwip',
         'components/networking/enet_cpsw_tsn_gptp_apiguide',
         'components/networking/enet_lld/enet_lld_top',
-        'examples/networking/enet_cpsw_tsn_gptp',
     }
     if pagename in no_local_toc:
         context['display_toc'] = False

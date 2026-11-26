@@ -113,7 +113,7 @@
      the listener's side.
      Then the `timeSlot` of each packet is calculated using the following formula:
 
-     ```
+     ```text
          timeSlot = (rxts - BaseTime)%CycleTime
      ```
 
@@ -130,7 +130,7 @@ To register the EST application to the initializer of the TSN App for running
 after the gPTP and uniconf, add the following line to the
 *EnetApp_initTsnByCfg* of the tsninit.c
 
-```
+```c
 #ifdef EST_APP_ENABLED
 if (res == 0)
 {
@@ -155,7 +155,7 @@ Then the EST application will be started when the `EnetApp_startTsn` is called.
   parameters from yang to to xml
 
 
-```
+```xml
       <?xml version='1.0' encoding='UTF-8'?>
       <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
         <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
@@ -222,7 +222,7 @@ Then the EST application will be started when the `EnetApp_startTsn` is called.
 
 ## Build Enet TSN EST Example
 
-Refer [Ethernet TSN gPTP Examples](enet_cpsw_tsn_gptp.md) to build the enet_cpsw_tsn_est_example
+Refer [Ethernet TSN gPTP Examples](../examples_networking_gptp.rst) to build the enet_cpsw_tsn_est_example
 
 ## HW Setup
 
@@ -234,25 +234,12 @@ For setup details, refer [EVM Setup](../../getting_started/introduction.md).
 Ethernet cable must be connected and link must be up in order for the example application to continue execution.
 ```
 
-### AM263X-CC
-
-- If using MAC port 1 (default), connect an Ethernet cable to the RJ-45 jack labeled
-  as `J7`.
-- If using MAC port 2, connect an Ethernet cable to the RJ-45 jack labeled as `J4`.
-
-### AM263X-LP
-
-- If using MAC port 1 (default), connect an Ethernet cable to the RJ-45 jack labeled
-  as `J7`.
-- If using MAC port 2, connect an Ethernet cable to the RJ-45 jack labeled as `J8`.
-
-
 ## Running Enet TSN EST example
 
 - HW devices configuration
   Connect two MCUs directly through the MAC port 1.
 
-```
+```text
     [MCU#1 (talker)]<---------------->[MCU#2 (Listener)]
 ```
 
@@ -267,7 +254,7 @@ Ethernet cable must be connected and link must be up in order for the example ap
   After running both devices, the PTP slave device is the one which shows the
   following debug log on UART
 
-```
+```text
 
     IFV:gptp:domainIndex=0, clock_master_sync_receive:the master clock rate to -14648ppb, GMdiff=-24nsec
     IFV:gptp:domainIndex=0, clock_master_sync_receive:the master clock rate to -14666ppb, GMdiff=-30nsec
@@ -281,7 +268,7 @@ Ethernet cable must be connected and link must be up in order for the example ap
   On the GM device, press `l` to start a listener. It will show log on UART terminal
   as follows
 
-```
+```text
 
     TimeSlots of PacketPriority: 0:   [0, 62000]ns,  [124000, 186000]ns,
     TimeSlots of PacketPriority: 2:   [62000, 124000]ns,  [186000, 248000]ns,
@@ -301,7 +288,7 @@ Ethernet cable must be connected and link must be up in order for the example ap
   On the slave device, press `t` to start a talker, It will show log on UART
   terminal as follows
 
-```
+```text
 
     GateMask[7..0]=oCCCCCCo (0x81), start=0 ns, end=61999 ns, dur=62000 ns
     GateMask[7..0]=oCCCCoCC (0x84), start=62000 ns, end=123999 ns, dur=62000 ns
@@ -324,7 +311,7 @@ Ethernet cable must be connected and link must be up in order for the example ap
   Press *d* on the UART terminal of the listener to display number of good/bad packets
   and the percentage of the bad packets. The expected result is as follows
 
-```
+```text
     Presss d
     PacketPriority: 0, nGoodPackets: 10731108, nBadPackets: 88858, percentage of bad packets: 0%
     PacketPriority: 2, nGoodPackets: 15960287, nBadPackets: 131973, percentage of bad packets: 0%

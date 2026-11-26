@@ -15,8 +15,6 @@ Ethernet And Networking
    enet_cpsw_tsn_architecture_guide
    enet_cpsw_tsn_gptp_apiguide
    enet_cpsw_avtp_apiguide
-   enet_cpsw_lldp_apiguide
-   ../../examples/networking/enet_cpsw_tsn_gptp
 
 .. only:: SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62LX
 
@@ -33,10 +31,6 @@ Ethernet And Networking
    **Networking is supported using following two hardware Peripherals:**
 
    - Common Port SWitch (**CPSW**) : CPSW subsystem provides IEEE 802.3 standard Ethernet gigabit speed packet communication for the device and can also be configured as an Ethernet switch. CPSW supports RGMII and RMII Interfaces.
-
-   .. only:: SOC_AM64X or SOC_AM243X
-
-      - Programmable Real-Time Unit and Industrial Communication Subsystem - Gigabit (**PRU-ICSSG**) : PRU-ICSSG is firmware programmable and can take on various personalities like Industrial Communication Protocol Switch (for protocols like EtherCAT, Profinet, EtherNet/IP), Ethernet Switch, Ethernet MAC, Industrial Drives, etc. PRU-ICSSG supports RGMII and MII modes.
 
    .. only:: SOC_AM62PX
 
@@ -61,19 +55,9 @@ Ethernet And Networking
 
    Below is the software components overview highlighting mainly the components used in the Networking software development.
 
-   .. only:: SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM275X
+   .. only:: SOC_AM62DX or SOC_AM275X
 
       .. image:: ../../images/networking/networking_layer_with_mbedtls.png
-         :alt: Figure: Networking Software Components Overview
-
-   .. only:: SOC_AM263X or SOC_AM263PX or SOC_AM273X
-
-      .. image:: ../../images/networking/cpdma_networking_block_diagram.png
-         :alt: Figure: Networking Software Components Overview
-
-   .. only:: SOC_AWR294X
-
-      .. image:: ../../images/networking/netowrking_layer.png
          :alt: Figure: Networking Software Components Overview
 
    Examples and Demos
@@ -122,12 +106,9 @@ Ethernet And Networking
       - :doc:`TSN Developer Guidelines <enet_cpsw_tsn_developer_guide>`
       - :doc:`TSN Userguide <enet_cpsw_tsn_architecture_guide>`
       - :doc:`Ethernet TSN and gPTP Stack - API and Integration Guide <enet_cpsw_tsn_gptp_apiguide>`
-      - `Ethernet TSN gPTP Examples <../../examples/networking/enet_cpsw_tsn_gptp.html>`__
 
       .. only:: SOC_AM62DX or SOC_AM275X
 
          - **AVB Stack** - :doc:`Ethernet CPSW AVTP - API and Integration Guide <enet_cpsw_avtp_apiguide>`
 
-   .. only:: SOC_AM62DX or SOC_AM62AX or SOC_AM275X
 
-      - **LLDP Stack** - :doc:`Ethernet CPSW LLDP - API and Integration Guide <enet_cpsw_lldp_apiguide>`

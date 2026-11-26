@@ -66,7 +66,7 @@ Scatter-gather TX               | Yes                                           
 Scatter-gather RX               | Yes                                              |
 UDMA interrupt pacing           | Yes (realized with timer based interrupt pacing) |
 RTOS                            | FreeRTOS                                         |
-RTOS application                | [Enet Lwip CPSW Example](../../../examples/networking/enet_lwip_cpsw.md) in examples |
+RTOS application                | [Enet LwIP CPSW Example](../../../examples/networking/enet_lwip_cpsw.md) in examples |
 TCP/IP stack                    | LwIP version {{ VAR_LWIP_VERSION }}              |
 Host PC tool version            | iperf v2.0.10                                    |
 Number of Rx packet buffers     | 32                                               |
@@ -164,4 +164,4 @@ where \<bw\> is 25M, 50M, 100M, etc
 
 ## See Also
 [Ethernet And Networking](../networking.rst)
-[Enet Lwip CPSW Example](../../../examples/networking/enet_lwip_cpsw.md)
+[Enet LwIP CPSW Example](../../../examples/networking/enet_lwip_cpsw.md)

@@ -12,8 +12,8 @@ This page lists the software features and protocols supported by the MCU Plus SD
 |L3 switching with LwIP Stack|TCP/IP and UDP protocol integration with LwIP|
 |TSN and AVB support|gPTP and AVTP protocol stack support for Time Synchronization|
 |EST/TAS support|IEEE 802.1Qbv compliant traffic scheduling capabilities|
-|CBS|IEEE 802.1Qav compliant traffic shaping feature supported in Enet-lld driver|
-|IET|IEEE 802.3br compliant frame preemption feature supported in Enet-lld driver|
+|CBS|IEEE 802.1Qav compliant traffic shaping feature supported in Enet LLD driver|
+|IET|IEEE 802.3br compliant frame preemption feature supported in Enet LLD driver|
 |Cut Through|IEEE 802.1DU compliant Packet forwarding without store and delay supported|
 :::
 
@@ -24,8 +24,8 @@ This page lists the software features and protocols supported by the MCU Plus SD
 |L3 switching with LwIP Stack|TCP/IP and UDP protocol integration with LwIP|
 |TSN support|gPTP protocol stack support for Time Synchronization|
 |EST/TAS support|IEEE 802.1Qbv compliant traffic scheduling capabilities|
-|CBS|IEEE 802.1Qav compliant traffic shaping feature supported in Enet-lld driver|
-|IET|IEEE 802.3br compliant frame preemption feature supported in Enet-lld driver|
+|CBS|IEEE 802.1Qav compliant traffic shaping feature supported in Enet LLD driver|
+|IET|IEEE 802.3br compliant frame preemption feature supported in Enet LLD driver|
 |Cut Through|IEEE 802.1DU compliant Packet forwarding without store and delay supported|
 :::
 
@@ -46,7 +46,7 @@ traffic flow within the network using its Address Learning Engine submodule, whi
 - This SDK includes out-of-the-box examples of MAC and PHY Loopback capability. For further details, refer to [Enet CPSW Loopback Example](../../examples/networking/enet_cpsw_loopback_example.md)
 - SDK also includes a 'vanilla' L2 CPSW switch example. For further details, refer to [Enet Layer 2 CPSW SWITCH Example](../../examples/networking/enet_layer2_cpsw_switch.md)
 
-For further driver details and IOCTLs, refer to [Enet-LLD](enet_lld/enet_lld_top.md)
+For further driver details and IOCTLs, refer to [Enet LLD](enet_lld/enet_lld_top.md)
 
 ## Layer 3 switching with LwIP Stack
 
@@ -61,7 +61,7 @@ The SDK provides a set of default parameters (such as LwIP pbuf memory pool size
 | Example | Reference |
 |---------|-----------|
 | TCP server | [Enet Lwip TCP Server Example on CPSW](../../examples/networking/enet_lwip_tcpserver.md) |
-| Iperf testing | [Enet Lwip CPSW Example](../../examples/networking/enet_lwip_cpsw.md) |
+| Iperf testing | [Enet LwIP CPSW Example](../../examples/networking/enet_lwip_cpsw.md) |
 :::
 :::{only} SOC_AM62LX or SOC_AM62DX or SOC_AM62X
 | Example | Reference |
@@ -71,7 +71,7 @@ The SDK provides a set of default parameters (such as LwIP pbuf memory pool size
 | UDP Client | [Enet Lwip UDP Client Example](../../examples/networking/enet_lwip_udpclient.md) |
 | UDP IGMP | [Enet Lwip UDP IGMP Server Example](../../examples/networking/enet_lwip_udp_igmp.md) |
 | Lwip Sockets | [Enet Lwip Socket Example](../../examples/networking/enet_lwip_socket.md) |
-| Iperf testing | [Enet Lwip CPSW Example](../../examples/networking/enet_lwip_cpsw.md) |
+| Iperf testing | [Enet LwIP CPSW Example](../../examples/networking/enet_lwip_cpsw.md) |
 | HTTPS Server | [CPSW Lwip HTTPS Server Example](../../examples/networking/cpsw_lwip_https.md) |
 :::
 
@@ -101,13 +101,12 @@ SDK provides **general Precision Time Protocol(gPTP)** or **IEEE 802.1AS** stack
 The SDK gives full fledged gPTP example in
 
 :::{only} SOC_AM62DX
-<table>
-<tr><th>gPTP variant</th><th>Reference</th></tr>
-<tr><td>Master mode</td><td>[Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](../../examples/networking/enet_cpsw_tsn_gptp_tt.md)</td></tr>
-<tr><td>Slave mode</td><td>[Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](../../examples/networking/enet_cpsw_tsn_gptp_tr.md)</td></tr>
-<tr><td>Bridge mode</td><td>[Ethernet TSN CPSW gPTP Bridge Example](../../examples/networking/enet_cpsw_tsn_gptp_bridge.md)</td></tr>
-<tr><td>Parallel to LwIP stack</td><td>[Ethernet TSN gPTP on CPSW along with LwIP stack](../../examples/networking/enet_cpsw_gptp_lwip.md)</td></tr>
-</table>
+| gPTP variant | Reference |
+|--------------|-----------|
+| Master mode | [Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](../../examples/networking/enet_cpsw_tsn_gptp_tt.md) |
+| Slave mode | [Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](../../examples/networking/enet_cpsw_tsn_gptp_tr.md) |
+| Bridge mode | [Ethernet TSN CPSW gPTP Bridge Example](../../examples/networking/enet_cpsw_tsn_gptp_bridge.md) |
+| Parallel to LwIP stack | [Ethernet TSN gPTP on CPSW along with LwIP stack](../../examples/networking/enet_cpsw_gptp_lwip.md) |
 :::
 
 :::{only} not SOC_AM62DX

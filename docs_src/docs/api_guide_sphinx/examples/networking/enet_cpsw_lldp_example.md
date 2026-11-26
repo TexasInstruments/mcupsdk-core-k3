@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Ethernet LLDP Example
 
 ## Introduction
@@ -15,49 +19,6 @@ Yang based configuration is also supported. Currently File System is not support
 
 ## Supported Combinations
 
-::::{only} SOC_AM64X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/lldp_cpsw_app
-
-::::
-
-::::{only} SOC_AM243X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/lldp_cpsw_app
-
-::::
-
-::::{only} SOC_AM263X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/lldp_cpsw_app
-
-::::
-
-::::{only} SOC_AM273X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/tsn/lldp_cpsw_app
-
-::::
 
 ::::{only} SOC_AM62DX
 
@@ -75,7 +36,7 @@ Yang based configuration is also supported. Currently File System is not support
 - Cat6 ethernet cable
 - PC with Linux Ubuntu OS with wireshark, docker installed
 - The LLDP opensource `https://github.com/lldpd/lldpd` can be installed follow the guideline. But a quick start can be using docker:
-```
+```bash
 docker run --rm --net=host --uts=host \
            -v /etc/os-release:/etc/os-release \
            --cap-add=NET_RAW --cap-add=NET_ADMIN \
@@ -85,11 +46,11 @@ docker run --rm --net=host --uts=host \
 
 ## Build the example
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) to build the lldp example.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) to build the lldp example.
 
 ## HW Setup
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) for HW Setup.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) for HW Setup.
 
 ## Create a network between EVM and host PC
 EVM and PC has to be connected directly as shown below using CAT6 or CAT5 cable
@@ -104,7 +65,7 @@ PORT1 instead of PORT0 on EVM can be used as well.
 ## Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 Refer to the LLDP API guide for how to configure LLDP parameters.
@@ -113,7 +74,7 @@ Refer to the LLDP API guide for how to configure LLDP parameters.
 
 ### Verification #1 LLDPDU Tx interval and LLDPDU content (per one dest-mac-address)
 With default setting
-```
+```c
 {IEEE802_DOT1AB_LLDP_MESSAGE_TX_INTERVAL, 30, sizeof(uint32_t), YDBI_CONFIG},
 ```
 
@@ -133,7 +94,7 @@ LLDPDU Content
 
 ### Verification #2 Fast TX in case of new neighbor exist (per one dest-mac-address)
 On Linux PC, start opensource LLDP application by:
-```
+```bash
 docker run --rm --net=host --uts=host \
            -v /etc/os-release:/etc/os-release \
            --cap-add=NET_RAW --cap-add=NET_ADMIN \
@@ -142,7 +103,7 @@ docker run --rm --net=host --uts=host \
 ```
 
 With default setting
-```
+```c
 {IEEE802_DOT1AB_LLDP_MESSAGE_FAST_TX, 1, sizeof(uint32_t), YDBI_CONFIG},
 {IEEE802_DOT1AB_LLDP_TX_FAST_INIT, 2, sizeof(uint32_t), YDBI_CONFIG},
 ```
@@ -161,7 +122,7 @@ After receive next LLDPDU from Linux PC, no more fast tx flow happened on DUT si
 Continue 2nd verification, then turn OFF LLDPDU by `Ctrl + C` in Linux PC docker command. Verify DUT can detect and delete correct neighbor info include Port and Chassis ID.
 
 DUT log
-```
+```text
 INF:lldp:collect_ttl_info: Recv SHUTDOWN LLDPDU TTL=[0]
 INF:lldp:tilld0: Process shutdown for existed neighbor:
 INF:lldp:chassis id: bc-5f-f4-73-e5-5a
@@ -172,12 +133,12 @@ User can rerun 2nd verification and confirm Fast TX flow happen again.
 
 ### Verification #4 Detected Neighbor info change (per one dest-mac-address)
 On Linux PC side, change port description of corresponding port which is connect to DUT. In this example, enp3s0 is used.
-```
+```bash
 docker exec lldpd lldpcli configure port enp3s0 lldp portdescription xxxxxxx
 ```
 
 DUT log
-```
+```text
 INF:lldp:is_remote_system_data_change: Detected port desc changed
 INF:lldp:tilld0: Got updated for neighbor [TTL=120]:
 INF:lldp:chassis id: bc-5f-f4-73-e5-5a
@@ -188,7 +149,7 @@ INF:lldp:update_remote_system_data: changed port_desc [enp3s0-> xxxxxxx]
 ### Verification #5 Multiple Destination MAC addresses
 Configure 3 message-tx-interval values differently each other, like below:
 
-```
+```c
 {
 .destMac = {0x01, 0x80, 0xc2, 0x00, 0x00, 0x0e},
 .cfgKeyValInt =

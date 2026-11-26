@@ -185,7 +185,7 @@ AVB (via the AVTP transport defined in IEEE 1722-2016) carries synchronized audi
 ```
 
 :::{only} SOC_AM62DX or SOC_AM275X
-A **Talker** timestamps every outgoing AVTPDU with the current gPTP time and transmits it on a configured stream ID, VLAN, and multicast address. A **Listener** joins that stream, unpacks the AVTPDU, and delivers samples (or, for AES3, reassembled frames) to the application. Bandwidth for each stream is reserved in hardware by the **Credit-Based Shaper (CBS, IEEE 802.1Qav)** — every stream's traffic class gets an idle-slope (bytes/sec) budget, so AVB traffic is smoothed to its reserved rate instead of bursting and starving other classes. See [CBS Configuration](#configuring-cbs-8021qav-credit-based-shaper) below for how this idle-slope is set.
+A **Talker** timestamps every outgoing AVTPDU with the current gPTP time and transmits it on a configured stream ID, VLAN, and multicast address. A **Listener** joins that stream, unpacks the AVTPDU, and delivers samples (or, for AES3, reassembled frames) to the application. Bandwidth for each stream is reserved in hardware by the **Credit-Based Shaper (CBS, IEEE 802.1Qav)** — every stream's traffic class gets an idle-slope (bytes/sec) budget, so AVB traffic is smoothed to its reserved rate instead of bursting and starving other classes. See [CBS Configuration](#configuring-cbs-802-1qav-credit-based-shaper) below for how this idle-slope is set.
 :::
 
 ```{eval-rst}

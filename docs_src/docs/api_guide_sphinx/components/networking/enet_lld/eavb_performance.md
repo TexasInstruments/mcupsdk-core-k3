@@ -51,7 +51,4 @@ The Built in CRF Slave Functionality of the DP83TG721 is not used.
 |------------------------------------|-----------------|
 | Maximum Absolute Phase Difference  | 200ns`*`        |
 
-
-For More details, refer to [Ethernet AVB Multistream Media Clock Recovery](../../../examples/networking/enet_cpsw_tsn_media_clock_recovery.md)
-
-## See Also
+For More details, refer to [Ethernet CRF Master and Slave Demo](../../../examples/networking/enet_cpsw_crf_master_slave_demo.md)

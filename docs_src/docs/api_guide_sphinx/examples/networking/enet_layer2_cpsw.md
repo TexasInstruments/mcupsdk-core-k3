@@ -1,6 +1,5 @@
 # Enet Layer 2 CPSW Example 
 
-
 ## Introduction
 
 ::::{only} SOC_AM62DX
@@ -11,7 +10,7 @@ This example supports the AM62D-EVM-PROC180E2. To test with the AM62D-EVM-PROC18
 
 The layer 2 cpsw example is dedicated to demonstrate usage of Enet CPSW3G peripheral operation.
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM62X or SOC_AM275X
+::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM275X
 
 On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW HW mechanism
 
@@ -20,137 +19,60 @@ On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW HW mech
 This example also demonstrates Rx Scatter-Gather. Due to the Limitation with LC-DMA, We need to prelink the buffers before submitting to the DMA to exercise scatter-gather.
 ::::
 
-::::{only} SOC_AM263X or SOC_AM263PX
-
-On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW as HW mechanism
-  - CPSW is a standard ethernet switch + port HW
-  - It uses ethernet driver underneath with LwIP TCP/IP networking stack
-
-:::::{only} SOC_AM263X
-  - The appication as of now works with Port 1 only.
-:::::
-
-:::::{only} SOC_AM263PX
-  - The appication as of now works with Port 2 only.
-:::::
-
-This example also demonstrates Rx Scatter-Gather, the buffer size on Rx is kept to 512 bytes. Send packets greater than 512 bytes to exercise scatter-gather on Rx.
-::::
 
 This example does the following:
 
 ::::{only} SOC_AM62DX or SOC_AM62PX
 - Target-side application running on a Cortex R5F core.
-	- Target-side application running on a Cortex R5F core.
 ::::
 
 ::::{only} SOC_AM62X
 - Target-side application running on a Cortex A53 core.
-	- Target-side application running on a Cortex A53 core.
 ::::
-	- Application receives the packet, copies the payload into a new packet which is then sent back.
-	- The application has a menu to enable/disable features, such as getting MAC address and stats. This menu along with application logs is implemented via UART.
+  - Application receives the packet, copies the payload into a new packet which is then sent back.
+  - The application has a menu to enable/disable features, such as getting MAC address and stats. This menu along with application logs is implemented via UART.
 - Host-side functionality
-	- Software applications like Colasoft Pkt Builder or packETH tool could be used to generate and send packets, Wireshark can be used to receive and verify packet contents
+  - Software applications like Colasoft Pkt Builder or packETH tool could be used to generate and send packets, Wireshark can be used to receive and verify packet contents
 
 - The data path enabled in this example is as follows:
-	- Host side (PC) application sends a packet to MAC port.
-	- Target side application receives the packet, updates the MAC addresses in the Layer-2 header and sends the packet back.
-	- Application like Wireshark (PC) receives the packet and can be seen in the capture window.
-
-::::{only} SOC_AM64X
-
-```{attention}
-AM64xSK CPSW3G RGMII1 RX pins use IOset2 pinmux combination. In the system configuration file, use the default values for the RX signals of RGMII1 module and do not change the pins option.
-```
-
-::::
+  - Host side (PC) application sends a packet to MAC port.
+  - Target side application receives the packet, updates the MAC addresses in the Layer-2 header and sends the packet back.
+  - Application like Wireshark (PC) receives the packet and can be seen in the capture window.
 
 ## Supported Combinations
 
-::::{only} SOC_AM64X
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_SK_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0
-
+::::{only} SOC_AM62X
+| Parameter | Value |
+|---|---|
+| CPU + OS | a53ss0-0_freertos |
+| Toolchain | gcc-arch64 |
+| Boards | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0 |
 ::::
 
- ::::{only} SOC_AM62X
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | a53ss0-0_freertos
- Toolchain      | gcc-arch64
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
-Example folder  | source/networking/enet/core/examples/enet_layer2_cpsw/V0
-::::
-
-::::{only} SOC_AM243X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0
-
-::::
-
-::::{only} SOC_AM263X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V1
-
-::::
-
-::::{only} SOC_AM263PX
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos, r5fss0-1_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V1
-
-::::
 
 ::::{only} SOC_AM62DX
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | mcu-r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0
+| Parameter | Value |
+|---|---|
+| CPU + OS | mcu-r5fss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0 |
 
 ::::
 
 ::::{only} SOC_AM275X
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0
+| Parameter | Value |
+|---|---|
+| CPU + OS | r5fss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Boards | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/enet_layer2_cpsw/V0 |
 
 ::::
-
-## Steps to Run the Example
-
-## Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using
-  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 
 ## HW Setup
 
@@ -172,76 +94,29 @@ Make sure you have setup the EVM with cable connections as shown in [EVM Setup](
 ```
 ::::
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX
-```{note}
-Make sure you have setup the EVM with cable connections. In addition do below steps.
-```
-::::
-
-::::{only} SOC_AM64X
-
-### AM64X-EVM
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-  \imageStyle{am64x_evm_lwip_example_00.png,width:30%}
-  \image html am64x_evm_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-### AM64X-SK
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the CPSW RGMII 1 port in AM64X-SK from host PC as shown below
-
-  \imageStyle{am64x_sk_cpsw_example_00.png,width:40%}
-  \image html am64x_sk_cpsw_example_00.png Ethernet cable for CPSW based ethernet
-
-::::
 
 ::::{only} SOC_AM62X
-### AM62X-SK
 
-#### For CPSW based example
 
-- Connect a ethernet cable to the EVM from host PC as shown below
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
 ![Ethernet cable for CPSW based ethernet](../../images/networking/am62x_sk_cpsw_example.jpg)
 
 ::::
 
-::::{only} SOC_AM243X
+## Steps to Run the Example
 
-### AM243X-EVM
+### Build the example
 
-#### For CPSW based example
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using
+  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-  \imageStyle{am64x_evm_lwip_example_00.png,width:30%}
-  \image html am64x_evm_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-### AM243X-LP
-
-```{note}
-AM243X-LP has two ethernet Ports which can be configured as both CPSW/ICSS ports.
-```
-
-#### For CPSW based examples
-
-- Connect a ethernet cable to the AM243X-LP from host PC as shown below
-
-  \imageStyle{am243x_lp_lwip_example_00.png,width:30%}
-  \image html am243x_lp_lwip_example_00.png Ethernet cable for CPSW based ethernet
-
-::::
-
-
-## Run the example
+### Run the example
 
 ```{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 ```
 
 - Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
@@ -249,17 +124,15 @@ If you need to reload and run again, a CPU power-cycle is MUST
 - We can start sending unicast packets from Colasoft Pkt Builder or packETH tool.
   - In the Colasoft Pkt Builder, click on Add icon , select any layer2 Packet and click ok.
   - Edit the source and destination address in the decode editor.
-  - Click on send icon and select the ethernet adapater.
-  - Click start, packets will be send to the target.
+  - Click on send icon and select the ethernet adapter.
+  - Click start, packets will be sent to the target.
 - Capture the packets in Wireshark.
 
 ![Colasoft Pkt Builder to generate and send packets.](../../images/examples/layer2_cpsw_example_packet_builder.png)
 
-
 ## Sample output for Multiport example
 
-```
-
+```text
 ==========================
      Layer 2 CPSW Test
 ==========================

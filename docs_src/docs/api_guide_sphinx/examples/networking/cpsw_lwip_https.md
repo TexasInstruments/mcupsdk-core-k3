@@ -17,7 +17,7 @@ This example demonstates how to run a HTTPS server on LwIP networking stack usin
 
 The mbedTLS public project being used here (tag 2.13.1) can be found here: https://github.com/Mbed-TLS/mbedtls/tree/mbedtls-2.13.1
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX or SOC_AM62X
+::::{only} SOC_AM62DX or SOC_AM62X
 
 On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW
   - This is a standard ethernet switch + port HW
@@ -25,13 +25,6 @@ On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW
 
 ::::
 
-::::{only} SOC_AM273X or SOC_AWR294X or SOC_AM263X or SOC_AM263PX
-
-On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW as HW mechanism
-  - CPSW is a standard ethernet switch + port HW
-  - It uses ethernet driver underneath with LwIP TCP/IP networking stack
-
-::::
 
 The example does the following:
 - Initializes the ethernet driver for the underlying HW
@@ -47,16 +40,6 @@ The example does the following:
 In this implementation of HTTPS server, we have used PBUF_RAM to allocate pbufs instead of PBUF_POOLS. This is subject to change in the future releases. The lwip-stack/src/apps/altcp_tls/altcp_tls_mbedtls.c file has also been moved out to the example for the aforementioned reason.
 ```
 
-::::{only} SOC_AM243X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_freertos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/cpsw_lwip_https
-
-::::
 
 ::::{only} SOC_AM62DX
 
@@ -108,7 +91,7 @@ Example folder | source/networking/enet/core/examples/lwip/cpsw_lwip_https
     <th>Remarks/Default Setting
 </tr>
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62X
+::::{only} SOC_AM62X
 <tr>
     <td>Mdio Manual Mode Enable
     <td>TI Networking / Enet (CPSW)
@@ -117,7 +100,7 @@ Example folder | source/networking/enet/core/examples/lwip/cpsw_lwip_https
 </tr>
 ::::
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX or SOC_AM62DX or SOC_AM62X
+::::{only} SOC_AM62DX or SOC_AM62X
 <tr>
     <td>Disable Mac Port1, Disable Mac Port2
     <td>TI Networking / Enet (CPSW) / MAC Port Config
@@ -144,7 +127,7 @@ Example folder | source/networking/enet/core/examples/lwip/cpsw_lwip_https
     <td>Number of Rx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Rx packets required for DMA channel
-    <td>Default is 40.  It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. For LwIP stack, Rx packet buffer memory is completely mananged with application sysCfg as we are using Rx custom Pbuf in LwIP.
+    <td>Default is 40.  It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. For LwIP stack, Rx packet buffer memory is completely managed with application sysCfg as we are using Rx custom Pbuf in LwIP.
 </tr>
 </table>
 
@@ -165,52 +148,52 @@ First we generate the certificates and then convert it to DER format, which is f
 ### Certificate Authority
 
 - Generate unencrypted 2048-bits RSA private key for the certificate authority (CA).
-```
+```bash
 $ openssl genrsa -out ca-prk.pem 2048
 ```
 
 - Generate certificate signing request (CSR) for the CA
-```
+```bash
 $ openssl req -new -sha256 -key ca-prk.pem -out ca-csr.pem -subj "/C={country}/ST={state}/L={locality}/O={organization} CA"
 ```
 
 - Self-sign the CSR and to generate a certificate for the CA
-```
+```bash
 $ openssl x509 -req -signkey ca-prk.pem -in ca-csr.pem -out ca-cer.pem -days 3650
 ```
 
 ### Server Certificates
 
 - Generate unencrypted 2048-bits RSA private key for the server (CA)
-```
+```bash
 $ openssl genrsa -out server-prk.pem 2048
 ```
 
 - Generate CSR for the server
-```
+```bash
 $ openssl req -new -sha256 -key server-prk.pem -out server-csr.pem -subj "/C={country}/ST={state}/L={locality}/O={organization}/CN={common name, ex. 127.0.0.1}"
 ```
 
 ### Certificate Authority (Self signing)
 
 - View the server CSR and verify its content:
-```
+```bash
 $ openssl req -in server-csr.pem -noout -text
 ```
 
 - Sign the server CSR
-```
+```bash
 $ openssl x509 -req -sha256 -in server-csr.pem -CA ca-cer.pem -CAkey ca-prk.pem -CAcreateserial -out server-cer.pem -days 365
 ```
 
 - Follow the steps below to convert certificates from PEM to DER format
-```
+```bash
 $ openssl x509 -outform der -in ca-cer.pem -out certificate.der
 $ openssl rsa -outform der -in ca-prk.pem -out keys.der
 ```
 
 - Convert .pem and .key files to byte array. This will produce a header file with the byte array of certificate/key and the size of the array
-```
+```bash
 $ xxd -i keys.der keys.h
 $ xxd -i certificate.der certificate.h
 ```
@@ -243,7 +226,7 @@ In this implementation of HTTPS server, we have not enabled the file system supp
 Make sure you have setup the EVM with cable connections. In addition do below steps.
 ```
 
-::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM243X
+::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X
 For EVM setup details refer the device-specific EVM Setup guide.
 ::::
 
@@ -258,11 +241,11 @@ to a network which has a DHCP server running.
 
 ![Local network between PC and EVM](../../images/examples/lwip_example_01.png)
 
-- To check the router connection with host PC, recommend to disconnect all other networking conenctions
+- To check the router connection with host PC, recommend to disconnect all other networking connections
   on the PC, sometimes you may need to disable firewall SW, and make sure the router is able
-  to assign a IP address to your host PC
+  to assign an IP address to your host PC
 
-- After we run the example on the EVM (next step), the EVM will similarly be assigned a IP address, and then host
+- After we run the example on the EVM (next step), the EVM will similarly be assigned an IP address, and then host
   can communicate with the EVM using the assigned IP address.
 
 - To enable static IP, set the static IP in the ipAddr variable in the App_setupNetif() before passing it as arguement
@@ -271,7 +254,7 @@ to a network which has a DHCP server running.
 ## Run the example
 
 ```{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 ```
 
 ::::{only} SOC_AM62X or SOC_AM62DX or SOC_AM62PX or SOC_AM275X
@@ -285,7 +268,7 @@ If you need to reload and run again, a CPU power-cycle is MUST
 
 ## Sample output for CPSW example
 
-```
+```text
 
 ==========================
        CPSW HTTPS TCP
@@ -327,8 +310,8 @@ Network is UP ...
 1. Run example on EVM
 
 2. Try to reach the EVM using ping as shown below, using a command shell on the host PC
-    ```
-    $ping 192.168.1.2
+    ```bash
+    ping 192.168.1.2
     ```
     "192.168.1.2" should be replaced with IP of EVM.
 
@@ -348,7 +331,7 @@ Network is UP ...
 
    - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
    - Uncomment below line
-        ```
+        ```c
         #define ENET_MAC_ADDR_HACK (TRUE)
         ```
    - Rebuild the libraries and examples (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
@@ -357,7 +340,7 @@ Network is UP ...
 - If you see a valid, non-zero MAC address and continuosly getting "Waiting for network UP..." prints in UART terminal
    - Make sure you see `Enet IF UP Event.` message, if not check the ethernet cable
    - Check the local network and check if the DHCP server is indeed running as expected
-   - When using a home broadband/wifi router, its possible to check the clients connected to the DHCP server via a web
+   - When using a home broadband/wifi router, it's possible to check the clients connected to the DHCP server via a web
      browser. Check your router user manual for more details.
 
 - If you see "address cannot be reached" message in the client browser,
@@ -368,6 +351,6 @@ Network is UP ...
    - Make sure the certificate is valid and the hex dump is loaded correctly for certificate and key in server_certificates.h files
 
 ## See Also
-::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM243X
+::::{only} SOC_AM62DX or SOC_AM62X
 [Networking Components](../../components/networking/networking.rst)
 ::::

@@ -138,7 +138,7 @@ User will see the error in sysconfig gui tool when the old example.syscfg file i
 ### Change-1 Solution
 
 #### Option 1:
-If it is possible to create an example.syscfg as per user configurations, please generate a new example.syscfg from any SDK example and change the configration as per your need. This is the safest option.
+If it is possible to create an example.syscfg as per user configurations, please generate a new example.syscfg from any SDK example and change the configuration as per your need. This is the safest option.
 
 #### Option 2:
 Sometimes, it is not easy to get a new example.syscfg that matches the older example.syscfg. In those case, please follow the below steps

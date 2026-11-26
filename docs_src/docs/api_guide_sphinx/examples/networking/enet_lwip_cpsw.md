@@ -1,4 +1,4 @@
-# Enet Lwip CPSW Example
+# Enet LwIP CPSW Example
 
 ## Introduction
 
@@ -105,7 +105,6 @@ The example does the following:
 
 ::::
 
-
 ## Configuring Syscfg
 
 - Following Syscfg options allow flexibility to configure memory foot print based on required use case like: Number of DMA descriptors and buffering.
@@ -121,22 +120,12 @@ The example does the following:
 </tr>
 
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM62DX or SOC_AM62X or SOC_AM275X
+::::{only} SOC_AM62DX or SOC_AM62X or SOC_AM275X
    <tr>
        <td>Disable Mac Port1, Disable Mac Port2
        <td>TI Networking / Enet (CPSW) / MAC Port Config
        <td>Select which port to disable.
-       <td>Default is Port1 enabled.\n If both Port1 and Port 2 are enabled, any port can be used and  if operating in switch mode, it enables traffic switching between the two ports.
-   </tr>
-::::
-
-
-::::{only} SOC_AM263PX
-   <tr>
-       <td>Disable Mac Port1, Disable Mac Port2
-       <td>TI Networking / Enet (CPSW) / MAC Port Config
-       <td>Select which port to disable.
-       <td>Default is Port2 enabled.
+       <td>Default is Port1 enabled.<br>If both Port1 and Port 2 are enabled, any port can be used and  if operating in switch mode, it enables traffic switching between the two ports.
    </tr>
 ::::
 
@@ -145,28 +134,28 @@ The example does the following:
     <td>Enable Packet Pool Allocation
     <td>TI Networking / Enet (CPSW) / Packet Pool Config
     <td>Flag to enable packet buffer memory allocation from enet utils library. In case the application allots packet memory via other mechanism, this should be disabled to avoid utils memory wastage.
-    <td>Default is true.\n If enabled, pkt pool size depends on 'Large Pool Packet Size', 'Large Pool Packet Count', 'Medium Pool Packet Size', 'Medium Pool Packet Count', 'Small Pool Packet Size' and 'Small Pool Packet Count'. EnetMem_allocEthPkt API uses this memory to allocate the DMA Ethernet packet.
+    <td>Default is true.<br>If enabled, pkt pool size depends on 'Large Pool Packet Size', 'Large Pool Packet Count', 'Medium Pool Packet Size', 'Medium Pool Packet Count', 'Small Pool Packet Size' and 'Small Pool Packet Count'. EnetMem_allocEthPkt API uses this memory to allocate the DMA Ethernet packet.
 </tr>
 
 <tr>
     <td>Only Enable Packet Info Allocation
     <td>TI Networking / Enet (CPSW) / Packet Pool Config
     <td>Flag to enable packet buffer memory allocation from enet utils library. In case the application allots packet via other mechanism, this should be disabled to avoid utils memory wastage.
-    <td>Default is true.\n If enabled, "PktInfoMem Only Count" determines the number of additional DMA Packet Info structures allocated. EnetMem_allocEthPktInfoMem uses this memory to allocate empty DMA Packet Info structures.
+    <td>Default is true.<br>If enabled, "PktInfoMem Only Count" determines the number of additional DMA Packet Info structures allocated. EnetMem_allocEthPktInfoMem uses this memory to allocate empty DMA Packet Info structures.
 </tr>
 
 <tr>
     <td>Number of Tx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Tx packets required for DMA channel
-    <td>Default is 16.\n For LwIP stack, the Tx packet buffer memory is internally allocated in lwippools.h. Only the DMA Pkt Info structures are allocated via SysCfg, so this number should match the "PktInfoMem Only Count" described in the above item.\n To increase the Tx packet count, user needs to update the number correspondingly at "PktInfoMem Only Count" and lwippools.h and build the libs.
+    <td>Default is 16.<br>For LwIP stack, the Tx packet buffer memory is internally allocated in lwippools.h. Only the DMA Pkt Info structures are allocated via SysCfg, so this number should match the "PktInfoMem Only Count" described in the above item.<br>To increase the Tx packet count, user needs to update the number correspondingly at "PktInfoMem Only Count" and lwippools.h and build the libs.
 </tr>
 
 <tr>
     <td>Number of Rx Packet
     <td>TI Networking / Enet (CPSW) / DMA channel config
     <td>No of Rx packets required for DMA channel
-    <td>Default is 32.\n It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely managed with application SysCfg, this is done by using Rx custom Pbuf in LwIP.
+    <td>Default is 32.<br>It contributes to the size of Pkt Mem Pool, DMA ring buffer and accessories size. Rx packet buffer memory is completely managed with application SysCfg, this is done by using Rx custom Pbuf in LwIP.
 </tr>
 
 <tr>
@@ -206,26 +195,6 @@ The example does the following:
 | -l | Length [Ex: -l 1046 1046bytes] |
 | -V | Used when IPv6 address is used instead of IPv4 |
 
-
-
-## Steps to Run the Example
-
-## To Configure Static IP
-Modify code in file `lwipcfg.h` file as below to set USE_DHCP and -USE_AUTOIP as '0'
-```
-/* uncomment the next two lines for Static IP */
--//#define USE_DHCP     0
--//#define USE_AUTOIP  0
-+#define USE_DHCP     0
-+#define USE_AUTOIP  0
-```
-## Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using
-  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
-
 ## HW Setup
 
 :::{admonition} Note
@@ -247,41 +216,36 @@ Make sure you have setup the EVM with cable connections. In addition do below st
 [EVM Setup](../../getting_started/am275x_evm_setup.md)
 ::::
 
+::::{only} SOC_AM62PX
 Since the example runs on wkup R5, we cannot use CCS loading. Use example flashing methods from device-specific EVM Setup guide.
+::::
 :::
 
 
 ::::{only} SOC_AM62PX
-   **AM62PX-SK**
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
-   **For CPSW based example**
+```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
+:align: center
 
-   - Connect a ethernet cable to the EVM from host PC as shown below
 
-   ```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
 
 
 ::::{only} SOC_AM62X
-   **AM62X-SK**
+- Connect an Ethernet cable to the EVM from host PC as shown below
 
-   **For CPSW based example**
+```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
+:align: center
 
-   - Connect a ethernet cable to the EVM from host PC as shown below
 
-   ```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
 
-
-## Create a network between EVM and host PC
+### Create a network between EVM and host PC
 
 - The EVM will get an IP address using DHCP, so make sure to connect the other end of the cable
 to a network which has a DHCP server running.
@@ -292,81 +256,92 @@ to a network which has a DHCP server running.
 
 
 ```{figure} ../../images/examples/lwip_example_01.png
-   :align: center
+:align: center
 
-   **Local network between PC and EVM**
-   ```
-- To check the router connection with host PC, recommend to disconnect all other networking conenctions
+
+**Local network between PC and EVM**
+```
+
+- To check the router connection with host PC, recommend to disconnect all other networking connections
   on the PC, sometimes you may need to disable firewall SW, and make sure the router is able
-  to assign a IP address to your host PC
+  to assign an IP address to your host PC
 
-- After we run the example on the EVM (next step), the EVM will similarly be assigned a IP address, and then host
+- After we run the example on the EVM (next step), the EVM will similarly be assigned an IP address, and then host
   can communicate with the EVM using the assigned IP address.
 
-## Run the example
+## Steps to Run the Example
+
+### To Configure Static IP
+Modify code in file `lwipcfg.h` file as below to set USE_DHCP and -USE_AUTOIP as '0'
+```text
+/* uncomment the next two lines for Static IP */
+-//#define USE_DHCP     0
+-//#define USE_AUTOIP  0
++#define USE_DHCP     0
++#define USE_AUTOIP  0
+```
+
+### Build the example
+
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using
+  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+
+### Run the example
 
 ::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X
-   :::{admonition} Attention
-   If you need to reload and run again, a CPU power-cycle is MUST
-   :::
 
-   - Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
-   - You will see logs in the UART terminal as shown in the next section.
-   - Note the IP address seen in the log, this is what we will use to communicate with the EVM.
+- Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
 ::::
-
-
 ::::{only} SOC_AM62LX
-   :::{admonition} Attention
-   If you need to reload and run again, a CPU power-cycle is MUST
-   :::
-
-
-   - **When using CCS projects to build**, import the CCS project for the required combination
-     and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-   - **When using makefiles to build**, note the required combination and build using
-     make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
    - To Load and Run an example (see `DFU_LOAD_CCS_DEBUG`)
-   - You will see logs in the UART terminal as shown in the next section.
-   - Note the IP address seen in the log, this is what we will use to communicate with the EVM.
 ::::
 
-## Sample output for CPSW example
+:::{admonition} Attention
+If you need to reload and run again, a CPU power-cycle is required
+:::
 
-::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X
-   ```
-   ==========================
-         ENET LWIP App
-   ==========================
-   Enabling clocks! EnetPhy_bindDriver: EnetPhy_bindDriver: PHY 0 is alive PHY 3 is alive Starting lwIP, local interface IP is dhcp-enabled Host MAC address: ac:1f:0f:84:0c:33 [LWIPIF_LWIP] Enet has been started successfully [LWIPIF_LWIP] NETIF INIT SUCCESS status_callback==UP, local interface IP is 0.0.0.0 UDP server listening on port 5001 Cpsw_handleLinkUp: Cpsw_handleLinkUp: MAC Port 1: link up MAC Port 2: link up link_callback==UP status_callback==UP, local interface IP is 192.168.0.175 5. 41s : CPU load =   1.95 %
-   ```
-::::
 
+- **When using CCS projects to build**, import the CCS project for the required combination and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- **When using makefiles to build**, note the required combination and build using make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+- To Load and Run an example (see `DFU_LOAD_CCS_DEBUG`)
+- You will see logs in the UART terminal as shown in the next section.
+- Note the IP address seen in the log, this is what we will use to communicate with the EVM.
 
 ## Communicate with the EVM using ethernet
 
 - Firstly you can try to reach the EVM using ping as shown below, using a command shell on the host PC
 
-        > ping 192.168.1.100
+```bash
+ping 192.168.1.100
+```
 
 - Next you can run `iperf` tests as shown below. Below steps have been tried with a Linux Ubuntu 18.04 host PC running bash shell
 
  - Install `iperf` if not installed by doing below
 
-        > sudo apt install iperf
+```bash
+sudo apt install iperf
+```
 
  - Invoke iperf to test TCP bi-directional RX+TX connection as shown below
-        > iperf -c 192.168.1.100 -i 5 -t 20 -d
-    
-## Measuring the throughput using Iperf:
+```bash
+iperf -c 192.168.1.100 -i 5 -t 20 -d
+```
+
+## Measuring the throughput using iperf
 
 - Once we get the ip after running the example, we can use following iperf command on windows to get the throughput.
-	- iperf.exe -c 192.168.1.200 -r
+
+```bash
+iperf -c 192.168.1.200 -r
+```
 
 ## Sample output for iperf command
 
-```
-DUT side:
+### DUT Logs
+```text
 ==========================
       ENET LWIP App
 ==========================
@@ -396,11 +371,9 @@ IPERF report: type=0, remote: 192.168.0.107:33748, total bytes: 116785176, durat
 30. 41s : CPU load =  56.59 %
 IPERF report: type=1, remote: 192.168.0.107:5001, total bytes: 116040824, duration in ms: 10000, kbits/s: 92832
                             35. 41s : CPU load =   8.91 %
-
-
-PC Side:
-
-..\iperf-2.0.9-win64>iperf.exe -c 192.168.1.175 -r
+```
+### PC Logs
+```text
 ------------------------------------------------------------
 Server listening on TCP port 5001
 TCP window size: 208 KByte (default)
@@ -414,36 +387,22 @@ TCP window size: 208 KByte (default)
 [ 4] 0.0-10.0 sec 110 MBytes 93.4 Mbits/sec
 [ 4] local 192.168.1.4 port 5001 connected with 192.168.1.200 port 54911
 [ 4] 0.0-10.0 sec 18.0 MBytes 92.8 Mbits/sec
-
-
 ```
+
 ## Troubleshooting issues
 
-
-::::{only} SOC_AM62DX or SOC_AM275X
-   - If you see MAC address as `00:00:00:00:00:00`, likely you are using a very early Si sample which does not
-     have MAC address "fused" in, in this case do below steps
-
-   :::{only} SOC_AM62DX
-         - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
-   :::
-
-
-   :::{only} SOC_AM275X
-         - Open file `source/networking/.meta/enet_cpsw/templates/am275x/enet_soc_cfg.c.xdt`
-   :::
-
-
-      - Uncomment below line
-                      #define ENET_MAC_ADDR_HACK (TRUE)
-                 - Rebuild the libraries and examples ([Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+::::{only} SOC_AM62DX
+- If you see MAC address as `00:00:00:00:00:00`, likely you are using a very early Si sample which does not have MAC address "fused" in, in this case do below steps
+  - Open file `source/networking/.meta/enet_cpsw/templates/am62dx/enet_soc_cfg.c.xdt`
+  - Uncomment below line
+    `#define ENET_MAC_ADDR_HACK (TRUE)`
+  - Rebuild the libraries and examples ([Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 ::::
-
 
 - If you see a valid, non-zero MAC address but IP address is `0.0.0.0` then
    - Make sure you see `link_callback==UP` message, if not check the ethernet cable
    - Check the local network and check if the DHCP server is indeed running as expected
-   - When using a home broadband/wifi router, its possible to check the clients connected to the DHCP server via a web
+   - When using a home broadband/wifi router, it's possible to check the clients connected to the DHCP server via a web
      browser. Check your router user manual for more details.
 
 ## See Also

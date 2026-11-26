@@ -36,24 +36,12 @@ This example does the following:
    - Application receives the broadcast packet for switch operation, copies the payload into a new packet which is then sent back out to the source port as well as to all the other ports on the device.
    - The application has a menu to enable/disable features, such as getting MAC address and stats. This menu along with application logs is implemented via UART.
 - Host-side functionality
-	- Software applications like Colasoft Pkt Builder or packETH tool could be used to generate and send packets, Wireshark can be used to receive and verify packet contents
+  - Software applications like Colasoft Pkt Builder or packETH tool could be used to generate and send packets, Wireshark can be used to receive and verify packet contents
 
 - The data path enabled in this example is as follows:
-	- Host side (PC) application sends a broadcast packet to MAC port.
-	- Target side application receives the broadcast packet, updates the MAC addresses in the Layer-2 header and sends the packet back out to the source port as well as to all the other ports on the device.
-	- Application like Wireshark (PC) receives the packet and it can be seen in the capture window.
-
-
-::::{only} SOC_AM64X
-
-
-
-   - AM64X-SK CPSW3G RGMII1 RX pins use IOset2 pinmux combination.
-   - The phy address of CPSW ethernet PHY-2 is 0x0001 for AM64X-SK.
-   - Use the default value in the AM64X-SK system configuration file for RX pins and phy addresses.
-
-
-::::
+  - Host side (PC) application sends a broadcast packet to MAC port.
+  - Target side application receives the broadcast packet, updates the MAC addresses in the Layer-2 header and sends the packet back out to the source port as well as to all the other ports on the device.
+  - Application like Wireshark (PC) receives the packet and it can be seen in the capture window.
 
 
 ::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X
@@ -75,7 +63,6 @@ This example does the following:
    - Set portSpeedAutoEn for automatic detection of speed.
    - Set CPSW frequency in Mhz, which is used in auto speed detection for cut-thru operations.
 ::::
-
 
 ## Supported Combinations
 
@@ -130,16 +117,6 @@ This example does the following:
 
 ::::
 
-
-## Steps to Run the Example
-
-## Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using
-  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
-
 ## HW Setup
 
 :::{admonition} Note
@@ -163,44 +140,50 @@ Make sure you have setup the EVM with cable connections. Refer to the appropriat
 [EVM Setup](../../getting_started/am62lx_evm_setup.md)
 ::::
 
-In addition do below steps. Since the example runs on wkup R5, we cannot use CCS loading. Use example flashing methods shown in the EVM Setup guide above.
+
+::::{only} SOC_AM62PX 
+In addition do below steps.
+Since the example runs on wkup R5, we cannot use CCS loading. Use example flashing methods shown in the EVM Setup guide above.
+::::
 :::
 
 
 ::::{only} SOC_AM62PX
-   **AM62PX-SK**
+- Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62PX-SK from host PC as shown below
 
-   **For CPSW based example**
+```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
+:align: center
 
-   - Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62PX-SK from host PC as shown below
 
-   ```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
 
 
 ::::{only} SOC_AM62X
-   **AM62X-SK**
+- Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62X-SK from host PC as shown below
 
-   **For CPSW based example**
+```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
+:align: center
 
-   - Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62X-SK from host PC as shown below
 
-   ```{figure} ../../images/networking/am62x_sk_cpsw_example.jpg
-   :align: center
-
-   **Ethernet cable for CPSW based ethernet**
-   ```
+**Ethernet cable for CPSW based ethernet**
+```
 ::::
 
+## Steps to Run the Example
 
-## Run the example
+### Build the example
+
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using
+  make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
+
+### Run the example
 
 :::{admonition} Attention
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 
@@ -217,20 +200,21 @@ If you need to reload and run again, a CPU power-cycle is MUST
 - We can start sending multicast packets from Colasoft Pkt Builder or packETH tool.
   - In the Colasoft Pkt Builder, click on Add icon , select any layer2 Packet and click ok.
   - Edit the source and destination address in the decode editor.
-  - Click on send icon and select the ethernet adapater.
-  - Click start, packets will be send to the target.
+  - Click on send icon and select the ethernet adapter.
+  - Click start, packets will be sent to the target.
 - Capture the packets in Wireshark.
 
 
 ```{figure} ../../images/examples/layer2_cpsw_example_packet_builder.png
 :align: center
 
+
 **Colasoft Pkt Builder to generate and send packets**
 ```
 
 ## Sample output for Multiport example
 
-```
+```text
 ==========================
  Layer 2 CPSW SWITCH Test
 ==========================
@@ -346,6 +330,7 @@ Print statistics
 
 
   ![Wireshark log for Layer 2 CPSW Example](../../images/examples/layer2_cpsw_example_wireshark_log.png)
+
 ## Testing Switch Policer configuration
 
 - Enable the policer using 'p' option in target UART terminal menu option.
@@ -354,7 +339,7 @@ Print statistics
     - ingress port - PORT 1
     - Destination MAC address - any
     - Ether_type = 0x8600
-    - Data rate - more than 25 mbps
+    - Data rate - more than 25 Mbps
 
 - Observe that packets are switched by limiting data rate to 25 mpbs.
 - Observe that the dropped packets are marked with 'alePolicyMatchRed' in CPSW statistics print.

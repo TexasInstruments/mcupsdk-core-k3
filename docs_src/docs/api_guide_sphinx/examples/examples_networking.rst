@@ -14,7 +14,6 @@ Ethernet and Networking
    networking/enet_cpsw_est
    networking/enet_cpsw_operation_modes_demo
    networking/enet_layer2_cpsw_fast_startup_autophy
-   networking/enet_cpsw_lldp_example
    examples_networking_lwip
    examples_networking_gptp
    examples_networking_avb
@@ -26,7 +25,7 @@ This page lists all the examples related to Ethernet Communication.
    **Layer 2 Examples on FreeRTOS**
       - :doc:`Enet CPSW Loopback Example <networking/enet_cpsw_loopback_example>`
       - :doc:`Enet Layer 2 CPSW SWITCH Example <networking/enet_layer2_cpsw_switch>`
-      - :doc:`Enet Lwip CPSW Operating Modes Demo <networking/enet_cpsw_operation_modes_demo>`
+      - :doc:`Enet LwIP CPSW Operation Modes Demo <networking/enet_cpsw_operation_modes_demo>`
 
    **TCP/IP Examples using LwIP Stack on FreeRTOS**
       - :doc:`TCP/IP Examples using LwIP Stack <examples_networking_lwip>`
@@ -49,7 +48,7 @@ This page lists all the examples related to Ethernet Communication.
       - :doc:`Enet Layer 2 CPSW Example <networking/enet_layer2_cpsw>`
       - :doc:`Enet Layer 2 CPSW SWITCH Example <networking/enet_layer2_cpsw_switch>`
       - :doc:`Enet CPSW EST Example <networking/enet_cpsw_tsn_est_example>`
-      - :doc:`Enet Lwip CPSW Operating Modes Demo <networking/enet_cpsw_operation_modes_demo>`
+      - :doc:`Enet LwIP CPSW Operation Modes Demo <networking/enet_cpsw_operation_modes_demo>`
 
    **TCP/IP Examples using LwIP Stack on FreeRTOS**
       - :doc:`TCP/IP Examples using LwIP Stack <examples_networking_lwip>`
@@ -60,12 +59,12 @@ This page lists all the examples related to Ethernet Communication.
 .. only:: SOC_AM275X
 
    **Layer 2 Examples on FreeRTOS**
-      - :doc:`Enet CPSW EST Example <networking/enet_cpsw_tsn_est_example>`
+      - :doc:`Enet CPSW EST Example <networking/enet_cpsw_est>`
       - :doc:`Enet Layer 2 CPSW Example <networking/enet_layer2_cpsw>`
       - :doc:`Enet Layer 2 CPSW SWITCH Example <networking/enet_layer2_cpsw_switch>`
       - :doc:`Enet CPSW Loopback Example <networking/enet_cpsw_loopback_example>`
       - :doc:`Enet Layer 2 CPSW Fast Startup Auto PHY Example <networking/enet_layer2_cpsw_fast_startup_autophy>`
-      - :doc:`Enet Lwip CPSW Operating Modes Demo <networking/enet_cpsw_operation_modes_demo>`
+      - :doc:`Enet LwIP CPSW Operation Modes Demo <networking/enet_cpsw_operation_modes_demo>`
 
    **TCP/IP Examples using LwIP Stack on FreeRTOS**
       - :doc:`TCP/IP Examples using LwIP Stack <examples_networking_lwip>`
@@ -83,8 +82,8 @@ This page lists all the examples related to Ethernet Communication.
       - :doc:`Enet Layer 2 CPSW Example <networking/enet_layer2_cpsw>`
       - :doc:`Enet Layer 2 CPSW SWITCH Example <networking/enet_layer2_cpsw_switch>`
       - :doc:`Enet Layer 2 CPSW Fast Startup Example <networking/enet_layer2_cpsw_fast_startup_autophy>`
-      - :doc:`Enet CPSW EST Example <networking/enet_cpsw_tsn_est_example>`
-      - :doc:`Enet Lwip CPSW Operating Modes Demo <networking/enet_cpsw_operation_modes_demo>`
+      - :doc:`Enet CPSW EST Example <networking/enet_cpsw_est>`
+      - :doc:`Enet LwIP CPSW Operation Modes Demo <networking/enet_cpsw_operation_modes_demo>`
 
    **TCP/IP Examples using LwIP Stack**
       - :doc:`TCP/IP Examples using LwIP Stack <examples_networking_lwip>`
@@ -95,8 +94,6 @@ This page lists all the examples related to Ethernet Communication.
    **Time-Sensitive Networking (TSN) Examples on FreeRTOS**
       - :doc:`gPTP Examples using TSN Stack <examples_networking_gptp>`
 
-   **LLDP Example on FreeRTOS**
-      - :doc:`Ethernet LLDP Example <networking/enet_cpsw_lldp_example>`
 
    **Ethernet Firmware**
       - :doc:`Ethernet Firmware <networking/ethfw_server_and_client>`

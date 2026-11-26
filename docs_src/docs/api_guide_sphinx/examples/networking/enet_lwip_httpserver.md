@@ -1,6 +1,5 @@
 # Enet LwIP HTTP Server On Bare Metal (No-RTOS)
 
-
 ## Introduction
 
 ```{note}
@@ -28,69 +27,15 @@ The example does the following:
 
 ## Supported Combinations
 
-::::{only} SOC_AM64X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
-
-::::
-
-::::{only} SOC_AM243X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
-
-::::
-
-::::{only} SOC_AM273X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
-
-::::
-
-::::{only} SOC_AWR294X
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
-
-::::
-
-::::{only} SOC_AM263X or SOC_AM263PX
-
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Boards         | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
-
-::::
 
 ::::{only} SOC_AM62DX
 
- Parameter      | Value
- ---------------|-----------
- CPU + OS       | mcu-r5fss0-0_nortos
- Toolchain      | ti-arm-clang
- Board          | {{ VAR_BOARD_NAME_LOWER }}
- Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver
+| Parameter | Value |
+|---|---|
+| CPU + OS | mcu-r5fss0-0_nortos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Example folder | source/networking/enet/core/examples/lwip/enet_cpsw_rawhttpserver |
 
 ::::
 
@@ -115,17 +60,7 @@ The example does the following:
 
 Please refer to [Ethernet LwIP TCP/IP Static IP](../../components/networking/enet_lwip_static_ip.md).
 
-## Steps to Run the Example
-
-### Build the example
-
-- When using CCS projects to build, import the CCS project for the required combination
-  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
-- When using makefiles to build, note the required combination and build using make command
-  (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md)).
-- Note to use the no-rtos variants of libraries for lwipif, lwip, nortos (dpl).
-
-### HW Setup
+## HW Setup
 
 ::::{only} SOC_AM62X
 ```{note}
@@ -145,48 +80,6 @@ Make sure you have setup the EVM with cable connections as shown in [EVM Setup](
 ```
 ::::
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX
-```{note}
-Make sure you have setup the EVM with cable connections. In addition do below steps.
-```
-::::
-
-::::{only} SOC_AM64X
-
-#### AM64X-EVM
-
-##### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-Ethernet cable for CPSW based ethernet.
-
-::::
-
-::::{only} SOC_AM243X
-
-#### AM243X-EVM
-
-##### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-Ethernet cable for CPSW based ethernet.
-
-#### AM243X-LP
-
-```{note}
-AM243X-LP has two ethernet Ports which can be configured as both CPSW ports.
-```
-
-##### For CPSW based examples
-
-- Connect a ethernet cable to the AM243X-LP from host PC as shown below
-
-Ethernet cable for CPSW based ethernet.
-
-::::
-
 ### Create a network between EVM and host PC
 
 - The EVM will get an IP address using DHCP, so make sure to connect the other end of the cable to a network which has a DHCP server running.
@@ -197,10 +90,20 @@ Ethernet cable for CPSW based ethernet.
 - To check the router connection with host PC, it is recommended to disconnect all other networking connections on the PC. Sometimes you may need to disable firewall SW, and make sure the router is able to assign an IP address to your host PC.
 - After running the example, the EVM will be assigned an IP address, and the host can communicate with the EVM using that address.
 
+## Steps to Run the Example
+
+### Build the example
+
+- When using CCS projects to build, import the CCS project for the required combination
+  and build it using the CCS project menu (see [Using SDK with CCS Projects](../../developer_guides/ccs_projects.md)).
+- When using makefiles to build, note the required combination and build using make command
+  (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md)).
+- Note to use the no-rtos variants of libraries for lwipif, lwip, nortos (dpl).
+
 ### Run the example
 
 ```{attention}
-If you need to reload and run again, a CPU power-cycle is MUST.
+If you need to reload and run again, a CPU power-cycle is required.
 ```
 
 - Launch a CCS debug session and run the executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
@@ -208,7 +111,7 @@ If you need to reload and run again, a CPU power-cycle is MUST.
 
 ### Sample Output
 
-```
+```text
   CPSW LWIP HTTP WEB SERVER
 ==========================
 EnetPhy_bindDriver:1718
@@ -229,7 +132,7 @@ Network is UP ...
 1. Run example on EVM.
 
 2. Try to reach the EVM using ping (replace with actual IP):
-```
+```bash
 ping 192.168.1.10
 ```
 
@@ -248,6 +151,4 @@ ping 192.168.1.10
 
 ## See Also
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX
 [Networking](../../components/networking/networking.rst)
-::::

@@ -12,12 +12,11 @@ The Enet CPSW fast startup example is dedicated to demonstrate the fast link up 
 
 On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW as HW mechanism:
 - CPSW is a standard ethernet switch + port HW
-- It uses ethernet driver underneath with LwIP TCP/IP networking stack
 
 This example does the following:
 - Target-side application running on a Cortex R5F core.
-- The example enables both the ports of CPSW in MAC mode with Fixed link speed, creates a packet and sent it from port 1 to port 2.
-- when the packet is received on port 2, the application prints out the profiling nodes and halts in a infinite loop.
+- The example enables both the ports of CPSW in MAC mode with Fixed link speed, creates a packet and sends it from port 1 to port 2.
+- when the packet is received on port 2, the application prints out the profiling nodes and halts in an infinite loop.
 
 ## Supported Combinations
 
@@ -59,12 +58,12 @@ This example does the following:
 
 ### Build the example
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) for build instructions.
+Refer [Build and Run Example using Makefile](../../developer_guides/makefile_build.md) for build instructions.
 
 ### Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 - Launch a CCS debug session and run the example executable.
@@ -72,7 +71,7 @@ If you need to reload and run again, a CPU power-cycle is MUST
 
 ### Sample output for L2 CPSW Boot example
 
-```
+```text
 =====================================================
    Fast Startup Profiling logs in Microseconds(us)
 =====================================================

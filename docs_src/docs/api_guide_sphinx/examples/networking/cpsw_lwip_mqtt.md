@@ -16,7 +16,7 @@ This example supports the AM62D-EVM-PROC180E2. To test with the AM62D-EVM-PROC18
 
 This example demonstrates how to run a MQTT client with TLS enabled on LwIP networking stack using raw API coupled with ethernet driver (ENET), with MbedTLS providing TLS functionality in the L4 layer. The example showcases MQTT client/broker interaction where the client publishes or subscribes to messages on a broker over a secure TLS connection.
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX
+::::{only} SOC_AM62DX
 
 On {{ VAR_SOC_NAME }}, we can do ethernet based communication using CPSW
   - This is a standard ethernet switch + port HW
@@ -359,6 +359,4 @@ MQTT client "test" data received: helloworld, data len: 10 bytes
 
 ## See Also
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM62DX
 [Networking](../../components/networking/networking.rst)
-::::

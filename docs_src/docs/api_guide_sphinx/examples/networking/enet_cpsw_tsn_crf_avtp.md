@@ -10,7 +10,7 @@ This example supports the AM62D-EVM-PROC180E2. To test with the AM62D-EVM-PROC18
 
 This example illustrates the configuration and usage of AAF PCM Talker/Listener along with CRF Talker/Listener using IEEE Std 1722™-2016 stack with CPSW Peripheral.
 
-This example also runs IEEE802.AS protocol in the background where the PHY(DP83TG721) timestamps the Egress,Ingress gPTP packets and also maintains the gPTP Clock. The IEEE802.1AS Stack receives the timestamps of the gPTP Packets and adjusts the gPTP Clock in PHY through MDIO.
+This example also runs IEEE802.AS protocol in the background where the PHY (DP83TG721) timestamps the Egress, Ingress gPTP packets and also maintains the gPTP Clock. The IEEE802.1AS Stack receives the timestamps of the gPTP Packets and adjusts the gPTP Clock in PHY through MDIO.
 
 DMA Channel Configuration:
 
@@ -51,7 +51,7 @@ Channel 2              | AVTP and CRF Packets
 
 ### Build the example
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) to build the avtp examples.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) to build the avtp examples.
 
 ### HW Setup
 
@@ -62,10 +62,10 @@ AVTP CRF Example Setup
 ### Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
-- Connect two {{ VAR_BOARD_NAME_LOWER }} boards from MacPort1 to MacPort1 like shown in the above image.
+- Connect two {{ VAR_BOARD_NAME_LOWER }} boards from MAC Port 1 to MAC Port 1 like shown in the above image.
 - Load the examples to both the DUTs and click on Run.
 - Look for the "INF:avtp:CRF talker 00:01:02:03:04:05:00:04:pdus/sec=49 freq_Hz=48000 ts_interval=160" print in the CRF Listener logs, this confirms the generation of CRF Frames by CRF Talker.
 - Look for the "pcminfo bdepth[16] channels[2] format[4] srate[48000]" print in the avtp_listener logs, this confirms the AVTP Packets sent by AVTP Talker in PCM Format.
@@ -77,7 +77,7 @@ The CRF Listener is a sample application that receives the CRF Frames and perfor
 
 ### Sample Output for AVTP_Talker_CRF_Listener
 
-```
+```text
 ==========================
        TSN CPSW App
 ==========================
@@ -194,7 +194,7 @@ INF:avtp:audio talker sent: 1000.000000(packets/sec), 1.536000(mbps)
 
 ### Sample Output for AVTP_Listener_CRF_Talker
 
-```
+```text
 ==========================
        TSN CPSW App
 ==========================

@@ -47,19 +47,19 @@ audio stream in AVTP PCM format to PC, where PC logs the received PCM data in a 
 
 ### To start AVB app on PC, follow below steps:
 - Create a workspace to run avtp app.
-```
-$ mkdir avbrun_demo && cd avbrun_demo
-$ avbrun -w rnn-cl -d enp3s0 -o setcaps=1
+```bash
+mkdir avbrun_demo && cd avbrun_demo
+avbrun -w rnn-cl -d enp3s0 -o setcaps=1
 ```
 - This creates a file named **`avbrun.cfg`**. open the file and modify [DEFAULT] field, `uniconf_conf = uniconf.conf,streaminfo.conf`
 
 - To use Excelfore avbrun as talker, modify `avbrun.cfg` to read/send AVTP data from wav file
-```
+```text
 [Talker] `conl2t_extops: conl2t_extops = --src afile --mfile file_example_WAV_10MG.wav
 ```
 
 - To read/send AVTP data from wav file, modify this line in `avbrun.cfg`
-```
+```text
 conl2t_extops = --src afile --mfile BeepBeep.pcm --conf conl2_talker.conf -C 2 -P 180 -F s16be
 ```
  Argument       | Description
@@ -69,17 +69,17 @@ conl2t_extops = --src afile --mfile BeepBeep.pcm --conf conl2_talker.conf -C 2 -
  -P             | Number of sample per frame
 
 - To read/send AVTP data from ec3 file, modify this line in `avbrun.cfg`
-```
+```text
 conl2t_extops = --src afile --format aes32 --mfile in.ec3
 ```
 
 - To use Excelfore avbrun as listener and dump the output in PCM format, modify this line in `avbrun.cfg`
-```
+```text
 [Listener] conl2t_extops: conl2l_extops = --sink afile --mfile output.pcm -C 2 -F s16be
 ```
 
 - To dump the output in EC3 format, modify this line in `avbrun.cfg`
-```
+```text
 `conl2l_extops = --sink afile --mfile out.ec3 --sync-audio-file-type 2`: Dump to ec3 file
 ```
 
@@ -87,7 +87,7 @@ conl2t_extops = --src afile --format aes32 --mfile in.ec3
 
 - Create a file with name `streaminfo.conf` and paste the contents mentioned below.
   In xl4 deb pakages from 7.0.7 version, there is new configuration file added to conl2 test app to check for stream information. Prepare streaminfo.conf with below content, replace **eno1** with the name of your network device and replace all instances of `stream-id:00-01-02-03-04-05:00-02` with your stream ID, This stream-id can be kept unchanged for the existing examples.
-```
+```text
 /ieee802-dot1q-cnc-config/cnc-config/domain|domain-id:domain00|/cuc|cuc-id:br0|/stream|stream-id:00-01-02-03-04-05:00-02|/talker/end-station-interfaces|mac-address:00-01-02-03-04-05|interface-name:eno1|/accept 1
 /ieee802-dot1q-cnc-config/cnc-config/domain|domain-id:domain01|/cuc|cuc-id:br0|/stream|stream-id:00-01-02-03-04-05:00-02|/listener|index:0|/end-station-interfaces|mac-address:00-01-02-03-04-05|interface-name:eno1|/accept 1
 /ieee802-dot1q-cnc-config/cnc-config/domain|domain-id:domain00|/cuc|cuc-id:br0|/stream|stream-id:00-01-02-03-04-05:00-02|/talker/stream-rank/rank 1
@@ -107,12 +107,12 @@ vlan-id 110
 ```
 
 - Create `uniconf.conf` file in the same folder and paste the following contents. Replace `eno1` with the name of your network device.
-```
+```text
 /ietf-interfaces/interfaces/interface|name:eno1|/enabled true
 ```
 
 - For Talker, Create `conl2_talker.conf` and paste the following contents.
-```
+```text
 /xl4-extmod/xl4conl2/CONL2_INSTANCE|INSTANCE_INDEX:0|/
 CONF_NOSYNC false
 CONF_AVTPD_BUFFTIME_MSEC 1000
@@ -136,7 +136,7 @@ CONF_SOURCE_AUDIO_FORMAT "s24be"
 ```
 
 - For Listener, Create `conl2_listener.conf` and paste the following contents.
-```
+```text
 /xl4-extmod/xl4conl2/CONL2_INSTANCE|INSTANCE_INDEX:1|/
 CONF_NOSYNC false
 CONF_AVTPD_BUFFTIME_MSEC 1000
@@ -161,21 +161,21 @@ CONF_SOURCE_AUDIO_FORMAT "s24be"
 ```
 
 - To start the AVB Talker
-```
+```bash
 avbrun -r talker
 ```
 - To start the AVB Listener
-```
+```bash
 avbrun -r listener
 ```
 
 ### Build the example
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) to build the avtp examples.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) to build the avtp examples.
 
 ### HW Setup
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) for HW Setup.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) for HW Setup.
 
 ### Create a network between EVM and host PC
 EVM and PC has to be connected directly as shown below using CAT6 or CAT5 cable
@@ -190,7 +190,7 @@ PORT1 instead of PORT0 on EVM can be used as well.
 ### Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 Refer to the AVTP API guide for how to configure AVTP parameters.
@@ -203,7 +203,7 @@ Flash binary in {{ VAR_BOARD_NAME_LOWER }} and start it.
 On the PC side, configure avbrun as conl2 listener(pcm) and start `avbrun -r listener`.
 
 The log on DUT side should be printed:
-```
+```text
 INF:avtp:audio talker sent: 200.000000(packets/sec), 1.536000(mbps)
 INF:avtp:audio talker sent: 200.000595(packets/sec), 1.536005(mbps)
 INF:avtp:audio talker sent: 199.999786(packets/sec), 1.535998(mbps)
@@ -220,7 +220,7 @@ On the PC side, configure avbrun as conl2 talker(pcm) and start `avbrun -r talke
 
 On the DUT side, correct pcm info including bitdepth, channels, format and data rate should be printed.
 
-```
+```text
 [RX 00:01:02:03:04:05:00:02] Rp#8 Mbps(1.536034, 1.536804) Delay(-23487, -11303894, -17810) Pkt(2413, 0, 0)
 IFV:gptp:000369-441329:domainIndex=0, clock_master_sync_receive:the master clock rate to 97579ppb, GMdiff=-6nsec
 IFV:gptp:000369-565787:domainIndex=0, clock_master_sync_receive:the master clock rate to 97429ppb, GMdiff=-72nsec

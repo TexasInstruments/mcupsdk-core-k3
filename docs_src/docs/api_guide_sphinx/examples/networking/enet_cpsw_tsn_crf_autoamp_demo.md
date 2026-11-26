@@ -58,7 +58,7 @@ Autoamp Demo Multistream Configuration
 
 ### Build the example
 
-Refer [Enet CPSW TSN gPTP Examples](enet_cpsw_tsn_gptp.md) to build the avtp examples.
+Refer [Enet CPSW TSN gPTP Examples](../examples_networking_gptp.rst) to build the avtp examples.
 
 ### HW Setup
 
@@ -69,7 +69,7 @@ Autoamp Demo Hardware Setup
 ### Run the example
 
 :::{attention}
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 - Connect two {{ VAR_BOARD_NAME_LOWER }} boards from MacPort1 to MacPort1 like shown in the above image.
@@ -84,7 +84,7 @@ The CRF Listener is a sample application that receives the CRF Frames and perfor
 
 ### Sample Output for Auto-Amplifier Source
 
-```
+```text
 Enabling clocks!
 EnetAppUtils_reduceCoreMacAllocation: Reduced Mac Address Allocation for CoreId:1 From 4 To 2
 Mdio_open:318
@@ -313,7 +313,7 @@ INF:avtp:CRF listener 00:01:02:03:04:05:00:04:pdus/sec=50 freq_Hz=48000 ts_inter
 
 ### Sample Output for Auto-Amplifier Sink
 
-```
+```text
 Enabling clocks!
 EnetAppUtils_reduceCoreMacAllocation: Reduced Mac Address Allocation for CoreId:1 From 4 To 2
 Mdio_open:318

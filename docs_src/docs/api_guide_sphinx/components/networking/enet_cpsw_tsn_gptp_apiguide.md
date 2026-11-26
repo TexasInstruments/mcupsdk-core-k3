@@ -13,30 +13,29 @@ Reader are expected to have basic knowledge on below IEEE specifications
 - Enhancements for Scheduled Traffic (IEEE 802.1Qbv)
 - Frame Preemption (IEEE 802.1Qbu)
 
-
 ## Introduction
 This guide is intended to enhance user's understanding of the TSN stack and provide guidance on how to seamlessly integrate TSN modules into their own applications.
 
 
 ## Demo and Examples
-[Ethernet TSN CPSW gPTP Bridge Example](../../examples/networking/enet_cpsw_tsn_gptp_bridge.md)
-[Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](../../examples/networking/enet_cpsw_tsn_gptp_tr.md)
-[Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](../../examples/networking/enet_cpsw_tsn_gptp_tt.md)
+[Ethernet TSN CPSW gPTP Bridge Example](../../examples/networking/enet_cpsw_tsn_gptp_bridge.md) <br>
+[Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](../../examples/networking/enet_cpsw_tsn_gptp_tr.md) <br>
+[Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](../../examples/networking/enet_cpsw_tsn_gptp_tt.md) <br>
 
 
 ## TSN Stack
 
 ### Compilation
 
-TSN stack library is pre-built in SDK and located in ``<${SDK_INSTALL_PATH}>/source/networking/tsn/lib`` directory as .lib files. Any changes in the stack source code needs rebuild of library.
+TSN stack library is pre-built in SDK and located in `${SDK_PATH}/source/networking/tsn/lib` directory as .lib files. Any changes in the stack source code needs rebuild of library.
 In order to re-build the library, follow the below steps-
 
 ```bash
 cd  ${SDK_INSTALL_PATH}
-gmake DEVICE:={{ VAR_SOC_NAME }} PROFILE:=debug libs-clean
-gmake DEVICE:={{ VAR_SOC_NAME }} PROFILE:=release libs-clean
-gmake DEVICE:={{ VAR_SOC_NAME }} PROFILE:=debug libs
-gmake DEVICE:={{ VAR_SOC_NAME }} PROFILE:=release libs
+make DEVICE={{ VAR_SOC_NAME_LOWER }} PROFILE=debug libs-clean
+make DEVICE={{ VAR_SOC_NAME_LOWER }} PROFILE=release libs-clean
+make DEVICE={{ VAR_SOC_NAME_LOWER }} PROFILE=debug libs
+make DEVICE={{ VAR_SOC_NAME_LOWER }} PROFILE=release libs
 ```
 
 ### Modules
@@ -45,15 +44,15 @@ The TSN Stack library is composed of the following source modules:
 
 | Module Name | Location | Description |
 |-------------|----------|-------------|
-| Unibase | `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn_unibase` | Universal utility libraries that are platform-independent |
-| Combase | `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn_combase` | Communication utility libraries that provide support for functions like sockets, mutexes, and semaphores |
-| Uniconf | `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn_uniconf` | Universal configuration daemon for Yang, provides APIs for developing a client application which retrieves/writes yang parameters from/to database |
-| gPTP | `<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn_gptp` | Implementation of the IEEE 802.1 AS gptp protocol |
-| yangemb | `<${SDK_INSTALL_PATH}>/source/networking/tsn/license_lib` | YangDB 1 hour limited access for AVB Applications. gPTP is considered non-AVB application so that it can run normally after 1 hour. |
+| Unibase | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_unibase` | Universal utility libraries that are platform-independent |
+| Combase | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_combase` | Communication utility libraries that provide support for functions like sockets, mutexes, and semaphores |
+| Uniconf | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_uniconf` | Universal configuration daemon for Yang, provides APIs for developing a client application which retrieves/writes yang parameters from/to database |
+| gPTP | `${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_gptp` | Implementation of the IEEE 802.1 AS gptp protocol |
+| yangemb | `${SDK_PATH}/source/networking/tsn/tsn-stack/license_lib` | YangDB 1 hour limited access for AVB Applications. gPTP is considered non-AVB application so that it can run normally after 1 hour. |
 
 ### Stack Initialization
 
-A reference example of the TSN stack initialization can be found in ``<${SDK_INSTALL_PATH}>/source/networking/enet/core/examples/tsn/tsninit.c``.
+A reference example of the TSN stack initialization can be found in ``${SDK_PATH}/source/networking/enet/core/examples/tsn/tsninit.c``.
 Prior to any module calls, it is necessary to initialize the unibase library once.
 This can be achieved by invoking the ``EnetApp_initTsnByCfg()`` function.
 
@@ -75,7 +74,7 @@ supported when the ``TSN_USE_LOG_BUFFER`` macro is defined.
 To enable specific log levels, you can modify the ub_log_initstr parameter in
 the ``EnetApp_initTsnByCfg()`` function. There are eight log levels available:
 
-```
+```text
 UBL_NONE   = 0
 UBL_FATAL  = 1
 UBL_ERROR  = 2
@@ -117,8 +116,8 @@ To deinitialize the TSN modules, you can invoke the ``EnetApp_stopTsn();`` and `
 At the moment, our system supports two domains, but this feature is turned off by default.
 To turn on multiple domains, follow these steps:
 
-- Set ``#define GPTP_MAX_DOMAINS 2`` in the ``<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/tsn_buildconf/sitara_buildconf.h`` file
-- In the file ``<${SDK_INSTALL_PATH}>/source/networking/enet/core/examples/tsn/gptp_init.c``, you will see the following settings are set:
+- Set ``#define GPTP_MAX_DOMAINS 2`` in the ``${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_buildconf/sitara_buildconf.h`` file
+- In the file ``${SDK_PATH}/source/networking/enet/core/examples/tsn/gptp_init.c``, you will see the following settings are set:
 
 ```c
 #if GPTP_MAX_DOMAINS == 2
@@ -164,7 +163,7 @@ The gptp tsn-stack will self consider the corresponding timer interval to adapt 
 To integrate the TSN stack into your application, follow these steps:
 
 - Initialize Enet LLD and setup board dependencies. In the TSN example application,
-  the initialization routines can be found at ``<${SDK_INSTALL_PATH}>/source/networking/enet/core/examples/tsn/tsnapp_cpsw_main.c``,
+  the initialization routines can be found at ``${SDK_PATH}/source/networking/enet/core/examples/tsn/tsnapp_cpsw_main.c``,
   which can be used as reference.
 
   The main functions related to EVM board initialization are:
@@ -240,7 +239,7 @@ typedef struct ucman_data {
 
 - ``configfiles``: Array of runtime config files will be used by the uniconf. Run time config file is a
   text file which has one-to-one mapping with yang files, the format of each line of a
-  run time config file is specified under ``<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/tsn_uniconf/README.org``.
+  run time config file is specified under ``${SDK_PATH}/source/networking/tsn/tsn-stack/tsn_uniconf/README.org``.
   Currently, as file system is not supported, this parameter is set to ``NULL``.
 
 - ``numofconfigfile``: Specify how many config files have been set via the ``configfiles`` array above.
@@ -264,16 +263,16 @@ typedef struct ucman_data {
 ### Licensing Library
 
 :::{only} SOC_AM62X or SOC_AM62AX or SOC_AM62DX
-   There is yangemb-freertos.`{{ VAR_SOC_NAME_LOWER }}`.r5f.ti-arm-clang.lib located under ``<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib``,
+   There is yangemb-freertos.`{{ VAR_SOC_NAME_LOWER }}`.r5f.ti-arm-clang.lib located under ``${SDK_PATH}/source/networking/tsn/tsn-stack/license_lib``,
    which must be added to all `tsn-stack` application's makefile.
 :::
 
 :::{only} SOC_AM62PX
-   There is yangemb-freertos.`{{ VAR_SOC_NAME_LOWER }}`.wkup-r5f.ti-arm-clang.lib located under ``<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib``,
+   There is yangemb-freertos.`{{ VAR_SOC_NAME_LOWER }}`.wkup-r5f.ti-arm-clang.lib located under ``${SDK_PATH}/source/networking/tsn/tsn-stack/license_lib``,
    which must be added to all `tsn-stack` application's makefile.
 :::
 
-Add ``<${SDK_INSTALL_PATH}>/source/networking/tsn/tsn-stack/license_lib`` to `LIBS_PATH_common` and yangemb lib file to `LIBS_common` flags.
+Add ``${SDK_PATH}/source/networking/tsn/tsn-stack/license_lib`` to `LIBS_PATH_common` and yangemb lib file to `LIBS_common` flags.
 
 The licensing library will NOT prevent gptp application running after 1 hour, but the application must link to the library as a dependency library.
 

@@ -4,31 +4,19 @@ orphan: true
 
 # Ethernet TSN CPSW gPTP Bridge Example
 
-::::{only} SOC_AM273X
-:::{admonition} Warning
-AM273x is single ethernet port device and hence gPTP Bridge mode is not possible to execute
-:::
-::::
 
-
-::::{only} SOC_AM263X or SOC_AM243X or SOC_AM64x or SOC_AM62DX or SOC_AM62X or SOC_AM62LX
 ## Introduction
 This ethernet TSN example illustrates the usage of gPTP IEEE 802.1AS-2020 stack with CPSW peripheral, in gPTP Bridge mode.
-However, the application used here supports all the below modes-
-    - gPTP End-Point time_transmitter mode (i.e. master mode)
-    - gPTP End-Point time_receiver mode (i.e. slave mode)
-    - gPTP Bridge mode
+However, the application used here supports all the below modes:
+- gPTP End-Point time_transmitter mode (i.e. master mode)
+- gPTP End-Point time_receiver mode (i.e. slave mode)
+- gPTP Bridge mode
 
 In this example, there are two PCs connected to EVM (DUT). One of the PC is configured as PTP master and another as PTP slave.
 
 Yang based configuration is also supported. Currently File System is not supported, will be added in future releases.
 
-:::{only} SOC_AM273X
-In this example, We have one Rx and two Tx DMA channel to handle all the traffic, including gPTP. Due to AM273x CPSW limitation, it is not possible to clasify the packets based on ethernet frame type and direct it to different Rx Flow / channel. Hence a single Rx DMA channel is shared among multiple applications, including gPTP stack.
-Along with PTP traffic, application also handles non-PTP traffic in a separate RTOS task. Received non-PTP packets are sent back by the application, by interchanging source and destination MAC address.
-:::
-
-:::{only} SOC_AM263X or SOC_AM243X or SOC_AM64x or SOC_AM62DX or SOC_AM62X or SOC_AM62LX
+:::{only} SOC_AM62DX or SOC_AM62X or SOC_AM62LX or SOC_AM275X
 In this example, We use two Rx and two Tx DMA channel, one Rx and one Tx channel specific to gPTP traffic.
 Along with PTP traffic, application also handles non-PTP traffic in a separate RTOS task and DMA Channel. Received non-PTP packets are sent back by the application, by interchanging source and destination MAC address.
 :::
@@ -36,15 +24,6 @@ Along with PTP traffic, application also handles non-PTP traffic in a separate R
 See also: [Ethernet TSN and gPTP Stack - API and Integration Guide](../../components/networking/enet_cpsw_tsn_gptp_apiguide.md)
 
 ## Supported Combinations
-
-:::{only} SOC_AM64X
-| Parameter | Value |
-|---|---|
-| CPU + OS | r5fss0-0_freertos |
-| Toolchain | ti-arm-clang |
-| Board | {{ VAR_BOARD_NAME_LOWER }} |
-| Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
-:::
 
 :::{only} SOC_AM62X
 | Parameter | Value |
@@ -64,39 +43,12 @@ See also: [Ethernet TSN and gPTP Stack - API and Integration Guide](../../compon
 | Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
 :::
 
-:::{only} SOC_AM243X
-| Parameter | Value |
-|---|---|
-| CPU + OS | r5fss0-0_freertos |
-| Toolchain | ti-arm-clang |
-| Boards | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }} |
-| Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
-:::
-
-:::{only} SOC_AM263X
-| Parameter | Value |
-|---|---|
-| CPU + OS | r5fss0-0_freertos |
-| Toolchain | ti-arm-clang |
-| Boards | {{ VAR_BOARD_NAME_LOWER }}, {{ VAR_LP_BOARD_NAME_LOWER }} |
-| Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
-:::
-
-:::{only} SOC_AM273X
-| Parameter | Value |
-|---|---|
-| CPU + OS | r5fss0-0_freertos |
-| Toolchain | ti-arm-clang |
-| Boards | {{ VAR_BOARD_NAME_LOWER }} |
-| Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
-:::
-
 :::{only} SOC_AM62DX
 | Parameter | Value |
 |---|---|
 | CPU + OS | mcu-r5fss0-0_freertos |
 | Toolchain | ti-arm-clang |
-| Board | {{ VAR_BOARD_NAME_LOWER }} |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867, {{ VAR_BOARD_NAME_LOWER }}-dp83tg721 |
 | Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
 :::
 
@@ -109,23 +61,86 @@ See also: [Ethernet TSN and gPTP Stack - API and Integration Guide](../../compon
 | Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
 :::
 
+:::{only} SOC_AM275X
+| Parameter | Value |
+|---|---|
+| CPU + OS | r5fss0-0_freertos |
+| Toolchain | ti-arm-clang |
+| Board | {{ VAR_BOARD_NAME_LOWER }}-dp83867, {{ VAR_BOARD_NAME_LOWER }}-dp83tg721 |
+| Example folder | source/networking/enet/core/examples/tsn/gptp_cpsw_app |
+:::
+
+## HW Setup
+
+:::{admonition} Note
+Make sure you have setup the EVM with cable connections. In addition do below steps.
+
+::::{only} SOC_AM62PX
+[EVM Setup](../../getting_started/am62px_evm_setup.md)
+::::
+::::{only} SOC_AM62DX
+[EVM Setup](../../getting_started/am62dx_evm_setup.md)
+::::
+::::{only} SOC_AM62X
+[EVM Setup](../../getting_started/am62x_evm_setup.md)
+::::
+::::{only} SOC_AM62AX
+[EVM Setup](../../getting_started/am62ax_evm_setup.md)
+::::
+::::{only} SOC_AM62LX
+[EVM Setup](../../getting_started/am62lx_evm_setup.md)
+::::
+::::{only} SOC_AM275X
+[EVM Setup](../../getting_started/am275x_evm_setup.md)
+::::
+:::
+
+
+:::{only} SOC_AM62X
+- Connect an Ethernet cable to the EVM from host PC as shown below
+
+![Ethernet cable for CPSW based ethernet](../../images/networking/am62x_sk_cpsw_example.jpg)
+:::
+
+:::{only} SOC_AM62PX
+- Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62PX-SK from host PC as shown below
+
+```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
+:width: 70%
+:align: center
+
+
+**Ethernet cable for CPSW based ethernet**
+```
+:::
+
+:::{only} SOC_AM62LX
+
+- Connect an Ethernet cable to the EVM from host PC as shown below
+:::
+
+### Create a network between EVM and host PC
+EVM and PC has to be connected directly as shown below using CAT6 or CAT5 cable. If there is ethernet switch placed in between, make sure the switch is gPTP capable.
+
+![Local network between PC and EVM](../../images/networking/gptp_topology_pc_evm_pc.png)
+
 ## Steps to Run the Example
 
-## Prerequisites
+### Prerequisites
 - {{ VAR_SOC_NAME }} Board
 - Cat6 ethernet cable
 - Two PCs with Linux Ubuntu OS (or any PC running bash shell) and both with PTP capable network card.
 - Install `linuxptp` on both the PCs
 
-```text
-$ sudo apt-get install linuxptp
-$ ptp4l -v
+```bash
+sudo apt-get install linuxptp
+ptp4l -v
 ```
 
 - Configure linuxptp
 
-```text
-$ wget https://raw.githubusercontent.com/richardcochran/linuxptp/master/configs/gPTP.cfg -O ~/gptp_config.cfg
+```bash
+wget https://raw.githubusercontent.com/richardcochran/linuxptp/master/configs/gPTP.cfg -O ~/gptp_config.cfg
 ```
 
 :::{admonition} Attention
@@ -196,7 +211,7 @@ delay_mechanism         P2P
 
 - `priority1` in ~/gptp_config.cfg file can be changed to make the Linux PC master or slave. Lower the number higher the priority to become master.
 
-## Build the example
+### Build the example
 
 ::::{only} SOC_AM62PX
 :::{admonition} Note
@@ -210,148 +225,28 @@ To modify them, go to Enet (CPSW) > System integration config, and modify the en
 - When using makefiles to build, note the required combination and build using
   make command (see [Using SDK with Makefiles](../../developer_guides/makefile_build.md))
 
-## Hardware Setup
-
-:::{admonition} Note
-Make sure you have setup the EVM with cable connections. In addition do below steps.
-
-::::{only} SOC_AM62PX
-[EVM Setup](../../getting_started/am62px_evm_setup.md)
-::::
-::::{only} SOC_AM62DX
-[EVM Setup](../../getting_started/am62dx_evm_setup.md)
-::::
-::::{only} SOC_AM62X
-[EVM Setup](../../getting_started/am62x_evm_setup.md)
-::::
-::::{only} SOC_AM62AX
-[EVM Setup](../../getting_started/am62ax_evm_setup.md)
-::::
-::::{only} SOC_AM62LX
-[EVM Setup](../../getting_started/am62lx_evm_setup.md)
-::::
-::::{only} SOC_AM275X
-[EVM Setup](../../getting_started/am275x_evm_setup.md)
-::::
-:::
-
-:::{only} SOC_AM64X
-### AM64X-EVM
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-<!-- IMAGE NOT FOUND: am64x_evm_lwip_example_00.png -->
-:::
-
-:::{only} SOC_AM62X
-### AM62X-SK
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-
-![Ethernet cable for CPSW based ethernet](../../images/networking/am62x_sk_cpsw_example.jpg)
-:::
-
-:::{only} SOC_AM62PX
-### AM62PX-SK
-
-#### For CPSW based example
-
-- Connect two ethernet cables to the CPSW RGMII 1 and CPSW RGMII 2 ports in AM62PX-SK from host PC as shown below
-
-```{figure} ../../images/networking/am62px_sk_cpsw_example.jpg
-:width: 70%
-:align: center
-
-**Ethernet cable for CPSW based ethernet**
-```
-:::
-
-:::{only} SOC_AM62LX
-### AM62LX-EVM
-
-#### For CPSW based example
-
-- Connect a ethernet cable to the EVM from host PC as shown below
-:::
-
-:::{only} SOC_AM243X
-### AM243X-EVM
-
-- Connect a ethernet cable to the EVM from host PC as shown below.
-
-<!-- IMAGE NOT FOUND: am64x_evm_lwip_example_00.png -->
-
-### AM243X-LP
-
-:::{admonition} Note
-AM243X-LP has two ethernet Ports which can be configured as both CPSW/ICSS ports.
-:::
-
-- Connect a ethernet cable to the EVM from host PC as shown below.
-
-<!-- IMAGE NOT FOUND: am243x_lp_lwip_example_00.png -->
-:::
-
-### PPS Output
-PPS output is a square wave signal generated by the device. It is used for comparison between the TT (master) and TR( slave) nodes when they are time synchronized.
-On the device, PPS is generated on the SYNC_OUT signal pin from CPTS (Common Platform Time Synchronization) of CPSW.
-
-Out of box configuration for PPS signal output of this example is as follow:
-
-| EVM | Mapped Signal Name | SOC Pin Name | PPS frequency | Output |
-|---|---|---|---|---|
-| am64x-EVM | PRG0_PRU0_GPO17 | U1 | 3.814 KHz | Pin B8 on J2 (i.e PIN8 on J2B) connector |
-| am243x-EVM | PRG0_PRU0_GPO17 | U1 | 3.814 KHz | Pin B8 on J2 (i.e PIN8 on J2B) connector |
-| am243x-LP | MMC1_DAT2 | K20 | 3.814 KHz | Pin3 on J6 connector |
-| am263x-CC | SFDM0_CLK1 | A16 | 3.814 KHz | Pin4 on J6 connector |
-| am263x-LP | SFDM0_CLK1 | A16 | 3.814 KHz | Pin4 on J6 connector |
-
-To set/modify configuration of PPS signal, you may follow the below steps:
-
-1. Configure the bitSelect in EnetApp_enableTsSync() function in tsnapp_cpsw_main.c file. If bit n is selected, 2^(n+1) nano seconds is the time period of the square wave. Please note bitSelect starts from bit 17 which corresponds to 3.814 KHz.
-2. Configure pinmux for PPS Output signal under ENET(CPSW)->'pinmux Config'->'CPTS0_TS_SYNC(CPTS0_TS_SYNC)' and select the appropriate pin as per your EVM.
-
-   ![**Figure**: Syscfg tool CPSW pinmux changes to select PPS signal pin](../../images/networking/gptp_pps_out_syscfg_gui1.png)
-
-3. Signal is generated on the above configured PIN. You may connect oscilloscope on the pin to visualize and compare.
-
-   One sample signal captured using oscilloscope. Blue from gPTP TT (master) and purple is from gPTP TR (slave)
-
-   ![**Figure**: Signal captured on oscilloscope](../../images/networking/gptp_pps_out_scope_capture.jpg)
-
-## Create a network between EVM and host PC
-EVM and PC has to be connected directly as shown below using CAT6 or CAT5 cable. If there is ethernet switch placed in between, make sure the switch is gPTP capable.
-
-![Local network between PC and EVM](../../images/networking/gptp_topology_pc_evm_pc.png)
-
-## Run the example
+### Run the example
 
 :::{admonition} Attention
-If you need to reload and run again, a CPU power-cycle is MUST
+If you need to reload and run again, a CPU power-cycle is required
 :::
 
 - Execute the below command in both PC1 and PC2 terminal, before starting EVM:
 
-```text
-$ sudo ptp4l -i eno1 -m -l 6 -q -f ~/gptp_config.cfg
+```bash
+sudo ptp4l -i eno1 -m -l 6 -q -f ~/gptp_config.cfg
 ```
 
 Replace eno1 with the network interface connected to the PC.
 - You will see logs in the UART terminal as shown in the next section. PC side logs are with Intel i210 card.
 
-:::{only} SOC_AM62X or SOC_AM62DX or SOC_AM62PX or SOC_AM275X
+:::{only} SOC_AM62X or SOC_AM62DX or SOC_AM275X
 - Launch a CCS debug session and run the example executable, see [CCS Launch, Load and Run](../../getting_started/ccs_launch.md)
 :::
 
 :::{only} SOC_AM62LX
 - To Load and Run an example (see `DFU_LOAD_CCS_DEBUG`)
 :::
-
-- Connect board and PC as mentioned in "HW Setup" above.
 
 ## Sample Log Output
 
@@ -488,12 +383,11 @@ IFV:gptp:domainIndex=0, clock_master_sync_receive:the master clock rate to 26240
 domain=0, offset=0nsec, hw-adjrate=26240ppb
         gmsync=true, last_setts64=0nsec
 ```
-::::
 
 ## See Also
 
-[Ethernet And Networking](../../components/networking/networking.rst) |
-[Ethernet TSN CPSW gPTP Bridge Example](enet_cpsw_tsn_gptp_bridge.md) |
-[Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](enet_cpsw_tsn_gptp_tr.md) |
-[Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](enet_cpsw_tsn_gptp_tt.md) |
+[Ethernet And Networking](../../components/networking/networking.rst) <br>
+[Ethernet TSN CPSW gPTP Bridge Example](enet_cpsw_tsn_gptp_bridge.md) <br>
+[Ethernet TSN CPSW gPTP TimeReceiver (gPTP Slave) Example](enet_cpsw_tsn_gptp_tr.md) <br>
+[Ethernet TSN CPSW gPTP TimeTransmitter (gPTP Master) Example](enet_cpsw_tsn_gptp_tt.md) <br>
 [Ethernet TSN and gPTP Stack - API and Integration Guide](../../components/networking/enet_cpsw_tsn_gptp_apiguide.md)

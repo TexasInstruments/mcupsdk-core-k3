@@ -43,11 +43,8 @@ The following diagram shows the usage of Enet LLD top-level APIs by local and re
 
 ## Enet Peripherals
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX or SOC_AM261X
-Enet LLD supports two families of Ethernet devices: CPSW and ICSSG.
-::::
 
-::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM273X or SOC_AWR294X or SOC_AM62LX
+::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62LX
 Enet LLD supports CPSW peripheral.
 ::::
 
@@ -55,10 +52,7 @@ Enet LLD supports CPSW peripheral.
 
 Common Port SWitch (CPSW) subsystems is an IP providing networking functionality. It provide Ethernet packet communication between the connected port(s) and the System on Chip. The total number of ports include host port which is an internal port providing the packet streaming interface to the device internal cores. The external ports are MAC ports supporting Media Independent Interface (MII) like MII, Gigabit Media Independent Interface (GMII), Reduced Media Independent Interface (RMII), Reduced Gigabit Media Independent Interface (RGMII), Serial Gigabit Media Independent Interface (SGMII) and Quad Serial Gigabit Media Independent Interface (QSGMII). The MII modes supported vary based on device variant.
 
-::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62LX or SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM263PX or SOC_AM261X
+::::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X or SOC_AM62LX
 **CPSW3G** is an integrated Ethernet switch IP with three-port: two MAC ports and a CPPI DMA host port. The CPSW3G switch facilitates the transfer of data between external ports along with internal traffic.
 ::::
 
-::::{only} SOC_AM273X or SOC_AWR294X
-**CPSW2G** is an integrated Ethernet switch IP with two-port: one MAC port and a CPPI DMA host port. The CPSW2G switch facilitates the transfer of data between external ports along with internal traffic.
-::::

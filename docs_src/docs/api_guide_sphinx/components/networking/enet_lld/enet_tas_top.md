@@ -41,8 +41,6 @@ Enet LLD provides support for TAS/EST through the following most important IOCTL
 
 ![TAS IOCTL sequence in Enet LLD](../../../images/networking/Enet_Est.png)
 
-:::{only} SOC_AM263X or SOC_AM263PX
-
 ## CPSW Support
 
 ### CPSW EST Driver Implementation
@@ -127,10 +125,4 @@ CPSW driver provides the following private EST timestamp related IOCTLs:
 - `CPSW_MACPORT_IOCTL_EST_DISABLE_TIMESTAMP` - Disables EST packet timestamping.
 - `CPSW_CPTS_IOCTL_LOOKUP_EST_EVENT` - Retrieves EST timestamps from CPTS driver.
 
-:::
 
-:::{only} SOC_AM62PX or SOC_AM62DX or SOC_AM62X or SOC_AM275X
-
-Enet LLD does not support CPSW EST for this SoC.
-
-:::

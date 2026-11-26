@@ -67,7 +67,7 @@ Scatter-gather TX               | Yes                                           
 Scatter-gather RX               | Yes                                              |
 UDMA interrupt pacing           | Yes (realized with timer based polling at 1ms interval) |
 RTOS                            | FreeRTOS                                         |
-RTOS application                | [Enet Lwip CPSW Example](../../../examples/networking/enet_lwip_cpsw.md) in examples |
+RTOS application                | [Enet LwIP CPSW Example](../../../examples/networking/enet_lwip_cpsw.md) in examples |
 TCP/IP stack                    | LwIP version {{ VAR_LWIP_VERSION }}              |
 Host PC tool version            | iperf v2.0.5                                     |
 Number of Rx packet buffers     | 32                                               |
@@ -175,7 +175,7 @@ Ethernet Interface Type         | RGMII at 1 Gbps                               
 Packet buffer memory            | DDR (cached)                                     |
 UDMA interrupt pacing           | No (Disabled for gptp flow)                      |
 RTOS                            | FreeRTOS
-gptp Configuration              | Refer to [Ethernet TSN gPTP Examples](../../../examples/networking/enet_cpsw_tsn_gptp.md) on quick sync configuration|
+gptp Configuration              | Refer to [Ethernet TSN gPTP Examples](../../../examples/examples_networking_gptp.rst) on quick sync configuration|
 
 ### Performance
 | Test | Measured value | 802.1AS Parameters                                                               |
@@ -185,4 +185,4 @@ gptp Configuration              | Refer to [Ethernet TSN gPTP Examples](../../..
 
 ## See Also
 [Ethernet And Networking](../networking.rst)
-[Enet Lwip CPSW Example](../../../examples/networking/enet_lwip_cpsw.md)
+[Enet LwIP CPSW Example](../../../examples/networking/enet_lwip_cpsw.md)

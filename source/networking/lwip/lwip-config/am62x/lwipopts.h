@@ -262,8 +262,8 @@ extern "C"
 /* Maximum number of retransmissions of SYN segments. */
 #define TCP_SYNMAXRTX           4
 
-#define DEFAULT_THREAD_STACKSIZE    (5 * 1024)
-#define TCPIP_THREAD_STACKSIZE      (8 * 1024)
+#define DEFAULT_THREAD_STACKSIZE    (8 * 1024)
+#define TCPIP_THREAD_STACKSIZE      (16 * 1024)
 
 //#define LWIP_FREERTOS_THREAD_STACKSIZE_IS_STACKWORDS (1)
 

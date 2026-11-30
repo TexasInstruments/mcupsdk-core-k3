@@ -1823,7 +1823,7 @@ static void TestMcasp_multiInstanceLoopback(void *args)
         gMcaspOpenParams[i].txCallbackFxn = TestMcasp_txcbMt;
         gMcaspOpenParams[i].rxCallbackFxn = TestMcasp_rxcbMt;
         gMcaspHandle[i] = MCASP_open(i, &gMcaspOpenParams[i]);
-        TEST_ASSERT_NOT_NULL_MESSAGE(gMcaspHandle[0], "MCASP_open failed in multi-instance loopback");
+        TEST_ASSERT_NOT_NULL_MESSAGE(gMcaspHandle[i], "MCASP_open failed in multi-instance loopback");
         mcaspHandle = gMcaspHandle[i];
 
         for (j = 0; j < msgCount; j++)
@@ -4214,6 +4214,9 @@ static void TestMcasp_dmaInitDoneZeroFifoDisabledLoopjobMismatch(void *args)
     cfgH   = (MCASP_Config*)handle;
     obj    = cfgH->object;
     attrs  = (MCASP_Attrs *)cfgH->attrs;
+    /* Save shared FIFO water levels; restored before return so later tests are unaffected */
+    uint32_t savedTxFifoWaterLevel = attrs->txFifoWaterLevel;
+    uint32_t savedRxFifoWaterLevel = attrs->rxFifoWaterLevel;
 
     /* Force fifo disabled (waterLevel=0 path) and initDone==0 */
     attrs->txFifoWaterLevel = 0U;
@@ -4236,6 +4239,8 @@ static void TestMcasp_dmaInitDoneZeroFifoDisabledLoopjobMismatch(void *args)
     status = MCASP_submitRx(handle, &rxMismatchInit0);
     TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_FAILURE, status, "Expected RX failure: count != loopjob.count (initDone=0, FIFO disabled)");
 
+    attrs->txFifoWaterLevel = savedTxFifoWaterLevel;
+    attrs->rxFifoWaterLevel = savedRxFifoWaterLevel;
     MCASP_close(handle);
 }
 
@@ -4271,6 +4276,9 @@ static void TestMcasp_dmaFifoWaterLevelMultipleInitDoneZero(void *args)
     cfgH   = (MCASP_Config*)handle;
     obj    = cfgH->object;
     attrs  = (MCASP_Attrs *)cfgH->attrs;
+    /* Save shared FIFO water levels; restored before return so later tests are unaffected */
+    uint32_t savedTxFifoWaterLevel = attrs->txFifoWaterLevel;
+    uint32_t savedRxFifoWaterLevel = attrs->rxFifoWaterLevel;
 
     /* Enable fifo and set non-trivial waterLevels */
     attrs->txFifoWaterLevel = 5U;  /* arbitrary >1 */
@@ -4324,6 +4332,8 @@ static void TestMcasp_dmaFifoWaterLevelMultipleInitDoneZero(void *args)
     status = MCASP_submitRx(handle, &rxGoodWater);
     TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_SUCCESS, status, "RX should pass: count multiple of fifo water level");
 
+    attrs->txFifoWaterLevel = savedTxFifoWaterLevel;
+    attrs->rxFifoWaterLevel = savedRxFifoWaterLevel;
     MCASP_close(handle);
 }
 
@@ -4361,6 +4371,9 @@ static void TestMcasp_dmaInitDoneZeroRxWaterLevelMultipleFail(void *args)
     cfgH  = (MCASP_Config*)handle;
     obj   = cfgH->object;
     attrs = (MCASP_Attrs *)cfgH->attrs;
+    /* Save shared FIFO water levels; restored before return so later tests are unaffected */
+    uint32_t savedTxFifoWaterLevel = attrs->txFifoWaterLevel;
+    uint32_t savedRxFifoWaterLevel = attrs->rxFifoWaterLevel;
 
     /* Enable RX FIFO with a water level that does not divide ljRxWords; keep initDone == 0 */
     obj->rxDmaIcnt.initDone = 0U;
@@ -4381,6 +4394,8 @@ static void TestMcasp_dmaInitDoneZeroRxWaterLevelMultipleFail(void *args)
     TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_FAILURE, status,
         "Expected RX failure: count not multiple of fifo water level (initDone=0)");
 
+    attrs->txFifoWaterLevel = savedTxFifoWaterLevel;
+    attrs->rxFifoWaterLevel = savedRxFifoWaterLevel;
     MCASP_close(handle);
 }
 
@@ -4412,6 +4427,9 @@ static void TestMcasp_dmaInitDoneZeroRxMismatch(void *args)
     MCASP_Config *cfgH = (MCASP_Config*)handle;
     MCASP_Object *obj   = cfgH->object;
     MCASP_Attrs  *attrs = (MCASP_Attrs *)cfgH->attrs;
+    /* Save shared FIFO water levels; restored before return so later tests are unaffected */
+    uint32_t savedTxFifoWaterLevel = attrs->txFifoWaterLevel;
+    uint32_t savedRxFifoWaterLevel = attrs->rxFifoWaterLevel;
 
     /* Disable RX FIFO and ensure initDone == 0 so the path is taken */
     attrs->rxFifoWaterLevel = 0U;
@@ -4429,6 +4447,8 @@ static void TestMcasp_dmaInitDoneZeroRxMismatch(void *args)
     TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_FAILURE, status,
         "Expected RX failure: count != loopjob.count (initDone=0, fifo disabled)");
 
+    attrs->txFifoWaterLevel = savedTxFifoWaterLevel;
+    attrs->rxFifoWaterLevel = savedRxFifoWaterLevel;
     MCASP_close(handle);
 }
 

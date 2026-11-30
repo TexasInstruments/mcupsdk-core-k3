@@ -142,6 +142,13 @@ int32_t MCASP_openDma(MCASP_Config *config, MCASP_DmaChConfig *dmaChCfg)
 
     if(obj != NULL)
     {
+        /* Start every open with no TR counts computed, so that
+         * MCASP_prepareDmaIcnts derives them from the current FIFO water level
+         * and word size. The counts are otherwise cleared only in
+         * MCASP_disableDmaTx/Rx and would carry over from the previous open. */
+        obj->txDmaIcnt.initDone = 0U;
+        obj->rxDmaIcnt.initDone = 0U;
+
 #if defined (MCASP_TX_EVENT_TYPE_L2G)
         if(SystemP_SUCCESS == status)
         {
@@ -655,6 +662,17 @@ void MCASP_closeDma(MCASP_Config *config, MCASP_DmaChConfig *dmaChCfg)
         txChHandle = dmaChCfg->txChHandle;
         rxChHandle = dmaChCfg->rxChHandle;
 
+#if defined (MCASP_TX_EVENT_TYPE_L2G)
+        /* Unmap the TX L2G event before the BCDMA TX channel is torn down, in
+         * case it is still mapped by MCASP_enableDmaTx. Teardown resets the
+         * channel trigger counter, but the counter also counts events while no
+         * TR is loaded; a McASP TX event arriving after teardown would stay
+         * pending in the channel and fire the first TR of the next
+         * MCASP_enableDmaTx before McASP requests data. */
+        (void)UdmaUtils_unmapLocaltoGlobalEvent(config->object->mcaspDmaHandle,
+                                                MCASP_getTxLocalEventId(config->attrs->instNum));
+#endif
+
         status = Udma_chGetChanEnStatus(txChHandle, &chanEnStatus);
         DebugP_assert(UDMA_SOK == status);
         if(chanEnStatus == 1U)
@@ -1099,6 +1117,14 @@ void MCASP_disableDmaTx(MCASP_Config *config)
     {
         obj = config->object;
         txChHandle = obj->dmaChCfg->txChHandle;
+
+#if defined (MCASP_TX_EVENT_TYPE_L2G)
+        /* Undo the L2G map done in MCASP_enableDmaTx before the BCDMA TX
+         * channel is disabled, so that no McASP TX event can be left pending
+         * in the channel trigger counter after teardown. */
+        (void)UdmaUtils_unmapLocaltoGlobalEvent(obj->mcaspDmaHandle,
+                                                MCASP_getTxLocalEventId(config->attrs->instNum));
+#endif
 
         status = Udma_chGetChanEnStatus(txChHandle, &chanEnStatus);
         DebugP_assert(UDMA_SOK == status);

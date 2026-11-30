@@ -207,6 +207,20 @@ int32_t UdmaUtils_mapLocaltoGlobalEvent(Udma_DrvHandle drvHandle, Udma_ChHandle 
                                         uint32_t localeventID, uint32_t eventMode);
 
 /**
+ *  \brief Unmap an L2G event previously mapped with
+ *         #UdmaUtils_mapLocaltoGlobalEvent so it no longer triggers the
+ *         BCDMA channel.
+ *
+ *  \param drvHandle    [IN] UDMA driver handle.
+ *                           This cannot be NULL.
+ *  \param localeventID [IN] Local event ID passed to
+ *                           #UdmaUtils_mapLocaltoGlobalEvent.
+ *
+ *  \return SYSTEMP_SUCESS OR SYSTEMP_FAILURE.
+ */
+int32_t UdmaUtils_unmapLocaltoGlobalEvent(Udma_DrvHandle drvHandle, uint32_t localeventID);
+
+/**
  * \brief Sets the reload count and index for the TRPD
  *
  * \param trpdMem       [IN] Address to TRPD memory

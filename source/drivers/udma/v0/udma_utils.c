@@ -293,6 +293,31 @@ int32_t UdmaUtils_mapLocaltoGlobalEvent(Udma_DrvHandle drvHandle, Udma_ChHandle 
     return status;
 }
 
+int32_t UdmaUtils_unmapLocaltoGlobalEvent(Udma_DrvHandle drvHandle, uint32_t localeventID)
+{
+    int32_t status = SystemP_SUCCESS;
+
+    if(drvHandle != NULL)
+    {
+        /* Point the local event at UDMA_EVENT_INVALID (GEVIDX all-ones) so it
+         * no longer triggers any BCDMA channel */
+        Udma_DrvObjectInt   *drvHandleInt = (Udma_DrvObjectInt*)drvHandle;
+        if(CSL_PASS != CSL_intaggrMapEventToLocalEvent(&drvHandleInt->iaRegs,
+                                                       UDMA_EVENT_INVALID,
+                                                       localeventID,
+                                                       CSL_INTAGGR_EVT_DETECT_MODE_ACTIVE_HIGH_PULSE))
+        {
+            status = SystemP_FAILURE;
+        }
+    }
+    else
+    {
+        status = SystemP_FAILURE;
+    }
+
+    return status;
+}
+
 int32_t UdmaUtils_setTrpdReload(uint8_t *trpdMem,
                                 uint32_t reloadEnable, uint32_t reloadIdx)
 {

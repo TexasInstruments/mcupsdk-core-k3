@@ -36,6 +36,7 @@ Developer Guides
    ccs_rov
    syscfg_intro
    tirex_intro
+   interrupt_priority_critical_section
 
 Refer below pages for additional useful information for developers to efficiently and easily use the various
 SDK features and tools.
@@ -45,6 +46,7 @@ SDK features and tools.
    - :doc:`Accessing main and wakeup domain peripherals from MCU domain <main_domain_peripheral_access>`
    - :doc:`Developing applications on Device Manager/Wake-up R5 core <develop_dmr5_applications>`
    - :doc:`Enabling Secure Boot <secure_boot>`
+   - :doc:`Interrupt Priority Mask based Critical Sections for R5F <interrupt_priority_critical_section>`
    - :doc:`MCU Reset Isolation <mcu_reset_isolation>`
    - :doc:`Memory Map Layout <memorymap>`
    - :doc:`Modifying resource allocation <resource_allocation>`
@@ -61,6 +63,7 @@ SDK features and tools.
 
    - :doc:`Configuring OptiFlash various IP <optiflash_configuration>`
    - :doc:`Enabling XIP or eXecute In Place <bootflow_xip>`
+   - :doc:`Interrupt Priority Mask based Critical Sections for R5F <interrupt_priority_critical_section>`
    - :doc:`Modifying resource allocation <resource_allocation>`
    - :doc:`Software version check for appImage <appimage_sw_version>`
    - :doc:`Understanding inter-processor communication (IPC) <ipc>`
@@ -116,6 +119,7 @@ SDK features and tools.
    - :doc:`Enabling Secure Boot <secure_boot>`
    - :doc:`Getting SDK 10.00 PLL Updates on SDK 09.x <sysfw_pll_update>`
    - :doc:`Graceful shutdown of remote cores from Linux <graceful_remotecore_shutdown>`
+   - :doc:`Interrupt Priority Mask based Critical Sections for R5F <interrupt_priority_critical_section>`
    - :doc:`Low power mode implementation of remote cores <low_power_mode_aware_remotecore>`
    - :doc:`MCU Reset Isolation <mcu_reset_isolation>`
    - :doc:`Memory Map Layout <memorymap>`

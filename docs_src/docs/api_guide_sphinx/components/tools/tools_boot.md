@@ -814,6 +814,7 @@ GCC AARCH64 compiler installation is required for HSM appimage generation. Refer
 ::::
 
 - This tool generates a HSM Appimage by taking the HSM binaries (.bin file) as input and generates an appimage containing the input HSM binary.
+- The tool also generates signed raw HSM binaries for direct loading to HSM RAM at address 0x43C00000, in addition to the AppImage format loaded via DDR.
 - The input file location can be mentioned in the `config.mak` file located at {SDK_INSTALL_PATH}/tools/boot/HSMAppimageGen/board/{{ VAR_BOARD_NAME_LOWER }}
 - The input file name for HSM bin file can be mentioned in the `config.mak` file.
   - `#Input binary name`\n
@@ -821,7 +822,7 @@ GCC AARCH64 compiler installation is required for HSM appimage generation. Refer
 - The output appimage name can be mentioned in the `config.mak` file.
   - `#Output appimage name`\n
     `HSM_APPIMAGE_NAME=hsm.appimage`\n
-- Run the makefile at {SDK_INSTALL_PATH}/tools/boot/HSMAppimageGen to generate the HSM appimage
+- Run the makefile at {SDK_INSTALL_PATH}/tools/boot/HSMAppimageGen to generate the HSM appimage and signed raw binary
   - For Windows
 
     ```
@@ -841,7 +842,9 @@ GCC AARCH64 compiler installation is required for HSM appimage generation. Refer
 - Incase of AM62X-SIP-SK board, use `am62x-sip-sk` as the BOARD in make command
 ::::
 
-- The HSM appimage wil be generated at {SDK_INSTALL_PATH}/tools/boot/HSMAppimageGen/board/{{ VAR_BOARD_NAME_LOWER }} after running the makefile
+- The makefile generates the following outputs:
+- The raw signed binaries support both encrypted and non-encrypted configurations (controlled by `ENC_ENABLED` in devconfig)
+- The HSM appimage and raw signed binary will be generated at {SDK_INSTALL_PATH}/tools/boot/HSMAppimageGen/board/{{ VAR_BOARD_NAME_LOWER }} after running the makefile
 :::::
 
 

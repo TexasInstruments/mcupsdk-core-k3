@@ -63,16 +63,16 @@
 /* ========================================================================== */
 
 /* Mono Buffer */
-int32_t gAasrcRxMonoBuffer[MONO_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
-int32_t gAasrcTxMonoBuffer[MONO_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
+int32_t gAasrcRxMonoBuffer[MONO_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
+int32_t gAasrcTxMonoBuffer[MONO_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
 
 /* Stereo Buffer */
-int32_t gAasrcRxStereoBuffer[STEREO_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
-int32_t gAasrcTxStereoBuffer[STEREO_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
+int32_t gAasrcRxStereoBuffer[STEREO_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
+int32_t gAasrcTxStereoBuffer[STEREO_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
 
 /* Group(5) Buffer */
-int32_t gAasrcRxGroupBuffer[GROUP_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
-int32_t gAasrcTxGroupBuffer[GROUP_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256)));
+int32_t gAasrcRxGroupBuffer[GROUP_INPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
+int32_t gAasrcTxGroupBuffer[GROUP_OUTPUT_TRANSACTION_SAMPLE_COUNT] __attribute__((aligned(256), section(".aasrc_buffer")));
 
 /* Transactions */
 AASRC_Transaction txnRx[CONFIG_AASRC_NUM_INSTANCES][CONFIG_AASRC0_NUM_CH] = {0};

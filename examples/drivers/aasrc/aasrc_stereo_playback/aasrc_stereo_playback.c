@@ -93,8 +93,8 @@ asrcTxnArgs  gAasrcTransmitTxnArgs[APP_AUDIO_TRANSMIT_TRANSACTION_COUNT] =   {0}
 asrcTxnArgs  gAasrcReceiveTxnArgs[APP_AUDIO_RECEIVE_TRANSACTION_COUNT] =   {0};
 
 /* Buffers for audio transmit and Receive */
-uint32_t gAudioBufferTx[APP_AUDIO_TRANSMIT_TRANSACTION_COUNT][APP_AUDIO_TRANSMIT_SAMPLE_BUFF_SIZE] __attribute__((aligned(256)));
-uint32_t gAudioBufferRx[APP_AUDIO_RECEIVE_TRANSACTION_COUNT][APP_AUDIO_RECEIVE_SAMPLE_BUFF_SIZE] __attribute__((aligned(256)));
+uint32_t gAudioBufferTx[APP_AUDIO_TRANSMIT_TRANSACTION_COUNT][APP_AUDIO_TRANSMIT_SAMPLE_BUFF_SIZE] __attribute__((aligned(256), section(".aasrc_buffer")));
+uint32_t gAudioBufferRx[APP_AUDIO_RECEIVE_TRANSACTION_COUNT][APP_AUDIO_RECEIVE_SAMPLE_BUFF_SIZE] __attribute__((aligned(256), section(".aasrc_buffer")));
 
 /* ========================================================================== */
 /*                              Function Declaration                          */

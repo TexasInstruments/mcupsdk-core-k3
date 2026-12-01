@@ -69,4 +69,6 @@ SECTIONS
 
     .benchmark_buffer:     > C75_0_OCRAM ALIGN (32)
 
+    .aasrc_buffer:         > C75_0_OCRAM ALIGN (256)
+
 }

@@ -372,7 +372,7 @@ static void test_dm_full_test(void *args)
         DebugP_log("\r\n test_sciclient_setdevice: All testcase passed successfully \r\n");
     }
 
-   if(sumFailure > 0)
+    if(sumFailure > 0)
     {
         DebugP_log("\r\n\r\n Overall test status: %d testcase failed \r\n", sumFailure);
     }

@@ -3098,6 +3098,96 @@ int8_t test_sciclient_processPmMessage(void)
         failCount++;
     }
 
+#if defined(CONFIG_LPM_DM)
+    /*
+     * Covers the SCICLIENT_DEV_BOARD0 handling in TISCI_MSG_SET_DEVICE and
+     * TISCI_MSG_GET_DEVICE of Sciclient_ProcessPmMessage.
+     */
+    struct tisci_msg_set_device_req setReq;
+    struct tisci_msg_get_device_req getReq;
+
+    /* Invalid host id: handler fails (-EINVAL), but the function returns pass and only NAKs */
+    setReq.hdr.type = TISCI_MSG_SET_DEVICE;
+    setReq.hdr.host = 0xFFU;
+    setReq.id = SCICLIENT_DEV_BOARD0;
+    setReq.state = TISCI_MSG_VALUE_DEVICE_SW_STATE_ON;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* Host id with no index mapping: NAK only */
+    setReq.hdr.host = 1U;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    setReq.hdr.type = TISCI_MSG_SET_DEVICE;
+    setReq.hdr.host = TISCI_HOST_ID_A53_0;
+    setReq.id = SCICLIENT_DEV_BOARD0;
+    setReq.state = TISCI_MSG_VALUE_DEVICE_SW_STATE_AUTO_OFF;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* GET_DEVICE with no host active: OFF */
+    getReq.hdr.type = TISCI_MSG_GET_DEVICE;
+    getReq.hdr.host = TISCI_HOST_ID_A53_0;
+    getReq.id = SCICLIENT_DEV_BOARD0;
+    retVal = Sciclient_ProcessPmMessage(0U, &getReq);
+    if((retVal != SystemP_SUCCESS))
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* SET_DEVICE ON for a valid host sets its bit */
+    setReq.state = TISCI_MSG_VALUE_DEVICE_SW_STATE_ON;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* GET_DEVICE with one host active: ON */
+    getReq.hdr.type = TISCI_MSG_GET_DEVICE;
+    getReq.hdr.host = TISCI_HOST_ID_A53_0;
+    getReq.id = SCICLIENT_DEV_BOARD0;
+    retVal = Sciclient_ProcessPmMessage(0U, &getReq);
+    if((retVal != SystemP_SUCCESS))
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* Unrecognized state: NAK only */
+    setReq.state = 3U;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* SET_DEVICE OFF to reset the state */
+    setReq.state = TISCI_MSG_VALUE_DEVICE_SW_STATE_AUTO_OFF;
+    retVal = Sciclient_ProcessPmMessage(0U, &setReq);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+#endif
+
     return failCount;
 }
 

@@ -41,13 +41,6 @@ BOOTLOADER_UNIFLASH_STATUSCODE_FLASH_ERASE_ERROR      = 0x50000001
 CONFIG_FLASH_TYPE_SERIAL            = 0x00000001
 CONFIG_FLASH_TYPE_PARALLEL          = 0x00000002
 
-ROM_DFU_SUPPORTED_DEVICES = set([
-    "am243x",
-    "am261x",
-    "am64x",
-    "am275x",
-])
-
 dfu_cmd = ""
 if os.name == 'posix':
     dfu_cmd = "dfu-util"
@@ -172,22 +165,28 @@ def get_dfu_cmd(use_sdk_utility):
     debug_log("Using DFU utility '{}'".format(dfu_cmd))
     return dfu_cmd
 
-def resolve_flashwriter_transport(device, transport, serial_port):
+def resolve_flashwriter_transport(transport, serial_port):
+    """
+    Determine the transport method for sending the flash writer.
+
+    Args:
+        transport: User-specified transport ("auto", "uart", or "dfu")
+        serial_port: Serial port string if provided, None otherwise
+
+    Returns:
+        "uart" or "dfu" transport method
+    """
     if(transport == "uart" or transport == "dfu"):
-        debug_log("Flashwriter transport forced to '{}' for device '{}'".format(transport, device))
+        debug_log("Flashwriter transport forced to '{}'".format(transport))
         return transport
 
     # Auto-detect based on serial port availability
     if(serial_port != None):
-        debug_log("Serial port provided, auto-selected UART transport for device '{}'".format(device))
+        debug_log("Serial port provided, auto-selected UART transport")
         return "uart"
 
-    if(device.lower() in ROM_DFU_SUPPORTED_DEVICES):
-        debug_log("No serial port provided, auto-selected DFU transport for device '{}'".format(device))
-        return "dfu"
-
-    debug_log("Auto-selected UART transport for device '{}'".format(device))
-    return "uart"
+    debug_log("No serial port provided, auto-selected DFU transport")
+    return "dfu"
 
 # Add the file header with metadata to the file to be sent. Expects a validated linecfg
 def create_temp_file(linecfg):
@@ -564,9 +563,7 @@ def main(argv):
     my_parser.add_argument('-a', '--alt', required=False, type=int, default=0, help="The alt setting used for DFU transfer. An alt setting number defines the target memory on SOC. Default value = 0")
     my_parser.add_argument('-i', '--interface', required=False, type=int, default=0, help="Selects the interface number used for DFU. Default value = 0")
     my_parser.add_argument('-t', '--transfer-size', required=False, type=int, default=512, help="Defines the number of bytes that will be transfered per setup transaction. Default transfer_size = 512 Bytes")
-    my_parser.add_argument('--device', required=False, default="am275x", help="Device name used to determine whether ROM DFU is supported in auto mode.")
     my_parser.add_argument('--flashwriter-transport', required=False, default="auto", choices=["auto", "uart", "dfu"], help="How to receive the flash writer: auto, uart or dfu. Default is auto.")
-    my_parser.add_argument('--rom-dfu-devices', required=False, help="Comma separated device names that should be treated as ROM DFU capable for this run.")
     my_parser.add_argument('--use-sdk-utility', action="store_true", required=False, help="Selects the custom build SDK-DFU util instead of standard one")
     my_parser.add_argument('--enum-timeout', required=False, type=int, default=DFU_ENUMERATION_TIMEOUT_SEC, help="Timeout in seconds to wait for DFU enumeration. Default = {} seconds".format(DFU_ENUMERATION_TIMEOUT_SEC))
     my_parser.add_argument('--verbose', action="store_true", required=False, help="Enable verbose debug logging. Shows detailed information about operations.")
@@ -577,24 +574,16 @@ def main(argv):
     global g_verbose
     g_verbose = args.verbose
 
-    debug_log("Parsed arguments: cfg={}, file={}, operation={}, flash_writer={}, device={}, flashwriter_transport={}".format(args.cfg, args.file, args.operation, args.flash_writer, args.device, args.flashwriter_transport))
+    debug_log("Parsed arguments: cfg={}, file={}, operation={}, flash_writer={}, flashwriter_transport={}".format(args.cfg, args.file, args.operation, args.flash_writer, args.flashwriter_transport))
 
     DFU_ENUMERATION_TIMEOUT_SEC = args.enum_timeout
     debug_log("DFU enumeration timeout set to {} second(s)".format(DFU_ENUMERATION_TIMEOUT_SEC))
-
-    if(args.rom_dfu_devices != None):
-        ROM_DFU_SUPPORTED_DEVICES.clear()
-        for device in args.rom_dfu_devices.split(','):
-            device = device.strip().lower()
-            if(device != ""):
-                ROM_DFU_SUPPORTED_DEVICES.add(device)
-        debug_log("Overrode ROM DFU capable device list: {}".format(sorted(ROM_DFU_SUPPORTED_DEVICES)))
 
     get_dfu_cmd(args.use_sdk_utility)
 
     serialport = args.serial_port
     config_file = args.cfg
-    flashwriter_transport = resolve_flashwriter_transport(args.device, args.flashwriter_transport, serialport)
+    flashwriter_transport = resolve_flashwriter_transport(args.flashwriter_transport, serialport)
     debug_log("Effective flashwriter transport is '{}'".format(flashwriter_transport))
     cmdlinecfg.filename = args.file
     cmdlinecfg.offset = args.flash_offset

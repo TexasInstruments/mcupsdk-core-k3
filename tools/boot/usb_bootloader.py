@@ -47,6 +47,7 @@ DFU_TRANSFER_SIZE_GRANULARITY = 64
 DFU_ENUMERATION_TIMEOUT_SEC = 60
 DFU_ENUMERATION_POLL_INTERVAL_SEC = 0.02
 DFU_POST_OBJECT_READY_TIMEOUT_SEC = 1
+DFU_FINAL_TRANSFER_TIMEOUT_SEC = 3
 DFU_POST_OBJECT_POLL_INTERVAL_SEC = 0.02
 DFU_TRANSIENT_RETRY_COUNT = 5
 DFU_RETRY_DELAY_SEC = 0.5
@@ -374,7 +375,17 @@ def run_dfu_download(dfu_cmd, filename, interface, alt_setting, transfer_size, r
 
         start_time = time.time()
         try:
-            result = subprocess.run(command, capture_output=True, text=True)
+            # For final transfer, use shorter timeout since device may boot and disconnect
+            timeout = DFU_FINAL_TRANSFER_TIMEOUT_SEC if allow_status_loss else None
+            result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # Expected for final transfer - device booted and disconnected
+            if allow_status_loss:
+                close_progress_bar(bar)
+                debug_log("DFU command timed out after final transfer (expected - device booted)", level="INFO")
+                return round(time.time() - start_time, 2)
+            close_progress_bar(bar)
+            raise RuntimeError("DFU transfer timed out for '{}'".format(filename))
         except Exception:
             close_progress_bar(bar)
             raise
@@ -796,9 +807,12 @@ def send_dfu_object(dfu_cmd, interface, alt_setting, transfer_size, header_bytes
             description, len(header_bytes), len(payload_bytes), total_size))
 
         allow_status_loss = False
+        skip_wait_before = False
         if len(header_bytes) >= 8:
             msg_type = struct.unpack_from("<I", header_bytes, 4)[0]
             allow_status_loss = (msg_type == SBL_DFU_MSG_TRANSFER_COMPLETED)
+            # For final message, device will boot and disconnect - skip pre-wait
+            skip_wait_before = (msg_type == SBL_DFU_MSG_TRANSFER_COMPLETED)
 
         elapsed = run_dfu_download(
             dfu_cmd,
@@ -808,7 +822,7 @@ def send_dfu_object(dfu_cmd, interface, alt_setting, transfer_size, header_bytes
             transfer_size,
             allow_status_loss=allow_status_loss,
             show_progress=False,
-            wait_for_idle_before_download=True,
+            wait_for_idle_before_download=(not skip_wait_before),
         )
     finally:
         if os.path.exists(object_path):

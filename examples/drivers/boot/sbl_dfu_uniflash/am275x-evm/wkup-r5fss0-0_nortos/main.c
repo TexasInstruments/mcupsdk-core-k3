@@ -116,12 +116,6 @@ int main()
     status = Board_driversOpen();
     DebugP_assert(status == SystemP_SUCCESS);
 
-    DebugP_log("Uniflash Started\r\n");
-
-    tusb_init();
-
-    DebugP_log("[USB][DFU] Device mode started\r\n");
-
     dfu_task();
 
     Drivers_close();

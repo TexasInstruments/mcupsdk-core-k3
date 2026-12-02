@@ -268,8 +268,6 @@ void App_bootDFU()
 
         Bootloader_profileAddProfilePoint("USB Init");
 
-        DebugP_log("Waiting for USB DFU connection...\r\n");
-
         /* Main USB task loop - wait for DFU transfer to complete */
         while(!gTransferComplete && !gTransferError)
         {

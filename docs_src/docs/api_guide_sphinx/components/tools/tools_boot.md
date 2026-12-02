@@ -600,6 +600,130 @@ be ensured that the same is followed as part of the post build steps.
 ::::
 
 
+::::{only} SOC_AM275X
+## USB Bootloader Python Script
+   - This script is used for booting applications via SBL DFU (Device Firmware Upgrade) using USB
+   - The script automates the entire boot flow and handles MCELF (Multicore ELF) parsing and fragmentation
+   - Make sure that python3 and its dependent modules are installed in the host machine as mentioned in [Python3](../../getting_started/download_and_install.md)
+   - Make sure the UART port used for terminal is identified as mentioned in [Setup UART Terminal](../../getting_started/am275x_evm_setup.md)
+   - Make sure you have the EVM power cable, UART cable, and USB cable connected as shown in [Cable Connections](../../getting_started/am275x_evm_setup.md)
+
+   **Features**
+   - **Automatic Transport Selection**:
+     - If serial port provided via `-p` → UART XMODEM for SBL transfer
+     - No serial port → ROM DFU for SBL transfer
+   - **MCELF Parsing**: Parses multicore ELF images and extracts:
+     - X.509 certificates
+     - ELF headers (32-bit and 64-bit support)
+     - Program headers and note segment (core mapping)
+     - Loadable segments with metadata
+   - **Fragmented Transfer Protocol**: Implements object-based DFU protocol
+     - Sends metadata objects (8KB max)
+     - Sends segment objects with headers
+     - Sends completion markers
+   - **Session Management**: Generates unique session IDs and tracks transfer state
+   - **Error Handling**: Retry logic for transient USB errors
+   - **Progress Display**: Shows real-time transfer progress
+
+   **Command Line Options**
+
+   | Option | Description | Default |
+   |---|---|---|
+   | `--cfg` | Configuration file path | Required |
+   | `-p, --serial-port` | Serial port for UART bootstrap (e.g., /dev/ttyUSB0) | None (uses ROM DFU) |
+   | `--verbose` | Enable verbose debug logging | False |
+
+   **Usage Examples**
+
+   - **ROM DFU Bootstrap** (Recommended)
+     - **POWER OFF the EVM**
+     - Switch to [DFU BOOT MODE](../../getting_started/am275x_evm_setup.md)
+     - **POWER ON the EVM**
+     - Run the script:
+
+       For Linux:
+
+           cd ${SDK_INSTALL_PATH}/tools/boot
+           python3 usb_bootloader.py --cfg=sbl_prebuilt/am275x-evm/sbl_dfu_hs_fs.cfg
+
+       For Windows:
+
+           cd ${SDK_INSTALL_PATH}/tools/boot
+           python usb_bootloader.py --cfg=sbl_prebuilt\am275x-evm\sbl_dfu_hs_fs.cfg
+
+   - **UART Bootstrap**
+     - **POWER OFF the EVM**
+     - Switch to [UART BOOT MODE](../../getting_started/am275x_evm_setup.md)
+     - **POWER ON the EVM**
+     - Confirm 'C' character appears on UART terminal every 2-3 seconds
+     - Close the UART terminal
+     - Run the script with serial port:
+
+       For Linux:
+
+           cd ${SDK_INSTALL_PATH}/tools/boot
+           python3 usb_bootloader.py --cfg=sbl_prebuilt/am275x-evm/sbl_dfu_hs_fs.cfg -p /dev/ttyUSB0
+
+       For Windows:
+
+           cd ${SDK_INSTALL_PATH}/tools/boot
+           python usb_bootloader.py --cfg=sbl_prebuilt\am275x-evm\sbl_dfu_hs_fs.cfg -p COM<x>
+
+   :::{admonition} Note
+   For HS-SE device, use `sbl_dfu_hs.cfg` as the configuration file.
+   :::
+
+   **Script Workflow**
+
+   1. Parse configuration file and resolve file paths
+   2. Select bootstrap transport (UART if serial port provided, otherwise ROM DFU)
+   3. Wait for device enumeration (ROM DFU or UART)
+   4. Send SBL DFU bootloader via selected transport
+   5. Wait for SBL DFU to enumerate (1s settle time)
+   6. For each MCELF image:
+      - Parse MCELF structure (certificate, ELF headers, segments)
+      - Create and send metadata object (header + first 4KB)
+      - For each PT_LOAD segment:
+        - Create and send segment object (header + segment data)
+      - Send IMG_TRANSFER_DONE marker
+   7. Send TRANSFER_COMPLETED marker
+   8. Report transfer statistics and boot status
+
+   **Script Output**
+
+       Parsing config file ...
+       Parsing config file ... SUCCESS. Found 3 command(s) !!!
+
+       Executing command 1 of 3 ...
+       Found SBL DFU bootloader ... sending sbl_dfu.release.hs_fs.tiimage
+       Sending sbl_dfu.release.hs_fs.tiimage ...
+       Sent bootloader sbl_dfu.release.hs_fs.tiimage of size 453577 bytes in 1.36s.
+
+       Executing command 2 of 3 ...
+       Sending application1.mcelf.hs_fs ...
+       Transferring: 100%|████████| 52.7k/52.7k [00:03<00:00, 20.2kbytes/s]
+       Sent application1.mcelf.hs_fs of size 52734 bytes in 3.21s.
+
+       Executing command 3 of 3 ...
+       Sending application2.mcelf.hs_fs ...
+       Transferring: 100%|████████| 48.2k/48.2k [00:02<00:00, 19.8kbytes/s]
+       Sent application2.mcelf.hs_fs of size 48256 bytes in 2.95s.
+
+   **DFU Object Protocol Details**
+
+   The script implements a custom fragmented protocol on top of standard USB DFU:
+
+   - **METADATA Object (0x01)**: Contains X.509 cert, ELF headers, program headers, note segment
+   - **SEGMENT Object (0x02)**: Contains raw segment data for direct loading to core memory
+   - **IMG_TRANSFER_DONE Marker (0x03)**: Signals completion of one MCELF image
+   - **TRANSFER_COMPLETED Marker (0x04)**: Signals all images sent, triggers boot
+
+   Each object has a 36-byte header with magic number (0xBF0000BF), message type, session ID, segment metadata, core ID, and load address.
+
+   For more details, see [SBL DFU](../../examples/drivers/sbl_dfu.md)
+::::
+
+
 :::{only} SOC_J722S
 **QNX Appimage Generator Tool**
    - This tool generates a QNX Appimage by taking the (ATF, OPTEE, IFS-QNX) as input.

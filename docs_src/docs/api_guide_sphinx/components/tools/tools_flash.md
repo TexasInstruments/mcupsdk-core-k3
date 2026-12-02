@@ -9,7 +9,13 @@ Flashing tools allow flashing binaries to the flash on an EVM.
 - [UART Uniflash](#uart-uniflash)
 ::::
 
-::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X or SOC_AM275X
+::::{only} SOC_AM275X
+- [UART Uniflash](#uart-uniflash)
+- [USB DFU Uniflash](#usb-dfu-uniflash)
+- [JTAG Uniflash](#jtag-uniflash)
+::::
+
+::::{only} SOC_AM64X or SOC_AM243X or SOC_AM263X or SOC_AM273X or SOC_AWR294X
 - [UART Uniflash](#uart-uniflash)
 - [JTAG Uniflash](#jtag-uniflash)
 ::::
@@ -1131,6 +1137,216 @@ This section has more detailed sequence of steps that happen underneath the tool
       - If the GUI seems to hang, re-check the selected COM port and make sure the EVM is **powered ON** and in **UART boot mode**
       - The GUI is based on the `uart_uniflash.py` CLI script, and reuses a lot of objects and functions, so core functionality is the same among both.
       - In manual config case, if a drop down is non blank it is assumed that the file provided there needs to be flashed. So it will be picked up and used when `FLASH` button is clicked. If this is not required, make sure to delete it and keep it blank, the drop down is editable. This is true for the config file drop down as well, but the mishap is more probable in manual config case.
+::::
+
+
+::::{only} SOC_AM275X
+
+## USB DFU Uniflash
+
+(usb-dfu-uniflash)=
+
+USB DFU is used as the transport to send flash-writer and files to the EVM for programming flash memory.
+
+### Introduction
+
+USB DFU Uniflash is a USB-based flash programming solution that uses the DFU (Device Firmware Upgrade) protocol to transfer files to the device and program them into flash memory (OSPI NOR or eMMC). It provides an alternative to UART-based flashing with the following characteristics:
+
+- Uses standard USB DFU class for firmware transfer
+- Supports both ROM DFU and UART transports for initial flash-writer loading
+- Programs OSPI NOR flash and eMMC storage
+- Performs flash write, verify, and erase operations
+- Runs as a persistent flash server - stays active after each file operation
+
+The workflow involves:
+1. Sending the DFU uniflash application (flash-writer) to the device via ROM DFU or UART
+2. The flash-writer enumerates as a USB DFU device and waits for files
+3. Host script sends files with operation metadata (flash offset, operation type)
+4. Flash-writer processes each file and performs the requested operation (write/verify/erase)
+
+### Tool Requirements on Host PC
+
+- Python 3.x with required packages (see [Python3](../../getting_started/download_and_install.md))
+- Python packages: pyserial, xmodem, tqdm
+- **dfu-util** tool for USB DFU communication:
+  - **Linux**: Install via package manager: `sudo apt-get install dfu-util`
+  - **Windows**: Install from [dfu-util website](http://dfu-util.sourceforge.net/). On Windows, ensure appropriate USB generic drivers are installed for DFU devices.
+
+### Important Files and Folders
+
+<table>
+<tr>
+    <th>Folder/Files</th>
+    <th>Description</th>
+</tr>
+<tr><td colspan="2" bgcolor=#F0F0F0> ${SDK_INSTALL_PATH}/tools/boot/</td></tr>
+<tr>
+    <td>usb_dfu_uniflash.py</td>
+    <td>USB DFU flashing tool. Automatically selects ROM DFU or UART transport for sending the flash-writer, then uses dfu-util to send files for flashing.</td>
+</tr>
+<tr>
+    <td>sbl_prebuilt/am275x-evm/</td>
+    <td>Pre-built flash-writer images and default flash configuration files for AM275x EVM</td>
+</tr>
+<tr><td colspan="2" bgcolor=#F0F0F0> ${SDK_INSTALL_PATH}/examples/drivers/boot/</td></tr>
+<tr>
+    <td>sbl_dfu_uniflash</td>
+    <td>USB DFU-based flash-writer application that runs on the EVM to receive files and program flash memory</td>
+</tr>
+<tr>
+    <td>sbl_ospi</td>
+    <td>OSPI bootloader application that needs to be flashed at offset 0x0. When in OSPI boot mode, this bootloader will boot the user application</td>
+</tr>
+<tr>
+    <td>sbl_emmc</td>
+    <td>eMMC bootloader application for booting from eMMC storage</td>
+</tr>
+</table>
+
+### Flash Configuration File
+
+Create a flash configuration file using the default configuration files as reference:
+
+**For OSPI NOR flash:**
+- HS-FS device: `${SDK_INSTALL_PATH}/tools/boot/sbl_prebuilt/am275x-evm/default_sbl_dfu_ospi_hs_fs.cfg`
+- HS-SE device: `${SDK_INSTALL_PATH}/tools/boot/sbl_prebuilt/am275x-evm/default_sbl_dfu_ospi_hs.cfg`
+
+**For eMMC flash:**
+- HS-FS device: `${SDK_INSTALL_PATH}/tools/boot/sbl_prebuilt/am275x-evm/default_sbl_dfu_emmc_hs_fs.cfg`
+- HS-SE device: `${SDK_INSTALL_PATH}/tools/boot/sbl_prebuilt/am275x-evm/default_sbl_dfu_emmc_hs.cfg`
+
+**Configuration file format:**
+
+```
+# Flash writer binary (sent first to device)
+--flash-writer=sbl_prebuilt/am275x-evm/sbl_dfu_uniflash.release.hs_fs.tiimage
+
+# OSPI bootloader (flashed at offset 0x0)
+--file=sbl_prebuilt/am275x-evm/sbl_ospi.release.hs_fs.tiimage --operation=flash --flash-offset=0x0
+
+# Application image (flashed at offset 0x80000)
+--file=path/to/your_application.release.appimage.hs_fs --operation=flash --flash-offset=0x80000
+
+# Optional: Verify operation
+--file=path/to/your_application.release.appimage.hs_fs --operation=flash-verify --flash-offset=0x80000
+
+# Optional: Erase operation (specify size to erase)
+--operation=flash-erase --flash-offset=0x200000 --erase-size=0x10000
+```
+
+**Available operations:**
+- `flash` - Write file to flash at specified offset
+- `flash-verify` - Verify previously flashed file at specified offset
+- `flash-erase` - Erase flash region (requires `--erase-size` parameter)
+- `flash-emmc` - Write file to eMMC (use for eMMC configuration files)
+- `flash-emmc-verify` - Verify file in eMMC
+
+### Basic Steps to Flash Files
+
+#### Getting Ready to Flash
+
+- Build the flash-writer application (`sbl_dfu_uniflash`) and bootloader (`sbl_ospi` or `sbl_emmc`), or use pre-built binaries from `${SDK_INSTALL_PATH}/tools/boot/sbl_prebuilt/am275x-evm/`
+- Build your application - note the path to the file
+- Install Python and dfu-util as mentioned above
+- Identify the UART port on the EVM (see [AM275x EVM Setup](../../getting_started/am275x_evm_setup.md))
+- Create or edit a flash configuration file (see [Flash Configuration File](#flash-configuration-file))
+
+#### Transport Selection
+
+The script automatically selects the transport method:
+
+- **No `-p` option (or `-p` not provided)**: Uses **ROM DFU** transport
+  - Requires EVM in ROM DFU boot mode
+  - Flash-writer sent via ROM DFU using dfu-util
+
+- **`-p <serial-port>` option provided**: Uses **UART** transport
+  - Requires EVM in UART boot mode
+  - Flash-writer sent via UART using XMODEM protocol
+
+#### Flashing with ROM DFU Transport
+
+**Step 1: Set Boot Mode**
+- Set EVM to ROM DFU boot mode (see [AM275x EVM Setup](../../getting_started/am275x_evm_setup.md))
+- Power on the EVM
+- Connect USB cable between EVM and host PC
+
+**Step 2: Verify DFU Device**
+
+Run `dfu-util -l` to verify the ROM DFU device is detected.
+
+**Step 3: Run Flash Script**
+
+For Linux:
+```bash
+cd ${SDK_INSTALL_PATH}/tools/boot
+python3 usb_dfu_uniflash.py --cfg=sbl_prebuilt/am275x-evm/default_sbl_dfu_ospi_hs_fs.cfg
+```
+
+For Windows:
+```bat
+cd %SDK_INSTALL_PATH%\tools\boot
+python usb_dfu_uniflash.py --cfg=sbl_prebuilt\am275x-evm\default_sbl_dfu_ospi_hs_fs.cfg
+```
+
+#### Flashing with UART Transport
+
+**Step 1: Set Boot Mode**
+- Set EVM to UART boot mode (see [AM275x EVM Setup](../../getting_started/am275x_evm_setup.md))
+- Power on the EVM
+
+**Step 2: Run Flash Script**
+
+For Linux:
+```bash
+cd ${SDK_INSTALL_PATH}/tools/boot
+python3 usb_dfu_uniflash.py --cfg=sbl_prebuilt/am275x-evm/default_sbl_dfu_ospi_hs_fs.cfg -p /dev/ttyACM0
+```
+
+For Windows:
+```bat
+cd %SDK_INSTALL_PATH%\tools\boot
+python usb_dfu_uniflash.py --cfg=sbl_prebuilt\am275x-evm\default_sbl_dfu_ospi_hs_fs.cfg -p COM4
+```
+
+Replace `/dev/ttyACM0` or `COM4` with the actual UART serial port.
+
+#### After Flashing
+
+- If flashing is successful, power OFF the EVM
+- Set the EVM to OSPI boot mode (or eMMC boot mode if you flashed to eMMC)
+- Power ON the EVM to run the flashed application
+
+### Command Line Options
+
+```bash
+python usb_dfu_uniflash.py --help
+```
+
+**Common options:**
+- `--cfg=<file>` - Path to flash configuration file (required)
+- `-p <port>` - Serial port for UART transport (optional, enables UART mode)
+- `--verbose` - Enable verbose output for debugging
+
+### Script Workflow
+
+1. **Parse Configuration File**: Reads flash-writer path and list of files with operations
+2. **Send Flash-Writer**:
+   - If `-p` provided: Send via UART using XMODEM protocol
+   - Otherwise: Send via ROM DFU using dfu-util
+3. **Wait for DFU Device**: Flash-writer enumerates as USB DFU device
+4. **Process Each File**: For each file in the config:
+   - Prepare uniflash file header with operation type, flash offset, file size
+   - Send file to DFU device using dfu-util
+   - Flash-writer processes the file and performs the requested operation
+   - Check DFU status for success/error
+5. **Complete**: All files processed, device remains ready for more operations
+
+### See Also
+
+- [SBL DFU Uniflash Example](../../examples/drivers/sbl_dfu_uniflash.md)
+- [USB Device Driver](../drivers/usb.md)
+- [USB Bootloader Python Script](tools_boot.md#usb-bootloader-python-script)
+
 ::::
 
 

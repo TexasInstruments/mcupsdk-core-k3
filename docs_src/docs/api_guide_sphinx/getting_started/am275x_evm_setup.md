@@ -207,6 +207,14 @@ This mode is used to flash files to the board flash via UART. It can also be use
 ```
 ![UART BOOT MODE](../images/am275x/boot_pins_uart_boot_mode.png)
 
+#### USB DFU BOOT MODE
+This mode is used to flash files to the board flash via USB DFU. It can also be used to boot applications via USB DFU.
+```
+    BOOTMODE [ 8 : 15 ] (SW1) = 0110 0000
+    BOOTMODE [ 0 :  7 ] (SW2) = 1100 1010
+```
+![USB BOOT MODE](../images/am275x/boot_pins_dfu_boot_mode.png)
+
 #### OSPI NOR BOOT MODE
 This mode is used to boot flashed applications via EVM flash like OSPI NOR flash
 ```

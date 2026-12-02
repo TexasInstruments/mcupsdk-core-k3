@@ -1,18 +1,80 @@
 # SBL DFU {#EXAMPLES_DRIVERS_SBL_DFU}
 
-This example is a USB DFU-based flash-writer application. It receives firmware image files over USB and programs the target flash at the offsets specified in the file header.
+## Introduction
 
-# Introduction
+**SBL_DFU** is a bootloader that boots multicore applications received via USB DFU (Device Firmware Upgrade). It is analogous to the UART bootloader (SBL UART).
 
-The example:
+- DFU is a standard USB device class for firmware upgrades. This bootloader uses DFU to transfer application images from the host PC to the device RAM.
+  - It uses the DFU class from the TinyUSB stack. Please refer to \ref DRIVERS_USB for more information.
 
-- Uses the TinyUSB DFU device class
-- Works with the `usb_dfu_uniflash.py` script mentioned in the flash utilities documentation
-- Initializes the bootloader-related SoC setup required for flash programming
-- Receives one or more files over USB and performs flash write, verify, or erase operations based on the file metadata
-- Is used as a USB-based flashing server for the device
+- SBL DFU implements a **fragmented object-based protocol** where the host-side script (`usb_bootloader.py`) parses MCELF images and sends them as a series of **DFU objects** with metadata headers:
+  1. **Metadata Object**: Contains ELF headers, program headers, and certificate information
+  2. **Segment Objects**: Individual loadable segments with core ID and load address
+  3. **Image Transfer Done Marker**: Signals completion of one MCELF image
+  4. **Transfer Completed Marker**: Signals all images have been sent
 
-This is similar in purpose to the UART-based uniflash flow, but uses DFU as the transport instead of UART. The host tool drives the protocol and `dfu-util` handles the DFU exchange.
+- The SBL DFU bootloader receives these objects via USB DFU and:
+  - Parses and validates the metadata object to extract ELF structure
+  - Loads each segment object directly to the target core's memory address
+  - Performs authentication (if required)
+  - Initializes CPU cores and boots the application after all images are received
+
+- This allows for:
+  - **Memory-efficient loading**: Segments are loaded directly to their final destination without buffering the entire image
+  - **Multicore support**: The Note segment in the MCELF format specifies which core each segment should run on
+
+- Refer to the [USB DFU 1.1 specification](https://www.usb.org/sites/default/files/DFU_1.1.pdf) to learn more about the USB DFU class.
+
+\note The bootloader uses a small metadata buffer (8KB) for storing ELF headers and certificates. Application segments are loaded directly to their target addresses, so the maximum image size is limited only by available device RAM.
+
+## Object-Based DFU Protocol
+
+The host-side `usb_bootloader.py` script implements a custom protocol on top of standard USB DFU:
+
+### DFU Object Structure
+
+Each DFU object consists of:
+- **Header**: Contains magic number, message type, session ID, segment metadata
+- **Payload**: Variable-length data (metadata, segment data, or empty for markers)
+
+### Message Types
+
+1. **SBL_DFU_MSG_METADATA (0x01)**
+   - Sent once per MCELF image
+   - Contains: X.509 certificate, ELF headers, program headers, note segment
+   - Buffered in device RAM for parsing
+
+2. **SBL_DFU_MSG_SEGMENT (0x02)**
+   - Sent for each PT_LOAD segment in the MCELF
+   - Contains: Raw segment data to load at specified address
+   - Loaded directly to target core's memory from USB receive buffer
+
+3. **SBL_DFU_MSG_IMG_TRANSFER_DONE (0x03)**
+   - Sent after all segments of one MCELF image
+   - Triggers authentication finalization (if enabled)
+   - Signals readiness for next image
+
+4. **SBL_DFU_MSG_TRANSFER_COMPLETED (0x04)**
+   - Sent after all MCELF images in the session
+   - Triggers CPU initialization and boot sequence
+
+### Transfer Flow Example
+
+For a multicore application with 2 MCELF images:
+
+\code
+Session Start
+├─ Image 0 → Core A
+│  ├─ METADATA object (ELF headers + cert)
+│  ├─ SEGMENT object 1
+│  ├─ SEGMENT object 2
+│  └─ IMG_TRANSFER_DONE marker
+├─ Image 1 → Core B
+│  ├─ METADATA object (ELF headers + cert)
+│  ├─ SEGMENT object 1
+│  └─ IMG_TRANSFER_DONE marker
+└─ TRANSFER_COMPLETED marker → Boot Application
+\endcode
 
 # Supported Combinations  {#EXAMPLES_DRIVERS_SBL_DFU_COMBOS}
 

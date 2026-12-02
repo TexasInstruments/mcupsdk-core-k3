@@ -96,6 +96,8 @@ typedef struct USB_Config_s      *USB_Handle;
 #define USB_CLASS_HID                   (0x03U)
 /** \brief USB Mass Storage Class (MSC) */
 #define USB_CLASS_MSC                   (0x08U)
+/** \brief USB Device Firmware Upgrade (DFU) */
+#define USB_CLASS_DFU                   (0xFEU)
 /** \brief USB Miscellaneous Device Class (Composite) */
 #define USB_CLASS_MISC                  (0xEFU)
 /** \brief USB Vendor Specific */

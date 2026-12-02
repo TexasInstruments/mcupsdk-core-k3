@@ -35,7 +35,7 @@ USB_Params gUsbParams[CONFIG_USB_NUM_INSTANCES] =
     %     } else if (instance.tinyusb.enableAudio) {
     %         deviceClass = "USB_CLASS_AUDIO";
     %     } else if (instance.tinyusb.enableDFU) {
-    %         deviceClass = "USB_CLASS_VENDOR"; 
+    %         deviceClass = "USB_CLASS_DFU";
     %     }
     % }
     {

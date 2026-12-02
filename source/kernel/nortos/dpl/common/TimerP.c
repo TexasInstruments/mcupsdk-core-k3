@@ -32,6 +32,7 @@
 
 #include <kernel/dpl/TimerP.h>
 #include <kernel/dpl/CacheP.h>
+#include <kernel/dpl/AddrTranslateP.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -104,7 +105,11 @@ static bool TimerP_isValidBaseAddr(uint32_t baseAddr)
 
     for(instance = 0U; instance < loopCount; instance++)
     {
-        if(TimerP_validBaseAddr[instance] == baseAddr)
+        /* baseAddr is the local address of the timer. On cores that use address
+         * translation (e.g. M4F: 0x04800000 -> 0x84800000) it differs from the
+         * system address; otherwise AddrTranslateP_getLocalAddr() returns the
+         * system address unchanged */
+        if((uint32_t)(uintptr_t)AddrTranslateP_getLocalAddr(TimerP_validBaseAddr[instance]) == baseAddr)
         {
             isValid = true;
             break;

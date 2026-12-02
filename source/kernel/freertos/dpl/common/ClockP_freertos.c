@@ -307,8 +307,7 @@ static void ClockP_sleepTicks(uint32_t ticks)
 void ClockP_deinit(void)
 {
     /* Stop the tick timer and clear any pending interrupts */
-    TimerP_stop(gClockCtrl.timerBaseAddr);
-    TimerP_clearOverflowInt(gClockCtrl.timerBaseAddr);
+    ClockP_timerStop(gClockCtrl.timerBaseAddr);
 
     /* Disable and destroy the HWI of the timer used by clock module */
     HwiP_destruct(&gClockCtrl.timerHwiObj);

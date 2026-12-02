@@ -144,7 +144,7 @@ TaskP_Object gLpmSuspendTask;
 /* MCU I/Os are isolated in lpm that can prevent the CAN signal from reaching IP, so bypass the isolation.
  * If the MCAN Base address corresponds to MCAN0, then bypass isolation for MCAN0 pins and vice versa.
  */
-#if (CSL_MCU_MCAN0_CFG_BASE == CONFIG_MCAN0_BASE_ADDR)
+#if (CSL_MCU_MCAN0_MSGMEM_RAM_BASE == CONFIG_MCAN0_BASE_ADDR)
 static Pinmux_PerCfg_t gPinMuxMcuDomainCfg[] = {
     /* MCU_MCAN0 pin config */
             /* MCU_MCAN0_RX -> MCU_MCAN0_RX */

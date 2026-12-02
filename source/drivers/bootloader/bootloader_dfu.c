@@ -317,7 +317,11 @@ static int32_t Bootloader_DFUGetSegmentInfo(
             {
                 cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                if(initCpuDone[cslCoreId] == 0U)
+                if(cslCoreId >= CSL_CORE_ID_MAX)
+                {
+                    status = SystemP_FAILURE;
+                }
+                else if(initCpuDone[cslCoreId] == 0U)
                 {
                     status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                     initCpuDone[cslCoreId] = 1U;

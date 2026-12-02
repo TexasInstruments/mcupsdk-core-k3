@@ -269,7 +269,11 @@ int32_t Bootloader_parseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootloader
                             mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr + (i - 1U));
                             cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                            if(!initCpuDone[cslCoreId])
+                            if(cslCoreId >= CSL_CORE_ID_MAX)
+                            {
+                                status = SystemP_FAILURE;
+                            }
+                            else if(!initCpuDone[cslCoreId])
                             {
                                 status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                                 initCpuDone[cslCoreId] = 1U;
@@ -377,13 +381,17 @@ int32_t Bootloader_parseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootloader
                             mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr + (i - 1U));
                             cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                            if(!initCpuDone[cslCoreId])
+                            if(cslCoreId >= CSL_CORE_ID_MAX)
+                            {
+                                status = SystemP_FAILURE;
+                            }
+                            else if(!initCpuDone[cslCoreId])
                             {
                                 status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                                 initCpuDone[cslCoreId] = 1;
                             }
 
-                            if ((elfPhdrPtr64[i].filesz != 0U) && (elfPhdrPtr64[i].type == PT_LOAD))
+                            if ((status == SystemP_SUCCESS) && (elfPhdrPtr64[i].filesz != 0U) && (elfPhdrPtr64[i].type == PT_LOAD))
                             {
                                 uint32_t addr = (uint32_t) Bootloader_socTranslateSectionAddr(cslCoreId, elfPhdrPtr64[i].vaddr);
                                 uint32_t loadAddr = addr;
@@ -580,7 +588,11 @@ int32_t Bootloader_parseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootloader
                         mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr+ (i-1));
                         cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                        if(!initCpuDone[cslCoreId])
+                        if(cslCoreId >= CSL_CORE_ID_MAX)
+                        {
+                            status = SystemP_FAILURE;
+                        }
+                        else if(!initCpuDone[cslCoreId])
                         {
                             status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                             initCpuDone[cslCoreId] = 1;
@@ -652,13 +664,17 @@ int32_t Bootloader_parseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootloader
                         mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr + (i - 1));
                         cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                        if(!initCpuDone[cslCoreId])
+                        if(cslCoreId >= CSL_CORE_ID_MAX)
+                        {
+                            status = SystemP_FAILURE;
+                        }
+                        else if(!initCpuDone[cslCoreId])
                         {
                             status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                             initCpuDone[cslCoreId] = 1;
                         }
 
-                        if(elfPhdrPtr64[i].filesz != 0 && elfPhdrPtr64[i].type == PT_LOAD)
+                        if((status == SystemP_SUCCESS) && (elfPhdrPtr64[i].filesz != 0 && elfPhdrPtr64[i].type == PT_LOAD))
                         {
                             uint32_t addr = Bootloader_socTranslateSectionAddr(cslCoreId, elfPhdrPtr64[i].vaddr);
                             uint32_t loadAddr = addr;
@@ -1209,7 +1225,11 @@ int32_t Bootloader_UartParseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootlo
                         mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr + (i - 1U));
                         cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                        if(!initCpuDone[cslCoreId])
+                        if(cslCoreId >= CSL_CORE_ID_MAX)
+                        {
+                            status = SystemP_FAILURE;
+                        }
+                        else if(!initCpuDone[cslCoreId])
                         {
                             status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                             initCpuDone[cslCoreId] = 1U;
@@ -1294,13 +1314,17 @@ int32_t Bootloader_UartParseAndLoadMultiCoreELF(Bootloader_Handle handle, Bootlo
                         mcelfCoreId = *(noteSegInfo.noteSegmentMapPtr + (i - 1U));
                         cslCoreId = Bootloader_socElfToCslCoreId(mcelfCoreId);
 
-                        if(!initCpuDone[cslCoreId])
+                        if(cslCoreId >= CSL_CORE_ID_MAX)
+                        {
+                            status = SystemP_FAILURE;
+                        }
+                        else if(!initCpuDone[cslCoreId])
                         {
                             status = Bootloader_initCpu(handle, &bootImageInfo->cpuInfo[cslCoreId]);
                             initCpuDone[cslCoreId] = 1;
                         }
 
-                        if((elfPhdrPtr64[i].filesz != 0U) && (elfPhdrPtr64[i].type == PT_LOAD))
+                        if((status == SystemP_SUCCESS) && (elfPhdrPtr64[i].filesz != 0U) && (elfPhdrPtr64[i].type == PT_LOAD))
                         {
                             uint32_t addr = Bootloader_socTranslateSectionAddr(cslCoreId, elfPhdrPtr64[i].vaddr);
                             uint32_t loadAddr = addr;

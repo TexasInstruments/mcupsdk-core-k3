@@ -379,7 +379,7 @@ void ELM_setSectorMode(uint32_t baseAddr, uint32_t mode, uint32_t sectorNum)
 void ELM_setSyndromeFragment(uint32_t baseAddr, uint32_t synFrgmtId,
                          uint32_t synFrgmtVal, uint32_t sector)
 {
-    uint32_t synFrgmtAddr;
+    uint32_t synFrgmtAddr = baseAddr + CSL_ELM_SYNDROME_FRAGMENT_0(sector);
 
     switch (synFrgmtId)
     {

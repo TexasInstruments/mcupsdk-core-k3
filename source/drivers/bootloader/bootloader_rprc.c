@@ -478,7 +478,7 @@ int32_t Bootloader_verifyMulticoreImage(Bootloader_Handle handle)
 int32_t Bootloader_parseMultiCoreAppImage(Bootloader_Handle handle, Bootloader_BootImageInfo *bootImageInfo)
 {
     int32_t status = SystemP_SUCCESS;
-    uint32_t rprcCoreId;
+    uint32_t rprcCoreId = 0xFFFFFFFFU;
 
     Bootloader_Config *config = (Bootloader_Config *)handle;
 
@@ -580,15 +580,18 @@ int32_t Bootloader_parseMultiCoreAppImage(Bootloader_Handle handle, Bootloader_B
                             if(mHdrCore[i].coreId != (0xFFFFFFFFU))
                             {
                                 uint32_t cslCoreId = Bootloader_socRprcToCslCoreId(mHdrCore[i].coreId);
-                                Bootloader_CpuInfo *cpuInfo = &bootImageInfo->cpuInfo[cslCoreId];
-                                cpuInfo->rprcOffset = mHdrCore[i].imageOffset;
-                                cpuInfo->entryPoint = 0;
-                                cpuInfo->cpuId      = cslCoreId;
-                                if(Bootloader_socIsSmpEnable(mHdrCore[i].coreId) == true)
+                                if(cslCoreId < CSL_CORE_ID_MAX)
                                 {
-                                    cpuInfo->smpEnable = true;
+                                    Bootloader_CpuInfo *cpuInfo = &bootImageInfo->cpuInfo[cslCoreId];
+                                    cpuInfo->rprcOffset = mHdrCore[i].imageOffset;
+                                    cpuInfo->entryPoint = 0;
+                                    cpuInfo->cpuId      = cslCoreId;
+                                    if(Bootloader_socIsSmpEnable(mHdrCore[i].coreId) == true)
+                                    {
+                                        cpuInfo->smpEnable = true;
+                                    }
+                                    config->coresPresentMap |= ((uint32_t)1 << cslCoreId);
                                 }
-                                config->coresPresentMap |= ((uint32_t)1 << cslCoreId);
                             }
                         }
                         if(Bootloader_socIsSmpEnable(rprcCoreId) == true)

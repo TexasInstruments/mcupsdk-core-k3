@@ -144,11 +144,6 @@ void test_main(void *args)
     RUN_TEST(test_aes_cbc128_1kBuf,   2308, NULL);
     RUN_TEST(test_aes_cbc128_512bBuf, 2309, NULL);
 
-    SA3UL_Config     *config  = NULL;
-    config = &gSa3ulConfig[0];
-    config->attrs->secure = 1;
-    config->attrs->priv = 1;
-
     DebugP_log("[CRYPTO] AES CBC-256 Hw tests started ...\r\n");
     RUN_TEST(test_aes_cbc256_32kBuf,  2310, NULL);
     RUN_TEST(test_aes_cbc256_16kBuf,  2311, NULL);

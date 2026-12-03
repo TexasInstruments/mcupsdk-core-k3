@@ -71,11 +71,6 @@ void sa3ul_Aes_cbc(void)
     ctxParams.inputLen = sizeof(gCryptoAesCbc256InputBuf);
     gSa3ulCtxObj.totalLengthInBytes = sizeof(gCryptoAesCbc256InputBuf);
 
-    SA3UL_Config     *config  = NULL;
-    config = &gSa3ulConfig[0];
-    config->attrs->secure = 1;
-    config->attrs->priv   = 1;
-
     /* Function to configure secure context */
     status = SA3UL_contextAlloc(gCryptoAesCbcContext.drvHandle, &gSa3ulCtxObj, &ctxParams);
 

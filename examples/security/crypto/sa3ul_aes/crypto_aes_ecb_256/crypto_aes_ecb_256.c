@@ -100,11 +100,6 @@ void crypto_aes_ecb_256(void *args)
     ctxParams.inputLen = sizeof(gCryptoAesEcb256Input);
     gSa3ulCtxObj.totalLengthInBytes = sizeof(gCryptoAesEcb256Input);
 
-    SA3UL_Config     *config  = NULL;
-    config = &gSa3ulConfig[0];
-    config->attrs->secure = 1;
-    config->attrs->priv   = 1;
-
     /* Function to configure secure context */
     status = SA3UL_contextAlloc(gCryptoAesEcb256Context.drvHandle, &gSa3ulCtxObj, &ctxParams);
     DebugP_assert(SystemP_SUCCESS == status);

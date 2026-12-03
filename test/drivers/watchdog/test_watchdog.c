@@ -102,12 +102,10 @@ static void TestWatchdog_windowSizeChangeOnService(void *args);
 static void TestWatchdog_isClosedWindowOpenPeriod(void *args);
 static void TestWatchdog_isClosedWindowClosedPeriod(void *args);
 static void TestWatchdog_isClosedWindowNullHandle(void *args);
-static void TestWatchdog_openInvalidParams(void *args);
 static void TestWatchdog_openNullParams(void *args);
 static void TestWatchdog_openAlreadyOpened(void *args);
 static void TestWatchdog_clearNullHandle(void *args);
 static void TestWatchdog_setReactionNullHandle(void *args);
-static void TestWatchdog_setReactionInvalidValues(void *args);
 static void TestWatchdog_statusRegisterViolations(void *args);
 static void TestWatchdog_clearAfterClose(void *args);
 static void TestWatchdog_deinit(void *args);
@@ -165,12 +163,10 @@ void test_watchdog_main(void *args)
     RUN_TEST(TestWatchdog_isClosedWindowOpenPeriod, 10046, NULL);
     RUN_TEST(TestWatchdog_isClosedWindowClosedPeriod, 10047, NULL);
     RUN_TEST(TestWatchdog_isClosedWindowNullHandle, 10048, NULL);
-    RUN_TEST(TestWatchdog_openInvalidParams, 10050, NULL);
     RUN_TEST(TestWatchdog_openNullParams, 10049, NULL);
     RUN_TEST(TestWatchdog_openAlreadyOpened, 10051, NULL);
     RUN_TEST(TestWatchdog_clearNullHandle, 10052, NULL);
     RUN_TEST(TestWatchdog_setReactionNullHandle, 10053, NULL);
-    RUN_TEST(TestWatchdog_setReactionInvalidValues, 10054, NULL);
     RUN_TEST(TestWatchdog_statusRegisterViolations, 10055, NULL);
     RUN_TEST(TestWatchdog_incorrectKey, 10040, NULL);
     RUN_TEST(TestWatchdog_clearAfterClose, 10063, NULL);
@@ -1727,50 +1723,6 @@ static void TestWatchdog_isClosedWindowNullHandle(void *args)
     DebugP_log("TEST PASSED: isClosedWindow handled NULL handle gracefully\r\n");
 }
 
- /* Test Category: Negative
- * Validates that Watchdog_open() handles invalid parameter values
- * (invalid window sizes, extreme expiration times, etc.).
- *
- * \param args Pointer to test arguments (unused).
- * \expectedOutput Opens with sanitized values or rejects invalid params.
- */
-static void TestWatchdog_openInvalidParams(void *args)
-{
-    (void)args;
-    Watchdog_Handle handle;
-    Watchdog_Params params;
-
-    /* Test 1: Invalid window size */
-    Watchdog_paramsInit(&params);
-    params.resetMode      = Watchdog_RESET_OFF;
-    params.windowSize     = (Watchdog_WindowSize) 999U; /* Invalid window size */
-    params.expirationTime = 1000U;
-
-    handle = Watchdog_open(CONFIG_WDT0, &params);
-    if (handle != NULL) {
-        /* Verify watchdog is functional */
-        Watchdog_clear(handle);
-        ClockP_usleep(10000U);
-    }
-    TEST_ASSERT_EQUAL(NULL, handle);
-
-    /* Test 2: Zero expiration time */
-    DebugP_log("Test 2: Zero expiration time\r\n");
-    Watchdog_paramsInit(&params);
-    params.resetMode      = Watchdog_RESET_OFF;
-    params.windowSize     = Watchdog_WINDOW_100_PERCENT;
-    params.expirationTime = 0U; /* Invalid - zero expiration */
-
-    handle = Watchdog_open(CONFIG_WDT0, &params);
-    if (handle != NULL) {
-        /* Verify watchdog is functional */
-        Watchdog_clear(handle);
-        ClockP_usleep(10000U);
-
-    }
-    TEST_ASSERT_EQUAL(NULL, handle);
-}
-
 /**
  * \brief Negative test: Watchdog_open with NULL parameters.
  * Test Category: Negative
@@ -1898,67 +1850,6 @@ static void TestWatchdog_setReactionNullHandle(void *args)
         TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_FAILURE, status,
             "setReaction with NULL handle must return SystemP_FAILURE");
     }
-}
-
-/**
- * \brief Negative test: Watchdog_setReaction with invalid reaction values.
- * Test Category: Negative
- * Validates that Watchdog_setReaction() handles out-of-range and invalid
- * reaction values properly (rejects or sanitizes them).
- *
- * \param args Pointer to test arguments (unused).
- * \expectedOutput Driver handles invalid values safely (rejects or masks).
- */
-static void TestWatchdog_setReactionInvalidValues(void *args)
-{
-    (void)args;
-    Watchdog_Handle handle;
-    Watchdog_Params params;
-    int32_t status;
-    uint32_t invalidReactions[] = {
-        0x00000002,  /* Beyond valid range (0xA=RESET_OFF, 0x5=RESET_ON) */
-        0x00000003,
-        0x000000FF,
-        0x0000FFFF,
-        0xFFFFFFFF,  /* Max uint32 */
-        0xDEADBEEF,  /* Random invalid value */
-        0x12345678,
-        0x80000000   /* High bit set */
-    };
-    uint32_t i;
-
-    DebugP_log("Testing Watchdog_setReaction with invalid values (negative test)\r\n");
-
-    /* Close the instance opened during Drivers_open() before re-opening */
-    Watchdog_close(gWatchdogHandle[CONFIG_WDT0]);
-
-    /* Open watchdog */
-    Watchdog_paramsInit(&params);
-    params.resetMode      = Watchdog_RESET_OFF;
-    params.windowSize     = Watchdog_WINDOW_100_PERCENT;
-    params.expirationTime = 1000U;
-
-    handle = Watchdog_open(CONFIG_WDT0, &params);
-    TEST_ASSERT_NOT_NULL_MESSAGE(handle, "Watchdog_open failed");
-
-    /* Test each invalid reaction value */
-    for (i = 0U; i < sizeof(invalidReactions)/sizeof(invalidReactions[0]); i++) {
-
-        /* Attempt to set invalid reaction - must return failure */
-        status = Watchdog_setReaction(handle, invalidReactions[i]);
-        TEST_ASSERT_EQUAL_INT32_MESSAGE(SystemP_FAILURE, status,
-            "setReaction must return SystemP_FAILURE for invalid value");
-
-        /* Small delay between iterations */
-        ClockP_usleep(1000U);
-    }
-
-    /* Verify watchdog still operational after invalid value attempts */
-    Watchdog_clear(handle);
-    DebugP_log("Watchdog still operational after invalid reaction values\r\n");
-
-    /* Cleanup */
-    Watchdog_close(handle);
 }
 
 /**

@@ -68,6 +68,9 @@
         ((f22) << 6) | ((f12) << 3) | (f02)
 
 
+/** \brief EFUSE_EN bit that indicates AES counter measures (DPA) are enabled */
+#define SA3UL_EFUSE_AES_DPA_CM_EN_MASK                  (0x10u)
+
 /** \brief CSL macros */
 #define CSL_SA3UL_SCCTL1_OWNER_MASK                     (0x80000000u)
 #define CSL_SA3UL_SCCTL1_OWNER_SHIFT                    (31u)
@@ -565,7 +568,8 @@ static void SA3UL_ringAccelWriteDescr(SA3UL_Config *config, uint32_t ringNum, ui
 static uint64_t SA3UL_ringAccelReadDescr(SA3UL_Config *config,uint32_t ringNum);
 static uint32_t SA3UL_storageQinsert (SA3UL_Object *object,uint64_t val);
 static int32_t SA3UL_getMceIndex(SA3UL_ContextObject *ctxObj, uint8_t *aesKeyInvFlag);
-static void SA3UL_aesInvKey(uint32_t *invKey, uint32_t *cipherKey, int32_t keyBits);
+static void SA3UL_aesInvKey(uint32_t *invKey, uint32_t *cipherKey, int32_t keyBits, uint8_t cmEnable);
+static uint8_t SA3UL_getAesCmEnable(SA3UL_Attrs *attrs);
 static int32_t SA3UL_aesKeyExpandEnc(uint32_t *rk, uint32_t *cipherKey, int32_t keyBits);
 static void SA3UL_u32LeToU8(uint8_t *dest, const uint32_t *src, uint32_t len);
 static void SA3UL_u8LeToU32(uint32_t *dest, const uint8_t *src, uint32_t len);
@@ -768,9 +772,6 @@ static int32_t SA3UL_aesKeyExpandEnc(uint32_t *rk, uint32_t *cipherKey, int32_t 
 			rk[ 9] = rk[ 1] ^ rk[ 8];
 			rk[10] = rk[ 2] ^ rk[ 9];
 			rk[11] = rk[ 3] ^ rk[10];
-			if (++i == 7) {
-				return 14;
-			}
 			temp = rk[11];
 			rk[12] = rk[ 4] ^
 				(Te4[(temp >> 24)       ] & 0xff000000) ^
@@ -782,16 +783,28 @@ static int32_t SA3UL_aesKeyExpandEnc(uint32_t *rk, uint32_t *cipherKey, int32_t 
 			rk[15] = rk[ 7] ^ rk[14];
 
 			rk += 8;
+			if (++i == 7) {
+				return 15;
+			}
 		}
 	}
 
 	return 0;
 }
 
-static void SA3UL_aesInvKey(uint32_t *invKey, uint32_t *cipherKey, int32_t keyBits)
+/* Checks if AES counter measures are enabled in the efuses */
+static uint8_t SA3UL_getAesCmEnable(SA3UL_Attrs *attrs)
+{
+    CSL_Cp_aceRegs *pSaRegs = (CSL_Cp_aceRegs *)attrs->saBaseAddr;
+    uint32_t        efuse   = CSL_REG_RD(&pSaRegs->MMR.EFUSE_EN);
+
+    return (uint8_t)(((efuse & SA3UL_EFUSE_AES_DPA_CM_EN_MASK) != 0U) ? TRUE : FALSE);
+}
+
+static void SA3UL_aesInvKey(uint32_t *invKey, uint32_t *cipherKey, int32_t keyBits, uint8_t cmEnable)
 {
 	int32_t i = 0;
-	uint32_t roundKey[60];
+	uint32_t roundKey[64];
 	uint32_t* rk = &roundKey[0];
 	uint32_t temp;
 	uint32_t *Te4 = (uint32_t *)&gSa3ulAesTe4;
@@ -835,7 +848,12 @@ static void SA3UL_aesInvKey(uint32_t *invKey, uint32_t *cipherKey, int32_t keyBi
 	/* Cipher key expansion for keyBits > 192 */
 	if (keyBits == SA3UL_AES_256_KEY_SIZE_IN_BITS) {
 		SA3UL_aesKeyExpandEnc(rk, cipherKey, 256);
-		pInvRK = &roundKey[52];
+		/* If AES counter measures are enabled, SA3UL needs an extra round of key inversion */
+		if (cmEnable == (uint8_t)TRUE) {
+			pInvRK = &roundKey[56]; /* Round 14 and 15 */
+		} else {
+			pInvRK = &roundKey[52]; /* Round 13 and 14 */
+		}
 	}
 
 
@@ -949,7 +967,8 @@ int32_t SA3UL_contextAlloc(SA3UL_Handle handle, SA3UL_ContextObject *ctxObj, con
                         if (aesKeyInvFlag == (uint8_t)TRUE)
                         {
                             /* Invert the key in context */
-                            SA3UL_aesInvKey(sc.u.enc.encKeyValue, sc.u.enc.encKeyValue, SA3UL_ENC_KEYSIZE_BITS(ctxObj->ctxPrms.encKeySize));
+                            SA3UL_aesInvKey(sc.u.enc.encKeyValue, sc.u.enc.encKeyValue, SA3UL_ENC_KEYSIZE_BITS(ctxObj->ctxPrms.encKeySize),
+                                            SA3UL_getAesCmEnable(saAttrs));
                         }
                         /* Copy IV */
                         SA3UL_u8LeToU32(sc.u.enc.encAux2, ctxObj->ctxPrms.iv,SA3UL_MAX_IV_SIZE_BYTES);

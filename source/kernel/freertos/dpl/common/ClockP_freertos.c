@@ -235,11 +235,43 @@ void ClockP_sleep(uint32_t sec)
 
 void ClockP_usleep(uint64_t usec)
 {
+    /* Handle larger delays using tick-based sleep */
+    if (usec >= gClockCtrl.usecPerTick)
+    {
+        uint32_t ticksToSleep = (uint32_t)usec / gClockCtrl.usecPerTick;
+        ClockP_sleepTicks(ticksToSleep);
+    }
+    else
+    {
+        /* For short delays, use busy-wait loop */
+        uint64_t startTime = ClockP_getTimeUsec();
+        uint64_t curTime = 0U, elapsedTime = 0U;
+
+        while (elapsedTime < usec)
+        {
+            curTime = ClockP_getTimeUsec();
+
+            /* Calculate elapsed time, handling potential wrap-around */
+            if (curTime >= startTime)
+            {
+                elapsedTime = curTime - startTime;
+            }
+            else
+            {
+                /* Handle wrap-around case using usecPerTick as the wrap value */
+                elapsedTime = (gClockCtrl.usecPerTick - startTime) + curTime;
+            }
+        }
+    }
+}
+
+void ClockP_usleep_precision(uint64_t usec)
+{
     uint64_t startTime = ClockP_getTimeUsec();
     uint64_t curTime = 0U, elapsedTime = 0U;
 
-    /* Block the calling task for the whole number of ticks in the requested time, 
-     * so the CPU is released to other tasks. Any remainder smaller than one tick 
+    /* Block the calling task for the whole number of ticks in the requested time,
+     * so the CPU is released to other tasks. Any remainder smaller than one tick
      * is handled by the busy-wait below. */
     if (usec >= gClockCtrl.usecPerTick)
     {
@@ -247,9 +279,9 @@ void ClockP_usleep(uint64_t usec)
         ClockP_sleepTicks(ticksToSleep);
     }
 
-     /* Busy-wait, polling the high resolution time, until the requested duration 
+    /* Busy-wait, polling the high resolution time, until the requested duration
      * has elapsed since entry. This covers the sub-tick remainder, and guarantees
-     * that the sleep never returns early. If the timer counter wrapped 
+     * that the sleep never returns early. If the timer counter wrapped
      * (curTime < startTime), the elapsed time is computed across the wrap. */
     while (elapsedTime < usec)
     {

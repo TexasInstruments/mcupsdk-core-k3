@@ -103,47 +103,47 @@ const lnkfiles = {
 const syscfgfile = "../example.syscfg";
 
 const templates_freertos_mcu_r5f =
-[
-    {
-        input: ".project/templates/am62px/common/linker_mcu-r5f.cmd.xdt",
-        output: "linker.cmd",
-    },
-];
+    [
+        {
+            input: ".project/templates/am62px/common/linker_mcu-r5f.cmd.xdt",
+            output: "linker.cmd",
+        },
+    ];
 
 const templates_freertos_dm_r5f =
-[
-    {
-        input: ".project/templates/am62px/common/linker_wkup-r5f.cmd.xdt",
-        output: "linker.cmd",
-        options: {
-            heapSize: 0x8000,
-            stackSize: 0x4000,
-            irqStackSize: 0x1000,
-            svcStackSize: 0x0100,
-            fiqStackSize: 0x0100,
-            abortStackSize: 0x0100,
-            undefinedStackSize: 0x0100,
-            dmStubstacksize: 0x0400,
+    [
+        {
+            input: ".project/templates/am62px/common/linker_wkup-r5f.cmd.xdt",
+            output: "linker.cmd",
+            options: {
+                heapSize: 0x8000,
+                stackSize: 0x4000,
+                irqStackSize: 0x1000,
+                svcStackSize: 0x0100,
+                fiqStackSize: 0x0100,
+                abortStackSize: 0x0100,
+                undefinedStackSize: 0x0100,
+                dmStubstacksize: 0x0400,
+            },
         },
-    },
-];
+    ];
 
 const defines_dm_r5f = {
-    common:[
+    common: [
         "SOC_AM62PX",
         "ENABLE_SCICLIENT_DIRECT",
     ]
 }
 
 const defines_common = {
-    common:[
+    common: [
         "SOC_AM62PX",
     ]
 };
 
 const buildOptionCombos = [
-    { device: device, cpu: "mcu-r5fss0-0", cgt: "ti-arm-clang", board: "am62px-sk", os: "freertos"},
-    { device: device, cpu: "wkup-r5fss0-0", cgt: "ti-arm-clang", board: "am62px-sk", os: "freertos"},
+    { device: device, cpu: "mcu-r5fss0-0", cgt: "ti-arm-clang", board: "am62px-sk", os: "freertos" },
+    { device: device, cpu: "wkup-r5fss0-0", cgt: "ti-arm-clang", board: "am62px-sk", os: "freertos" },
 ];
 
 function getComponentProperty() {
@@ -182,8 +182,7 @@ function getComponentBuildProperty(buildOption) {
     build_property.lnkfiles = lnkfiles;
     build_property.syscfgfile = syscfgfile;
 
-    if(buildOption.cpu.match(/mcu-r5f*/))
-    {
+    if (buildOption.cpu.match(/mcu-r5f*/)) {
         build_property.files = files_mcur5;
         build_property.includes = includes_freertos_r5f;
         build_property.libdirs = libdirs_freertos;
@@ -191,8 +190,7 @@ function getComponentBuildProperty(buildOption) {
         build_property.templates = templates_freertos_mcu_r5f;
         build_property.defines = defines_common;
     }
-    else if(buildOption.cpu.match(/wkup-r5f*/))
-    {
+    else if (buildOption.cpu.match(/wkup-r5f*/)) {
         build_property.files = files_r5;
         build_property.includes = includes_freertos_r5f;
         build_property.libdirs = libdirs_freertos_dm_r5f;
@@ -201,8 +199,8 @@ function getComponentBuildProperty(buildOption) {
         build_property.defines = defines_dm_r5f;
     }
 
-    // wkup-r5fss0-0 is master core; robot only for master
-    if (buildOption.cpu.match(/^wkup-r5fss0-0$/)) {
+    // mcu-r5fss0-0 is master core; robot only for master
+    if (buildOption.cpu.match(/^mcu-r5fss0-0$/)) {
         build_property.templates = [...(build_property.templates || []), robot_template];
     }
 

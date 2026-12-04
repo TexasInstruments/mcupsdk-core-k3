@@ -253,6 +253,8 @@ uint64_t ClockP_getTimeUsec(void);
  */
 void ClockP_usleep(uint64_t usec);
 
+#if defined (OS_FREERTOS) || defined (OS_FREERTOS_SMP) || defined (OS_FREERTOS_MPU)
+
 /**
  * \brief Sleep for at least the user specified usecs (FreeRTOS only)
  *
@@ -266,6 +268,8 @@ void ClockP_usleep(uint64_t usec);
  *       earlier than `usec`, at the cost of a busy-wait of up to one tick.
  */
 void ClockP_usleep_precision(uint64_t usec);
+
+#endif
 
 /**
  * \brief Sleep for user specified seconds

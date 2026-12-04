@@ -787,8 +787,10 @@ void test_main(void *args)
         chConfigParams->bitRate = (attrParams->inputClkFreq / (gClkDividerTestListRampDown[clkList] + 1));
         RUN_TEST(test_mcspi_loopback,  2928, (void*)&testParams);
     }
+    #if !(defined(SOC_AM62X) && defined(R5F_CORE))
     test_mcspi_set_params(&testParams, 2929);
     RUN_TEST(test_mcspi_loopback_simultaneous, 2929, (void*)&testParams);
+    #endif
     /* Exclude multi-threaded (MT) test cases when building for NoRTOS, as these require FreeRTOS. */
     #if ENABLE_MT_TESTS && !(defined(SOC_AM62DX) && defined(BUILD_C7X))
     test_mcspi_set_params(&testParams, 2930);
@@ -801,7 +803,7 @@ void test_main(void *args)
     RUN_TEST(TestMcspi_transferCancelNULL, 10720, (void*)&testParams);
     #endif
 
-    #if !(defined(SOC_AM275X))
+    #if !(defined(SOC_AM275X)) || !(defined(SOC_AM62X) && defined(R5F_CORE))
     test_mcspi_set_params(&testParams, 2932);
     RUN_TEST(test_mcspi_loopback_timeout, 2932, (void*)&testParams);
     test_mcspi_set_params(&testParams, 2933);

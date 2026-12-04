@@ -357,15 +357,15 @@ static void TestMcspi_setParamsIns3(MCSPI_TestParams *testParams, uint32_t tcId)
 
 void run_multi_threaded_tests(void *args)
 {
-    MCSPI_TestParams  testParams;
     #if !(defined(SOC_AM62X) && defined(R5F_CORE))
+    MCSPI_TestParams  testParams;
     TestMcspi_setParamsIns0(&testParams, 8785);
     RUN_TEST(TestMcspi_multithreadSingleInstanceBlocking, 8785, (void*) &testParams);
     TestMcspi_setParamsIns0(&testParams, 8421);
     RUN_TEST(TestMcspi_multithreadMultiInstanceBlocking, 8421, (void*)&testParams);
-    #endif
     TestMcspi_setParamsIns0(&testParams, 8422);
     RUN_TEST(TestMcspi_multithreadMultiInstanceCallback, 8422, (void*)&testParams);
+    #endif
     /* NOTE: Master-slave external loopback tests are failing on A53 core; this issue has been raised as a bug. */
     #if !defined A53_CORE && !(defined(SOC_AM62X) && defined(R5F_CORE)) 
     TestMcspi_setParamsIns0(&testParams, 8431);

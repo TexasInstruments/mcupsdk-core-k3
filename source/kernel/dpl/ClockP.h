@@ -249,7 +249,7 @@ uint64_t ClockP_getTimeUsec(void);
  *       is dropped) and the sleep can return up to one tick earlier than
  *       requested. For `usec` less than one tick, it busy-waits and is accurate.
  *       If precise sleep time is needed, use
- *       \ref ClockP_usleep_precision instead.
+ *       `ClockP_usleep_precision` instead.
  */
 void ClockP_usleep(uint64_t usec);
 

@@ -37,8 +37,8 @@ NA
       E.g. with a 1000us tick, `ClockP_usleep(1900)` sleeps for 1 tick, which is anywhere between 0us and 1000us.
     - If `sleep time` is less than one tick, the task busy-waits on the high resolution time and this is accurate, but the CPU is not released to other tasks.
     - The sleep can also return later than requested if the task is delayed by ISRs or higher priority tasks.
-  - In FreeRTOS case, if precise sleep time is needed (sleep must never return earlier than requested), use \ref ClockP_usleep_precision instead of \ref ClockP_usleep
-- \ref ClockP_usleep_precision (FreeRTOS only) behaves like \ref ClockP_usleep but guarantees that the sleep never returns earlier than the requested time.
+  - In FreeRTOS case, if precise sleep time is needed (sleep must never return earlier than requested), use `ClockP_usleep_precision` instead of \ref ClockP_usleep
+- `ClockP_usleep_precision` (only in FreeRTOS build) behaves like \ref ClockP_usleep but guarantees that the sleep never returns earlier than the requested time.
   - The whole ticks are slept (task is 'pended' in RTOS case) and the remaining sub-tick duration is busy-waited on the high resolution time
 - When using multiple CPUs, make sure each CPU uses a different HW timer else the tick ISR will not trigger as expected.
 - Recommended value of tick period is 1ms or 1000us

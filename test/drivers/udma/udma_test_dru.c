@@ -69,6 +69,7 @@
 #include <c7x.h>
 #include "drivers/dmautils/include/dmautils_autoincrement_3d.h"
 #include "drivers/dmautils/src/dmautils_autoincrement_3d_priv.h"
+#include <kernel/nortos/dpl/c75/HwiP_c75.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
@@ -187,46 +188,25 @@ static int32_t TestUdma_appUdmaCompareBuf(uint8_t *srcBuf, uint8_t *destBuf, uin
 
 void TestUdma_appdmautilsClecInitDru(void)
 {
-    CSL_ClecEventConfig     cfgClec;
-    CSL_CLEC_EVTRegs        *clecBaseAddr;
-    uint32_t                clusterId;
-    uint32_t i;
-    /* Local input event base in CLEC for DRU */
     uint32_t druClecInputStart;
     uint32_t druInputNum;
-    clusterId = CSL_clecGetC7xClusterId();
-    if(clusterId == CSL_C75_CPU_CLUSTER_NUM_C75_1)
-    {
-        clecBaseAddr = (CSL_CLEC_EVTRegs * ) CSL_C7X256V0_CLEC_BASE;
-    }
-#if(CSL_C7X256V_MAIN_CNT == 2U)
-    else if (clusterId == CSL_C75_CPU_CLUSTER_NUM_C75_2)
-    {
-        clecBaseAddr = (CSL_CLEC_EVTRegs * ) CSL_C7X256V1_CLEC_BASE;
-    }
-#endif
-    else
-    {
-        clecBaseAddr = (CSL_CLEC_EVTRegs *) NULL;
-    }
+    uint32_t clecEventId;
+    uint32_t c7xEventId;
+    int32_t retVal;
 
-    if(clecBaseAddr != NULL)
-    {
-        druClecInputStart = TEST_DRU_CLEC_LOCAL_EVENT_START;
-        druInputNum   = TEST_DRU_NUM_OF_CHANNELS;
+    /* Local input event base in CLEC for DRU */
+    druClecInputStart = TEST_DRU_CLEC_LOCAL_EVENT_START;
+    druInputNum   = TEST_DRU_NUM_OF_CHANNELS;
 
-        /* Only configuring the configured number of DRU channels */
-        for(i = druClecInputStart; i < (druClecInputStart + druInputNum); i++)
-        {
-            /* Configure CLEC */
-            cfgClec.secureClaimEnable = FALSE;
-            cfgClec.evtSendEnable     = TRUE;
-            cfgClec.rtMap             = CSL_CLEC_RTMAP_CPU_ALL;
-            cfgClec.extEvtNum         = 0;
-            cfgClec.c7xEvtNum         = (i - druClecInputStart) + TEST_DRU_C7X_EVT_BASE;
-            CSL_clecConfigEvent(clecBaseAddr, i, &cfgClec);
-        }
+    /* Only configuring the configured number of DRU channels */
+    for(clecEventId = druClecInputStart; clecEventId < (druClecInputStart + druInputNum); clecEventId++)
+    {
+        /* Configure CLEC */
+        c7xEventId = (clecEventId - druClecInputStart) + TEST_DRU_C7X_EVT_BASE;
+        retVal = HwiP_configClec(clecEventId, &c7xEventId, 1);
+        TEST_ASSERT_EQUAL_INT(UDMA_SOK, retVal);
     }
+    
 }
 
 /**

@@ -2229,6 +2229,14 @@ int8_t test_sciclient_boardcfg(void)
     int8_t failCount = 0;
 
     /* NULL parameter has default configuration */
+    retVal = Sciclient_boardCfg(NULL);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* NULL parameter has default configuration */
     retVal = Sciclient_boardCfgPm(NULL);
     if(retVal != SystemP_SUCCESS)
     {
@@ -2238,6 +2246,14 @@ int8_t test_sciclient_boardcfg(void)
 
     /* NULL parameter has default configuration */
     retVal = Sciclient_boardCfgRm(NULL);
+    if(retVal != SystemP_SUCCESS)
+    {
+        DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);
+        failCount++;
+    }
+
+    /* NULL parameter has default configuration */
+    retVal = Sciclient_boardCfgSec(NULL);
     if(retVal != SystemP_SUCCESS)
     {
         DebugP_log("\r\n Testcase failed in %d and retVal is %d", __LINE__, retVal);

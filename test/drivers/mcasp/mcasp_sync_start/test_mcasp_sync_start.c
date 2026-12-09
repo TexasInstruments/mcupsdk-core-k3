@@ -50,10 +50,12 @@
 *   AM62DX EVM (PROC180E2_SCH, audio expansion connector #1 = J12; pin numbers
 *   are the connector pins, GND on any GND pin of the connector)
 *                         CONFIG_MCASP0 (MCASP0)    CONFIG_MCASP1 (MCASP1)
-*     TX BCLK  (ACLKX)    J12 pin 77                J12 pin 37 
-*     TX FS    (AFSX)     J12 pin 79                J12 pin 39 
-*     RX FS    (AFSR)     J12 pin 80                J12 pin 41 
-*     RX BCLK  (ACLKR)    J12 pin 78                J12 pin 43 
+*     TX BCLK  (ACLKX)    J12 pin 77                J12 pin 52
+*     TX FS    (AFSX)     J12 pin 79                J12 pin 51
+*     RX FS    (AFSR)     J12 pin 80                J12 pin 18
+*     RX BCLK  (ACLKR)    J12 pin 78                J12 pin 20
+*   The MCASP1 clock pins are muxed on GPMC0 pads (BE0n_CLE, WAIT0, CSn2,
+*   CSn3); pins 18/20 are the EXP1_I2C2_SCL/SDA nets (4.7K pull-ups).
 *
 *   AM275X EVM (AM275X_EVM_SCH, audio expansion connectors; pin numbers are
 *   the connector pins, GND on any of the GND pins of the same connector)

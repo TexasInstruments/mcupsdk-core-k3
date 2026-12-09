@@ -141,20 +141,20 @@ function fetchPinConfigurables(pin, interfaceName, inst)
         : pin;
 
     return {
-        // Pin direct (11)
-        st_en: pin.st_en,
-        FORCE_DS_EN: pin.FORCE_DS_EN,
-        DS_EN: pin.DS_EN,
-        WKUP_EN: pin.WKUP_EN,
-        WK_LVL: pin.WK_LVL,
-        DEBOUNCE_SEL: pin.DEBOUNCE_SEL,
-        ISO: pin.ISO,
-        DSOUT: pin.DSOUT,
-        DS_PULLUD: pin.DS_PULLUD,
-        VGPIO_SEL: pin.VGPIO_SEL,
-        drv_str: pin.drv_str,
+        // Pin direct — from wrapper instance for GPIO/MCU_GPIO (pinOnly returns no config array)
+        st_en: obj?.st_en ?? pin.st_en,
+        FORCE_DS_EN: obj?.FORCE_DS_EN ?? pin.FORCE_DS_EN,
+        DS_EN: obj?.DS_EN ?? pin.DS_EN,
+        WKUP_EN: obj?.WKUP_EN ?? pin.WKUP_EN,
+        WK_LVL: obj?.WK_LVL ?? pin.WK_LVL,
+        DEBOUNCE_SEL: obj?.DEBOUNCE_SEL ?? pin.DEBOUNCE_SEL,
+        ISO: obj?.ISO ?? pin.ISO,
+        DSOUT: obj?.DSOUT ?? pin.DSOUT,
+        DS_PULLUD: obj?.DS_PULLUD ?? pin.DS_PULLUD,
+        VGPIO_SEL: obj?.VGPIO_SEL ?? pin.VGPIO_SEL,
+        drv_str: obj?.drv_str ?? pin.drv_str,
 
-        // Object (3) — from GPIO/MCU_GPIO wrapper instance or pin (others)
+        // Object — from GPIO/MCU_GPIO wrapper instance or pin (others)
         pu_pd: obj?.pu_pd ?? obj?.pull,
         rx: obj?.rx,
 

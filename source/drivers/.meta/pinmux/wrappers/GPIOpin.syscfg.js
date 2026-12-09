@@ -12,7 +12,14 @@ const GPI_BALLS = new Set(
 module.exports = {
     ...orig,
     config: [
-        ...orig.config.filter(c => c.name !== "$name"),
+        ...orig.config.filter(c => c.name !== "$name" && c.name !== "st_en"),
+        {
+            name: "st_en",
+            displayName: "Schmitt Trigger",
+            description: "Receiver Schmitt Trigger enable",
+            default: true,
+            readOnly: false,
+        },
         {
             name: "adcGpiMode",
             default: false,

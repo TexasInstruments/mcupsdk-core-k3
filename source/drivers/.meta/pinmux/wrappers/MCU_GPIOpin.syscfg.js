@@ -3,7 +3,16 @@
 const orig = system.getScript("/ti/peripherals/MCU_GPIOpin");
 module.exports = {
     ...orig,
-    config: orig.config.filter(c => c.name !== "$name"),
+    config: [
+        ...orig.config.filter(c => c.name !== "$name" && c.name !== "st_en"),
+        {
+            name: "st_en",
+            displayName: "Schmitt Trigger",
+            description: "Receiver Schmitt Trigger enable",
+            default: true,
+            readOnly: false,
+        },
+    ],
     pinmuxRequirements: (inst) => {
         let reqs = orig.pinmuxRequirements(inst);
         if (reqs?.[0]) reqs[0].canShareWith = "/drivers/gpio/gpio";

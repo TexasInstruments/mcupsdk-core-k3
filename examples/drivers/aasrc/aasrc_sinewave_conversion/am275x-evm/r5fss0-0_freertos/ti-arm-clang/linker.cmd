@@ -99,6 +99,7 @@ SECTIONS
         RUN_END(__UNDEFINED_STACK_END)
     } > R50_0_OCRAM
 
+    .aasrc_buffer:         > R50_0_OCRAM palign(256)
 }
 
 MEMORY

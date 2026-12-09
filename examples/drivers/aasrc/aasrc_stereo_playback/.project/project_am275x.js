@@ -84,15 +84,6 @@ const syscfgfile = "../example.syscfg";
 
 const readmeDoxygenPageTag = "EXAMPLES_DRIVERS_AASRC_STEREO_PLAYBACK";
 
-const templates_freertos_r5f =
-[
-    {
-        input: ".project/templates/am275x/common/linker_main-r5f.cmd.xdt",
-        output: "linker.cmd",
-    },
-];
-
-
 const buildOptionCombos = [
     { device: device, cpu: "c75ss0-0", cgt: "ti-c7000",    board: "am275x-evm", os: "freertos"},
     { device: device, cpu: "r5fss0-0", cgt: "ti-arm-clang", board: "am275x-evm", os: "freertos"},
@@ -126,7 +117,6 @@ function getComponentBuildProperty(buildOption) {
             build_property.includes = includes_freertos_r5f;
             build_property.libdirs = libdirs_freertos;
             build_property.libs = libs_freertos_r5f;
-            build_property.templates = templates_freertos_r5f;
         }
     }
 

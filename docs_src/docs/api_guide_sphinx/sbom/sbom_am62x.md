@@ -292,3 +292,9 @@
 </table>
 
 † To be used for production based on customer judgement
+
+## SBOM Report
+
+The complete Software Bill of Materials in SPDX format is available at:
+
+- [SBOM Report (SPDX JSON Format)](sbom.spdx.json)

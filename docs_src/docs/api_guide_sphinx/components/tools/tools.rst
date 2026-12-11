@@ -9,6 +9,7 @@ Tools and Utilities
    tools_boot
    tools_flash
    tools_sysfw
+   sysconfig
    smart_placement
    manual_smart_placement
    sw_instrument_smart_placement

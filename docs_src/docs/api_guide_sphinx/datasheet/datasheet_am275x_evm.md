@@ -33,9 +33,9 @@ Data Placement          | MSRAM / L2RAM
 
 Mode   | Data size(MiB) | Write speed(MiBps) | Read speed(MiBps)
 -------|----------------|--------------------|-----------------
-SDR50  |     0.12	      |       11.67        | 38.65
-DDR50  | 	 0.12       |       38.05        | 65.00
-HS200  | 	 0.12       |       49.96        | 107.57
+SDR50  |     0.12	      |       11.00        | 37.34
+DDR50  | 	 0.12       |       34.74        | 61.30
+HS200  | 	 0.12       |       49.23        | 96.38
 
 ### Ethernet AVB
 For Ethernet AVB performance refer [Ethernet AVB Performance](../components/networking/enet_lld/eavb_performance.md)
@@ -73,17 +73,17 @@ enabled     |     BCDMA      |      108.63        |        136.01
 
 Caching status                          | Cycles taken
 ----------------------------------------|-------------
-Code/Data fully cached                  |    23913
-Code/Data not cached                    |    46640
-Code/Data not cached 1 of 10 iterations |    26187
+Code/Data fully cached                  |    23916
+Code/Data not cached                    |    49184
+Code/Data not cached 1 of 10 iterations |    26444
 
 - 2) MEMCPY operation
 
 Caching status                          | Cycles taken
 ----------------------------------------|-------------
-Code/Data fully cached                  |    1563
-Code/Data not cached                    |    5274
-Code/Data not cached 1 of 10 iterations |    1935
+Code/Data fully cached                  |    1565
+Code/Data not cached                    |    4649
+Code/Data not cached 1 of 10 iterations |    1875
 
 ### I2C
 
@@ -94,35 +94,35 @@ Code/Data not cached 1 of 10 iterations |    1935
 
 Mode      | Freq    | Data Size (B) | Write MiB/s | Write Time (us) | Read MiB/s | Read Time (us)
 ----------|---------|---------------|-------------|------------------|------------|---------------
-POLLING   | 100 kHz | 64            | 0.01        | 6063             | 0.01       | 6171
-POLLING   | 100 kHz | 128           | 0.01        | 11823            | 0.01       | 11932
-POLLING   | 100 kHz | 256           | 0.01        | 23342            | 0.01       | 23451
-POLLING   | 400 kHz | 64            | 0.04        | 1570             | 0.04       | 1599
-POLLING   | 400 kHz | 128           | 0.04        | 3058             | 0.04       | 3087
-POLLING   | 400 kHz | 256           | 0.04        | 6034             | 0.04       | 6063
-INTERRUPT | 100 kHz | 64            | 0.01        | 6062             | 0.01       | 6173
-INTERRUPT | 100 kHz | 128           | 0.01        | 11821            | 0.01       | 11932
-INTERRUPT | 100 kHz | 256           | 0.01        | 23340            | 0.01       | 23451
-INTERRUPT | 400 kHz | 64            | 0.04        | 1569             | 0.04       | 1600
-INTERRUPT | 400 kHz | 128           | 0.04        | 3057             | 0.04       | 3088
-INTERRUPT | 400 kHz | 256           | 0.04        | 6033             | 0.04       | 6063
+POLLING     | 100 kHz    | 64           |      0.010      |       6063        |      0.010   |       6171
+POLLING     | 100 kHz    | 128          |      0.010      |      11822        |      0.010   |      11931
+POLLING     | 100 kHz    | 256          |      0.010      |      23341        |      0.010   |      23449
+POLLING     | 400 kHz    | 64           |      0.039      |       1570        |      0.038   |       1598
+POLLING     | 400 kHz    | 128          |      0.040      |       3057        |      0.040   |       3086
+POLLING     | 400 kHz    | 256          |      0.040      |       6033        |      0.040   |       6062
+INTERRUPT   | 100 kHz    | 64           |      0.010      |       6061        |      0.010   |       6172
+INTERRUPT   | 100 kHz    | 128          |      0.010      |      11820        |      0.010   |      11932
+INTERRUPT   | 100 kHz    | 256          |      0.010      |      23339        |      0.010   |      23451
+INTERRUPT   | 400 kHz    | 64           |      0.039      |       1568        |      0.038   |       1600
+INTERRUPT   | 400 kHz    | 128          |      0.040      |       3056        |      0.040   |       3087
+INTERRUPT   | 400 kHz    | 256          |      0.040      |       6032        |      0.040   |       6063
 
 **wkup-r5f0-0:**
 
 Mode      | Freq    | Data Size (B) | Write MiB/s | Write Time (us) | Read MiB/s | Read Time (us)
 ----------|---------|---------------|-------------|------------------|------------|---------------
-POLLING   | 100 kHz | 64            | 0.01        | 6065             | 0.01       | 6173
-POLLING   | 100 kHz | 128           | 0.01        | 11824            | 0.01       | 11932
-POLLING   | 100 kHz | 256           | 0.01        | 23344            | 0.01       | 23451
-POLLING   | 400 kHz | 64            | 0.04        | 1570             | 0.04       | 1600
-POLLING   | 400 kHz | 128           | 0.04        | 3059             | 0.04       | 3088
-POLLING   | 400 kHz | 256           | 0.04        | 6034             | 0.04       | 6064
-INTERRUPT | 100 kHz | 64            | 0.01        | 6063             | 0.01       | 6174
-INTERRUPT | 100 kHz | 128           | 0.01        | 11822            | 0.01       | 11933
-INTERRUPT | 100 kHz | 256           | 0.01        | 23341            | 0.01       | 23453
-INTERRUPT | 400 kHz | 64            | 0.04        | 1570             | 0.04       | 1601
-INTERRUPT | 400 kHz | 128           | 0.04        | 3058             | 0.04       | 3089
-INTERRUPT | 400 kHz | 256           | 0.04        | 6034             | 0.04       | 6065
+POLLING     | 100 kHz    | 64           |      0.010      |       6065        |      0.010   |       6174
+POLLING     | 100 kHz    | 128          |      0.010      |      11824        |      0.010   |      11933
+POLLING     | 100 kHz    | 256          |      0.010      |      23343        |      0.010   |      23452
+POLLING     | 400 kHz    | 64           |      0.039      |       1571        |      0.038   |       1600
+POLLING     | 400 kHz    | 128          |      0.040      |       3059        |      0.040   |       3088
+POLLING     | 400 kHz    | 256          |      0.040      |       6035        |      0.040   |       6063
+INTERRUPT   | 100 kHz    | 64           |      0.010      |       6063        |      0.010   |       6175
+INTERRUPT   | 100 kHz    | 128          |      0.010      |      11823        |      0.010   |      11934
+INTERRUPT   | 100 kHz    | 256          |      0.010      |      23342        |      0.010   |      23453
+INTERRUPT   | 400 kHz    | 64           |      0.039      |       1571        |      0.038   |       1602
+INTERRUPT   | 400 kHz    | 128          |      0.040      |       3059        |      0.040   |       3090
+INTERRUPT   | 400 kHz    | 256          |      0.040      |       6035        |      0.040   |       6066
 
 ### IPC
 
@@ -132,33 +132,33 @@ INTERRUPT | 400 kHz | 256           | 0.04        | 6034             | 0.04     
 
 Local Core      | Remote Core   | Average Message Latency (us)
 ----------------|---------------|------------------------------
-c75ss0-0	    | c75ss1-0	  | 1.600
- r5f0-0	    | r5f0-1	  | 1.150
- r5f0-0	    | r5f1-0	  | 1.265
- r5f0-0	    | r5f1-1	  | 1.150
- r5f0-0	    | c75ss0-0	  | 1.169
- r5f0-0	    | c75ss1-0	  | 1.166
+c75ss0-0	| c75ss1-0	| 1.595
+ r5f0-0	| r5f0-1	| 1.168
+ r5f0-0	| r5f1-0	| 1.281
+ r5f0-0	| r5f1-1	| 1.161
+ r5f0-0	| c75ss0-0	| 1.172
+ r5f0-0	| c75ss1-0	| 1.167
 #### IPC RPMSG
 
 1000 messages are sent and average one way message latency is measured:
 
 | Local Core | Remote Core | Message Size | Average Message Latency (us) | Max Latency (us) |
 |------------|-------------|--------------|------------------------------|------------------|
-| r5f0-0     | r5f0-1      | 32           | 7.333                        | 7                |
-| r5f0-0     | r5f0-1      | 64           | 8.333                        | 8                |
-| r5f0-0     | r5f0-1      | 112          | 10.666                       | 11               |
-| r5f0-0     | r5f1-0      | 32           | 7.000                        | 7                |
-| r5f0-0     | r5f1-0      | 64           | 8.166                        | 8                |
-| r5f0-0     | r5f1-0      | 112          | 10.833                       | 11               |
-| r5f0-0     | r5f1-1      | 32           | 7.000                        | 7                |
-| r5f0-0     | r5f1-1      | 64           | 8.500                        | 8                |
-| r5f0-0     | r5f1-1      | 112          | 10.833                       | 11               |
-| r5f0-0     | c75ss0-0    | 32           | 8.833                        | 9                |
-| r5f0-0     | c75ss0-0    | 64           | 9.500                        | 9                |
-| r5f0-0     | c75ss0-0    | 112          | 10.166                       | 10               |
-| r5f0-0     | c75ss1-0    | 32           | 8.833                        | 9                |
-| r5f0-0     | c75ss1-0    | 64           | 9.166                        | 9                |
-| r5f0-0     | c75ss1-0    | 112          | 10.333                       | 10               |
+| r5f0-0 | r5f0-1 | 32 | 7.000 | 7 |
+| r5f0-0 | r5f0-1 | 64 | 8.500 | 8 |
+| r5f0-0 | r5f0-1 | 112 | 10.500 | 10 |
+| r5f0-0 | r5f1-0 | 32 | 6.666 | 7 |
+| r5f0-0 | r5f1-0 | 64 | 8.500 | 8 |
+| r5f0-0 | r5f1-0 | 112 | 10.500 | 10 |
+| r5f0-0 | r5f1-1 | 32 | 7.000 | 7 |
+| r5f0-0 | r5f1-1 | 64 | 8.500 | 8 |
+| r5f0-0 | r5f1-1 | 112 | 10.666 | 11 |
+| r5f0-0 | c75ss0-0 | 32 | 8.833 | 9 |
+| r5f0-0 | c75ss0-0 | 64 | 9.000 | 9 |
+| r5f0-0 | c75ss0-0 | 112 | 10.333 | 10 |
+| r5f0-0 | c75ss1-0 | 32 | 8.500 | 8 |
+| r5f0-0 | c75ss1-0 | 64 | 9.166 | 9 |
+| r5f0-0 | c75ss1-0 | 112 | 10.166 | 10 |
 
 ### OSPI NOR Flash
 **wkup-r5f0-0:**
@@ -166,20 +166,20 @@ c75ss0-0	    | c75ss1-0	  | 1.600
  - PHY condition: enabled
  - Flash type: SERIAL NOR
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
- - Temperature: 41.98
+ - Temperature: 48.57
 
 Non-DQS Tuning Algorithm    |    Tuning Time (ms)
 ----------------------------|------------------------
-Default Tuning Window       |          1.01  ms
-Fast Tuning Window          |          0.40  ms
+Default Tuning Window       |          1.04  ms
+Fast Tuning Window          |          0.43  ms
 
  - Flash type: SERIAL NOR
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
 
 DQS Tuning Algorithm        |    Tuning Time (ms)
 ----------------------------|------------------------
-Default Tuning Window       |          5.25 ms
-Fast Tuning Window          |          5.29 ms
+Default Tuning Window       |          5.41 ms
+Fast Tuning Window          |          5.43 ms
 
  - Flash frequency: 25Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -187,8 +187,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 3.09             |
-| 1               | DAC       | Yes         | 0.42              | 48.73            |
+| 1 | DAC | No | 0.44 | 3.09 |
+| 1 | DAC | Yes | 0.45 | 48.73 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_1S_1S_1S
@@ -196,8 +196,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.40              | 6.24             |
-| 1               | DAC       | Yes         | 0.40              | 6.23             |
+| 1 | DAC | No | 0.42 | 6.24 |
+| 1 | DAC | Yes | 0.42 | 6.23 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -205,8 +205,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 4.57             |
-| 1               | DAC       | Yes         | 0.42              | 48.73            |
+| 1 | DAC | No | 0.45 | 4.57 |
+| 1 | DAC | Yes | 0.45 | 48.73 |
 
  - Flash frequency: 133Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -214,8 +214,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.41              | 7.20             |
-| 1               | DAC       | Yes         | 0.41              | 124.64           |
+| 1 | DAC | No | 0.44 | 7.20 |
+| 1 | DAC | Yes | 0.44 | 124.63 |
 
  - Flash frequency: 133Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -223,8 +223,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.41              | 7.67             |
-| 1               | DAC       | Yes         | 0.41              | 233.99           |
+| 1 | DAC | No | 0.45 | 7.67 |
+| 1 | DAC | Yes | 0.45 | 233.95 |
 
  - Flash frequency: 166Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -232,8 +232,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.41              | 8.27             |
-| 1               | DAC       | Yes         | 0.41              | 153.29           |
+| 1 | DAC | No | 0.44 | 8.27 |
+| 1 | DAC | Yes | 0.44 | 153.28 |
 
  - Flash frequency: 166Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -241,8 +241,8 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 8.74             |
-| 1               | DAC       | Yes         | 0.41              | 283.84           |
+| 1 | DAC | No | 0.45 | 8.74 |
+| 1 | DAC | Yes | 0.45 | 283.78 |
 
  - Flash frequency: 25Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -250,7 +250,7 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.42              | 21.04            |
+| 1 | INDAC | No | 0.45 | 21.05 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_1S_1S_1S
@@ -258,7 +258,7 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.39              | 6.25             |
+| 1 | INDAC | No | 0.42 | 6.25 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -266,27 +266,27 @@ Fast Tuning Window          |          5.29 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.42              | 21.05            |
+| 1 | INDAC | No | 0.45 | 21.04 |
 
 **c75ss0:**
 
  - PHY condition: enabled
  - Flash type: SERIAL NOR
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
- - Temperature: 45.24
+ - Temperature: 51.86
 
 Non-DQS Tuning Algorithm    |    Tuning Time (ms)
 ----------------------------|------------------------
-Default Tuning Window       |          0.93  ms
-Fast Tuning Window          |          0.38  ms
+Default Tuning Window       |          0.97  ms
+Fast Tuning Window          |          0.41  ms
 
  - Flash type: SERIAL NOR
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
 
 DQS Tuning Algorithm        |    Tuning Time (ms)
 ----------------------------|------------------------
-Default Tuning Window       |          5.03 ms
-Fast Tuning Window          |          5.01 ms
+Default Tuning Window       |          4.94 ms
+Fast Tuning Window          |          4.94 ms
 
  Flash frequency: 25Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -294,8 +294,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 5.87             |
-| 1               | DAC       | Yes         | 0.42              | 49.85            |
+| 1 | DAC | No | 0.44 | 5.87 |
+| 1 | DAC | Yes | 0.44 | 49.85 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_1S_1S_1S
@@ -303,8 +303,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.40              | 6.23             |
-| 1               | DAC       | Yes         | 0.40              | 6.25             |
+| 1 | DAC | No | 0.42 | 6.23 |
+| 1 | DAC | Yes | 0.42 | 6.25 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -312,8 +312,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 8.49             |
-| 1               | DAC       | Yes         | 0.42              | 49.86            |
+| 1 | DAC | No | 0.44 | 8.49 |
+| 1 | DAC | Yes | 0.44 | 49.86 |
 
  - Flash frequency: 133Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -321,8 +321,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 11.96            |
-| 1               | DAC       | Yes         | 0.42              | 132.26           |
+| 1 | DAC | No | 0.44 | 11.96 |
+| 1 | DAC | Yes | 0.44 | 132.26 |
 
  - Flash frequency: 133Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -330,8 +330,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 13.34            |
-| 1               | DAC       | Yes         | 0.42              | 262.37           |
+| 1 | DAC | No | 0.44 | 13.34 |
+| 1 | DAC | Yes | 0.44 | 262.43 |
 
  - Flash frequency: 166Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -339,8 +339,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 14.65            |
-| 1               | DAC       | Yes         | 0.42              | 165.01           |
+| 1 | DAC | No | 0.44 | 14.62 |
+| 1 | DAC | Yes | 0.44 | 165.01 |
 
  - Flash frequency: 166Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -348,8 +348,8 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | DAC       | No          | 0.42              | 16.64            |
-| 1               | DAC       | Yes         | 0.42              | 326.72           |
+| 1 | DAC | No | 0.44 | 16.63 |
+| 1 | DAC | Yes | 0.44 | 326.70 |
 
  - Flash frequency: 25Mhz
  - Flash protocol: FLASH_CFG_PROTO_8D_8D_8D
@@ -357,7 +357,7 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.42              | 21.77            |
+| 1 | INDAC | No | 0.45 | 21.82 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_1S_1S_1S
@@ -365,7 +365,7 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.40              | 6.25             |
+| 1 | INDAC | No | 0.42 | 6.25 |
 
  - Flash frequency: 50Mhz
  - Flash protocol: FLASH_CFG_PROTO_8S_8S_8S
@@ -373,7 +373,7 @@ Fast Tuning Window          |          5.01 ms
 
 | Data Size(MiB) | READ MODE | DMA Enabled | Write Speed(mbps) | Read Speed(mbps) |
 |-----------------|-----------|-------------|-------------------|------------------|
-| 1               | INDAC     | No          | 0.42              | 21.76            |
+| 1 | INDAC | No | 0.44 | 21.82 |
 
 ### XIP Benchmark
 - Core :	R5F
@@ -385,22 +385,22 @@ Fast Tuning Window          |          5.01 ms
 
 Caching status                          | Cycles taken
 ----------------------------------------|-------------
-Code/Data fully cached                  |    23915
-Code/Data not cached                    |    108393
-Code/Data not cached 1 of 10 iterations |    32576
+Code/Data fully cached                  |    23916
+Code/Data not cached                    |    108398
+Code/Data not cached 1 of 10 iterations |    32366
 
 - 2) MEMCPY operation
 
 Caching status                          | Cycles taken
 ----------------------------------------|-------------
 Code/Data fully cached                  |    1564
-Code/Data not cached                    |    7661
-Code/Data not cached 1 of 10 iterations |    2177
+Code/Data not cached                    |    8817
+Code/Data not cached 1 of 10 iterations |    2291
 
 ## Latency
 
 ### ARM R5F - Memory Access latency
-- [32-BIT READ] Self TCM Access Average Latency Per Byte: 1.078125 ns
+- [32-BIT READ] Self TCM Access Average Latency Per Byte: 1.054688 ns
 - [32-BIT READ] MSRAM Access Average Latency Per Byte: 9.132812 ns
 - [32-BIT READ] Non-Self TCM Access Average Latency Per Byte: 35.320312 ns
 
@@ -410,11 +410,11 @@ Code/Data not cached 1 of 10 iterations |    2177
 
 ### C7x - Memory Access latency
 
-- [32-BIT READ] L2RAM Access Average Latency Per Byte: 2.117188 ns
-- [32-BIT READ] MSRAM Access Average Latency Per Byte: 2.320312 ns
+- [32-BIT READ] L2RAM Access Average Latency Per Byte: 2.023438 ns
+- [32-BIT READ] MSRAM Access Average Latency Per Byte: 2.953125 ns
 
-- [64-BIT READ] L2RAM Access Average Latency Per Byte: 1.187500 ns
-- [64-BIT READ] MSRAM Access Average Latency Per Byte: 1.375000 ns
+- [64-BIT READ] L2RAM Access Average Latency Per Byte: 1.167969 ns
+- [64-BIT READ] MSRAM Access Average Latency Per Byte: 1.242188 ns
 
 ### MCASP (audio) Latency
  - MCASP operating at 48KHz, I2C mode
@@ -427,7 +427,7 @@ Code/Data not cached 1 of 10 iterations |    2177
 
 - Software/Application used        : sbl_ospi, ipc_rpmsg_echo
 - Cores booted by SBL              : r5fss0-0 r5fss0-1 r5fss1-0 r5fss1-1 c75ss0-0 c75ss1-0
-- Size of images loaded            : 479 KB
+- Size of images loaded            : 488 KB
 - Boot Media Clock                 : 166.667 MHz
 - Mode                             : PHY enabled, DMA enabled
 - Protocol                         : 8D-8D-8D
@@ -435,23 +435,23 @@ Code/Data not cached 1 of 10 iterations |    2177
 SBL boot time breakdown          |   Time (us)
 ---------------------------------|--------------
 TIFS init                        |        296
-System_init                      |       2720
-Board_init                       |          7
-FreeRtosTask Create              |        300
-Drivers_open                     |       5794
+System_init                      |       2669
+Board_init                       |          6
+FreeRtosTask Create              |        258
+Drivers_open                     |       5791
 Board_driversOpen                |        159
-sciServer_init                   |      15090
-SBL Drivers_open                 |       3217
-SBL Board_driversOpen            |       5815
+sciServer_init                   |      15077
+SBL Drivers_open                 |       3211
+SBL Board_driversOpen            |       5861
 Sciclient Get Version            |       6607
-R5FSS0_0 Image Load              |       17496
-R5FSS0_1 Image Load              |       2430
-R5FSS1_0 Image Load              |       2429
-R5FSS1_1 Image Load              |       2414
-DSP 0 Image Load                 |       7767
-DSP 1 Image Load                 |       7656
+R5FSS0_0 Image Load              |       17519
+R5FSS0_1 Image Load              |       2437
+R5FSS1_0 Image Load              |       2439
+R5FSS1_1 Image Load              |       2419
+DSP 0 Image Load                 |       7814
+DSP 1 Image Load                 |       7701
 ---------------------------------|--------------
-SBL Total Time Taken             |      82489
+SBL Total Time Taken             |      82545
 
 ### SBL Fast-xSPI NOR (HS-FS)
 
@@ -487,7 +487,7 @@ SBL Total Time Taken             |      61021
 
 For how to enable Fast XSPI boot refer FAST_XSPI_BOOTMODE_GUIDE
  - GPIO toggle time from R5FSS0_0 (Measured from PORz)
-   - 53 ms
+   - 57 ms
 
  - Cores booted by SBL : r5fss0-0, r5fss0-1, r5fss1-0, r5fss1-1, c75ss0-0, c75ss1-0
  - R5FSS0-0 image size = ~ 1 MB and remaining cores by default ipc rpmsg images
@@ -496,7 +496,7 @@ For how to enable Fast XSPI boot refer FAST_XSPI_BOOTMODE_GUIDE
 
 For how to enable Fast XSPI boot refer FAST_XSPI_BOOTMODE_GUIDE
  - C7x audio out time (Measured from PORz)
-   - 80 ms
+   - 131 ms
 
  - Cores booted by SBL : r5fss0-0, r5fss0-1, r5fss1-0, r5fss1-1, c75ss0-0, c75ss1-0
  - C75SS0-0 image size = ~ 1 MB and remaining cores by default ipc rpmsg images
@@ -506,26 +506,26 @@ For how to enable Fast XSPI boot refer FAST_XSPI_BOOTMODE_GUIDE
 
 - Software/Application used        : sbl_emmc, ipc_rpmsg_echo
 - Cores booted by SBL              : r5fss0-0 r5fss0-1 r5fss1-0 r5fss1-1 c75ss0-0 c75ss1-0
-- Size of images loaded            : 467 KB
+- Size of images loaded            : 488 KB
 - Boot Media Clock                 : 200.00 MHz
 - Mode                             : HS200
 
 SBL boot time breakdown          |   Time (us)
 ---------------------------------|--------------
 TIFS init                        |        335
-System_init                      |      13534
-Board_init                       |          5
+System_init                      |      13449
+Board_init                       |          6
 FreeRtosTask Create              |        260
-Drivers_open                     |       5807
-Board_driversOpen                |        160
-sciServer_init                   |        131
-SBL Drivers_open                 |      53122
-Sciclient Get Version            |       6652
-R5FSS0_0 Image Load              |      18523
-R5FSS0_1 Image Load              |      16666
-R5FSS1_0 Image Load              |      16663
-R5FSS1_1 Image Load              |      16646
-DSP 0 Image Load                 |      18884
-DSP 1 Image Load                 |      18783
+Drivers_open                     |       5799
+Board_driversOpen                |        161
+sciServer_init                   |        123
+SBL Drivers_open                 |      61618
+Sciclient Get Version            |       6646
+R5FSS0_0 Image Load              |      19177
+R5FSS0_1 Image Load              |      17144
+R5FSS1_0 Image Load              |      17136
+R5FSS1_1 Image Load              |      17129
+DSP 0 Image Load                 |      19369
+DSP 1 Image Load                 |      19280
 ---------------------------------|--------------
-SBL Total Time Taken             |     196453
+SBL Total Time Taken             |     208077

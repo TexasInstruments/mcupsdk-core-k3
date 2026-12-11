@@ -18,15 +18,17 @@ AM275x | R5F, C75                    | {{ VAR_BOARD_NAME }} (referred to as am27
 ## Features Added in This Release
 
 
-Feature                                                                                      | Module
----------------------------------------------------------------------------------------------|-----------------------------------
- Support for 16-bit audio in mcasp on sitara devices                                         | MCASP
- McASP: Synchronized Start of Multiple McASP Instances including Tx and Rx                   | MCASP
- MCU+SDK shall generate SBOM report in SPDX format                                     | Documentation
- Adding support for GPIO direction and default value in SysConfig                            | GPIO
- Addind Media clock recovery demo with CDCE Clock generator                                  | ENET
- Adding Media clock recovery demo on AM275 with CDCE Clock generator                         | ENET
- MCU+ SDK to support signing and booting binaries with EC keys + DSA signature scheme        | BOOT
+Feature                                                                                                         | Module
+----------------------------------------------------------------------------------------------------------------|-----------------------------------
+ USB Device support with TinyUSB stack (CDC, DFU, Audio classes)                                                | USB
+ Support for 16-bit audio in mcasp on sitara devices                                                            | MCASP
+ McASP: Synchronized Start of Multiple McASP Instances including Tx and Rx                                      | MCASP
+ MCU+SDK shall generate SBOM report in SPDX format                                                              | Documentation
+ Adding support for GPIO direction and default value in SysConfig                                               | GPIO
+ Addind Media clock recovery demo with CDCE Clock generator                                                     | ENET
+ Adding Media clock recovery demo on AM275 with CDCE Clock generator                                            | ENET
+ MCU+ SDK to support signing and booting binaries with EC keys + DSA signature scheme                           | BOOT
+ MCU+ SDK to support DFU based Uniflash and SBL Bootloader for MCELF image                                      | BOOT
 
 ## Dependent Tools and Compiler Information
 
@@ -76,6 +78,7 @@ Features listed below are early versions and gone through limited testing.
 Feature                                                             | Module
 --------------------------------------------------------------------|--------------------------
 AUDIOLIB TISP                                                       | All modules in AUDIOLIB, TISP
+USB Device Support (TinyUSB stack) - CDC, DFU, Audio classes        | USB
 
 ## Key Features
 
@@ -111,7 +114,7 @@ OSPI NOR  | WKUP-R5F       | Yes               | Yes         |   Yes       | NOR
 EMMC      | WKUP-R5F       | Yes               | NA          |   NA        | NORTOS
 UART      | WKUP-R5F       | Yes               | NA          |   No        | NORTOS
 SD        | WKUP-R5F       | Yes               | NA          |   NA        | NORTOS
-
+USB DFU   | WKUP-R5F       | Yes               | NA          |   No        | FreeRTOS
 
 ### Networking
 Module                      | Supported CPUs | SysConfig Support | OS Support  | Key features tested  | Key features not tested
@@ -214,7 +217,6 @@ This is BQ release for SDL. FSQ release will be provided in next release.
 
 ## Known Issues
 
-
 <table>
 <tr>
     <th> ID
@@ -230,6 +232,11 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-369">EXT_SITMPUSW-369</a>
     <td> am275:sbl: virtual address used for loading instead of physical address
     <td> SBL
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-408">EXT_SITMPUSW-408</a>
+    <td> USB Audio Class examples exhibit periodic audio glitches which may due to clock drift between host and device and lack of feedback control mechanism
+    <td> USB
 </tr>
 </table>
 

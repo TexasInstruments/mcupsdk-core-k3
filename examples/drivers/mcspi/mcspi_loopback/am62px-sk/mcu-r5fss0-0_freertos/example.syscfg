@@ -23,7 +23,7 @@ const mpu_armv75 = mpu_armv7.addInstance();
  */
 mcspi1.$name                 = "CONFIG_MCSPI0";
 mcspi1.inputSelect           = "0";
-mcspi1.MCU_SPI.$assign       = "MCU_SPI1";
+mcspi1.MCU_SPI.$assign       = "MCU_SPI0";
 mcspi1.mcspiChannel[0].$name = "CONFIG_MCSPI_CH0";
 
 debug_log.enableUartLog = true;
@@ -58,10 +58,10 @@ mpu_armv75.$name    = "CONFIG_MPU_DDR";
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-mcspi1.MCU_SPI.CLK.$suggestSolution             = "WKUP_UART0_RTSn";
-mcspi1.MCU_SPI.D0.$suggestSolution              = "MCU_UART0_CTSn";
-mcspi1.MCU_SPI.D1.$suggestSolution              = "MCU_UART0_RTSn";
-mcspi1.mcspiChannel[0].MCU_CSn.$suggestSolution = "WKUP_UART0_CTSn";
+mcspi1.MCU_SPI.CLK.$suggestSolution             = "MCU_SPI0_CLK";
+mcspi1.MCU_SPI.D0.$suggestSolution              = "MCU_SPI0_D0";
+mcspi1.MCU_SPI.D1.$suggestSolution              = "MCU_SPI0_D1";
+mcspi1.mcspiChannel[0].MCU_CSn.$suggestSolution = "MCU_SPI0_CS0";
 debug_log.uartLog.MCU_UART.$suggestSolution     = "MCU_USART0";
 debug_log.uartLog.MCU_UART.RXD.$suggestSolution = "MCU_UART0_RXD";
 debug_log.uartLog.MCU_UART.TXD.$suggestSolution = "MCU_UART0_TXD";

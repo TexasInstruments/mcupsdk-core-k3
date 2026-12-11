@@ -21,7 +21,9 @@ const mpu_armv75 = mpu_armv7.addInstance();
 /**
  * Write custom configuration values to the imported modules.
  */
-ipc.wkup_r5fss0_0 = "notify";
+ipc.vringAllocationPDK = false;
+ipc.enableLinuxIpc     = false;
+ipc.wkup_r5fss0_0      = "notify";
 
 debug_log.enableUartLog = true;
 debug_log.uartLog.$name = "CONFIG_UART0";

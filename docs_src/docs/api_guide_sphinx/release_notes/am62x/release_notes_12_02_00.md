@@ -181,6 +181,11 @@ ROM Checksum | R5F            | No
     <td> MCSPI: Build failure for M4F FreeRTOS application
     <td> MCSPI
 </tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-412">EXT_SITMPUSW-412</a>
+    <td> DM Timer: TimerP base-address validation rejects RAT-translated DMTimer base address (lpm_mcu_dmtimer_wakeup fails)
+    <td> DM
+</tr>
 </table>
 
 
@@ -202,6 +207,11 @@ ROM Checksum | R5F            | No
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-367">EXT_SITMPUSW-367</a>
     <td> Adding the CPSW interface overrides the parent clock config from default config causing issues with MCSPI
     <td> CPSW
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
+    <td> I2C driver waiting for Semaphore if error occurs
+    <td> I2C
 </tr>
 </table>
 

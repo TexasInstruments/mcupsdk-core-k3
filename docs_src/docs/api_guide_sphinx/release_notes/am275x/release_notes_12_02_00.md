@@ -212,6 +212,11 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> RTC - Missing input validation in RTC_setTime
     <td> RTC
 </tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-411">EXT_SITMPUSW-411</a>
+    <td> build: CMake build incorrectly assuming that the user's home directory path can be constructed as /home/$USER
+    <td> -
+</tr>
 </table>
 
 
@@ -237,6 +242,11 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-408">EXT_SITMPUSW-408</a>
     <td> USB Audio Class examples exhibit periodic audio glitches which may due to clock drift between host and device and lack of feedback control mechanism
     <td> USB
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
+    <td> I2C driver waiting for Semaphore if error occurs
+    <td> I2C
 </tr>
 </table>
 

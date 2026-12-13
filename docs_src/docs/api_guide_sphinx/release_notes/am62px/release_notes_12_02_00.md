@@ -186,6 +186,11 @@ PMIC          | MCU-R5F               | Yes
     <td> Incorrect handling of CRC errors in the context of eMMC tuning
     <td> MMCSD
 </tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
+    <td> I2C driver waiting for Semaphore if error occurs
+    <td> I2C
+</tr>
 </table>
 
 

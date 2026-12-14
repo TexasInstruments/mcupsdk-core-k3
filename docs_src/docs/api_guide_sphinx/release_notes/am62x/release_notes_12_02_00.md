@@ -632,4 +632,9 @@ DPL          | ClockP_usleep_precision API: For FreeRTOS builds requiring precis
     <td> `notify_linkchange` function is renamed to `cb_lld_notify_linkchange`,
           include path `<tsn_combase/tilld/cb_lld_ethernet.h>` in the file that uses `cb_lld_notify_linkchange`.
 </tr>
+<tr>
+    <td> Networking
+    <td> `CpswCpts_HwPushNotifyCb` type
+    <td> `CpswCpts_HwPushNotifyCb` function pointer type has changed from `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum);` to `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum, uint64_t tsVal);`
+</tr>
 </table>

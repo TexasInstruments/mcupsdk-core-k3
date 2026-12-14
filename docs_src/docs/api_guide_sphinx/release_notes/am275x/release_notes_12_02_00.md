@@ -25,8 +25,8 @@ Feature                                                                         
  McASP: Synchronized Start of Multiple McASP Instances including Tx and Rx                                      | MCASP
  MCU+SDK shall generate SBOM report in SPDX format                                                              | Documentation
  Adding support for GPIO direction and default value in SysConfig                                               | GPIO
- Addind Media clock recovery demo with CDCE Clock generator                                                     | ENET
  Adding Media clock recovery demo on AM275 with CDCE Clock generator                                            | ENET
+ Added Presentation time handling feature to aafpcm_audio_demo                                                  | ENET
  MCU+ SDK to support signing and booting binaries with EC keys + DSA signature scheme                           | BOOT
  MCU+ SDK to support DFU based Uniflash and SBL Bootloader for MCELF image                                      | BOOT
 
@@ -550,5 +550,15 @@ newer version listed on the table below.
     <td> `notify_linkchange`
     <td> `notify_linkchange` function is renamed to `cb_lld_notify_linkchange`,
           include path `<tsn_combase/tilld/cb_lld_ethernet.h>` in the file that uses `cb_lld_notify_linkchange`.
+</tr>
+<tr>
+    <td> Networking
+    <td> `CpswCpts_HwPushNotifyCb` type
+    <td> `CpswCpts_HwPushNotifyCb` function pointer type has changed from `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum);` to `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum, uint64_t tsVal);`
+</tr>
+<tr>
+    <td> Networking
+    <td> `crf/media clock recovery demos`
+    <td>  crf_talker/crf_listener and multisteam Media clock recovery demos were depricated, they are now replaced by media_clock_recovery_demo.
 </tr>
 </table>

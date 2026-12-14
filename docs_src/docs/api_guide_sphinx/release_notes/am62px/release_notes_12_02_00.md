@@ -182,6 +182,11 @@ PMIC          | MCU-R5F               | Yes
     <td> CPSW
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-413">EXT_SITMPUSW-413</a>
+    <td> EthFwOsal_createClock allocates memory but never frees causing memory leak
+    <td> CPSW
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-368">EXT_SITMPUSW-368</a>
     <td> Incorrect handling of CRC errors in the context of eMMC tuning
     <td> MMCSD
@@ -487,5 +492,10 @@ DPL          | ClockP_usleep_precision API: For FreeRTOS builds requiring precis
     <td> <code>notify_linkchange</code>
     <td> <code>notify_linkchange</code> function is renamed to <code>cb_lld_notify_linkchange</code>,
           include path <code>&lt;tsn_combase/tilld/cb_lld_ethernet.h&gt;</code> in the file that uses <code>cb_lld_notify_linkchange</code>.
+</tr>
+<tr>
+    <td> Networking
+    <td> `CpswCpts_HwPushNotifyCb` type
+    <td> `CpswCpts_HwPushNotifyCb` function pointer type has changed from `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum);` to `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum, uint64_t tsVal);`
 </tr>
 </table>

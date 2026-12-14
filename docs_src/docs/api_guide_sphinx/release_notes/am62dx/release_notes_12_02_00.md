@@ -386,6 +386,11 @@ ROM_CHECKSUM     |MCU-R5F         | No
     <td> I2C driver waiting for Semaphore if error occurs
     <td> I2C
 </tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-413">EXT_SITMPUSW-413</a>
+    <td> EthFwOsal_createClock allocates memory but never frees causing memory leak
+    <td> CPSW
+</tr>
 </table>
 
 ## Errata
@@ -750,5 +755,15 @@ DPL          | ClockP_usleep_precision API: For FreeRTOS builds requiring precis
     <td> <code>notify_linkchange</code>
     <td> <code>notify_linkchange</code> function is renamed to <code>cb_lld_notify_linkchange</code>,
           include path <code>&lt;tsn_combase/tilld/cb_lld_ethernet.h&gt;</code> in the file that uses <code>cb_lld_notify_linkchange</code>.
+</tr>
+<tr>
+    <td> Networking
+    <td> `CpswCpts_HwPushNotifyCb` type
+    <td> `CpswCpts_HwPushNotifyCb` function pointer type has changed from `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum);` to `typedef void (*CpswCpts_HwPushNotifyCb)(void *hwPushNotifyCbArg, CpswCpts_HwPush hwPushNum, uint64_t tsVal);`
+</tr>
+<tr>
+    <td> Networking
+    <td> `crf/media clock recovery demos`
+    <td>  crf_talker/crf_listener and multisteam Media clock recovery demos were depricated, for media clock recovery refer to avtptalker_crflistener/avtplistener_crftalker demos
 </tr>
 </table>

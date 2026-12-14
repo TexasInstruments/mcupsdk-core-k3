@@ -152,9 +152,24 @@ ROM Checksum | R5F            | No
     <td> -
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-412">EXT_SITMPUSW-412</a>
+    <td> DM Timer: TimerP base-address validation rejects RAT-translated DMTimer base address (lpm_mcu_dmtimer_wakeup fails)
+    <td> -
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-391">EXT_SITMPUSW-391</a>
     <td> HSM core is not initialized in SBL NULL
     <td> -
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-347">EXT_SITMPUSW-347</a>
+    <td> QoS DDR docs are wrong
+    <td> -
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-153">EXT_SITMPUSW-153</a>
+    <td> MCU+ SDK CCS Project Build Generates Invalid/Redundant Boot Image Files
+    <td> Build
 </tr>
 <tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-374">EXT_SITMPUSW-374</a>
@@ -172,19 +187,34 @@ ROM Checksum | R5F            | No
     <td> CPSW
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-354">EXT_SITMPUSW-354</a>
+    <td> Udma_defaultVirtToPhyFxn does not takes the compiler dependency into account
+    <td> DMA
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-348">EXT_SITMPUSW-348</a>
+    <td> PRIMASK Implementation based critical sections
+    <td> FreeRTOS
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-407">EXT_SITMPUSW-407</a>
     <td> No implementation for portASSERT_IF_IN_ISR
     <td> FreeRTOS
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-87">EXT_SITMPUSW-87</a>
+    <td> Sysconfig crashing when adding large number of GPIO pins
+    <td> GPIO
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-352">EXT_SITMPUSW-352</a>
+    <td> [MCASP] dim3 DMA stride computes to zero for MULTISER_MULTISLOT_NON_INTERLEAVED when waterLevel < serCount * slotCount
+    <td> MCASP
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-385">EXT_SITMPUSW-385</a>
     <td> MCSPI: Build failure for M4F FreeRTOS application
     <td> MCSPI
-</tr>
-<tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-412">EXT_SITMPUSW-412</a>
-    <td> DM Timer: TimerP base-address validation rejects RAT-translated DMTimer base address (lpm_mcu_dmtimer_wakeup fails)
-    <td> DM
 </tr>
 </table>
 
@@ -212,6 +242,11 @@ ROM Checksum | R5F            | No
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
     <td> I2C driver waiting for Semaphore if error occurs
     <td> I2C
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-28">EXT_SITMPUSW-28</a>
+    <td> Outstanding mailbox messages prevent suspend
+    <td> IPC
 </tr>
 </table>
 

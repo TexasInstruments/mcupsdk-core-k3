@@ -150,6 +150,11 @@ PMIC          | MCU-R5F               | Yes
     <td> -
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-153">EXT_SITMPUSW-153</a>
+    <td> MCU+ SDK CCS Project Build Generates Invalid/Redundant Boot Image Files
+    <td> Build
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-393">EXT_SITMPUSW-393</a>
     <td> Sitara Ethfw Incorrect sleep function
     <td> CPSW
@@ -160,9 +165,34 @@ PMIC          | MCU-R5F               | Yes
     <td> CPSW
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-349">EXT_SITMPUSW-349</a>
+    <td> VP_SYNC_LOST IRQ Flood in applications with higher preemptions
+    <td> Display
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-354">EXT_SITMPUSW-354</a>
+    <td> Udma_defaultVirtToPhyFxn does not takes the compiler dependency into account
+    <td> DMA
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-348">EXT_SITMPUSW-348</a>
+    <td> PRIMASK Implementation based critical sections
+    <td> FreeRTOS
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-407">EXT_SITMPUSW-407</a>
     <td> No implementation for portASSERT_IF_IN_ISR
     <td> FreeRTOS
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-259">EXT_SITMPUSW-259</a>
+    <td> eMMC retuning may be attempted during the initialization sequence
+    <td> MMCSD
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-258">EXT_SITMPUSW-258</a>
+    <td> WKUP UART0 is not working in CallBack mode
+    <td> UART
 </tr>
 </table>
 
@@ -182,9 +212,14 @@ PMIC          | MCU-R5F               | Yes
     <td> CPSW
 </tr>
 <tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-413">EXT_SITMPUSW-413</a>
-    <td> EthFwOsal_createClock allocates memory but never frees causing memory leak
-    <td> CPSW
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
+    <td> I2C driver waiting for Semaphore if error occurs
+    <td> I2C
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-28">EXT_SITMPUSW-28</a>
+    <td> Outstanding mailbox messages prevent suspend
+    <td> IPC
 </tr>
 <tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-368">EXT_SITMPUSW-368</a>
@@ -192,9 +227,9 @@ PMIC          | MCU-R5F               | Yes
     <td> MMCSD
 </tr>
 <tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
-    <td> I2C driver waiting for Semaphore if error occurs
-    <td> I2C
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-135">EXT_SITMPUSW-135</a>
+    <td> RTC Test application failing intermittently.
+    <td> RTC
 </tr>
 </table>
 

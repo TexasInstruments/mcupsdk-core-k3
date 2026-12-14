@@ -178,6 +178,21 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> -
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-326">EXT_SITMPUSW-326</a>
+    <td> AASRC - AASRC channel data gets shifted when c7x workload is high and multiple mcasp instances are used
+    <td> AASRC
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-411">EXT_SITMPUSW-411</a>
+    <td> build: CMake build incorrectly assuming that the user's home directory path can be constructed as /home/$USER
+    <td> Build
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-153">EXT_SITMPUSW-153</a>
+    <td> MCU+ SDK CCS Project Build Generates Invalid/Redundant Boot Image Files
+    <td> Build
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-394">EXT_SITMPUSW-394</a>
     <td> ENET_RM_IOCTL_ALLOC_HW_PUSH_INST and ENET_RM_IOCTL_FREE_HW_PUSH_INST  not working
     <td> CPSW
@@ -186,6 +201,16 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-400">EXT_SITMPUSW-400</a>
     <td> allsocs: enet: gPTP slave synchronizes slowly after 2nd link change
     <td> CPSW
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-354">EXT_SITMPUSW-354</a>
+    <td> Udma_defaultVirtToPhyFxn does not takes the compiler dependency into account
+    <td> DMA
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-348">EXT_SITMPUSW-348</a>
+    <td> PRIMASK Implementation based critical sections
+    <td> FreeRTOS
 </tr>
 <tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-405">EXT_SITMPUSW-405</a>
@@ -213,9 +238,14 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <td> RTC
 </tr>
 <tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-411">EXT_SITMPUSW-411</a>
-    <td> build: CMake build incorrectly assuming that the user's home directory path can be constructed as /home/$USER
-    <td> -
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-214">EXT_SITMPUSW-214</a>
+    <td> Spinlock: Hang in multithread test cases due to HW interrupt config
+    <td> Spinlock
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-214">EXT_SITMPUSW-214</a>
+    <td> WDT:Expiration Time Inconsistency Across Cores
+    <td> Watchdog
 </tr>
 </table>
 
@@ -229,24 +259,34 @@ This is BQ release for SDL. FSQ release will be provided in next release.
     <th> Module
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-408">EXT_SITMPUSW-408</a>
+    <td> AM275x: USB Audio glitches
+    <td> -
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-367">EXT_SITMPUSW-367</a>
     <td> Adding the CPSW interface overrides the parent clock config from default config causing issues with MCSPI
     <td> CPSW
 </tr>
 <tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-369">EXT_SITMPUSW-369</a>
-    <td> am275:sbl: virtual address used for loading instead of physical address
-    <td> SBL
-</tr>
-<tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-408">EXT_SITMPUSW-408</a>
-    <td> USB Audio Class examples exhibit periodic audio glitches which may due to clock drift between host and device and lack of feedback control mechanism
-    <td> USB
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-219">EXT_SITMPUSW-219</a>
+    <td> AM62D/A/275: C7x `portGET_RUN_TIME_COUNTER_VALUE` API uses hard coded CPU Freq
+    <td> FreeRTOS
 </tr>
 <tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
     <td> I2C driver waiting for Semaphore if error occurs
     <td> I2C
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-224">EXT_SITMPUSW-224</a>
+    <td> Mcasp :  Not working on interrupt mode
+    <td> MCASP
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-369">EXT_SITMPUSW-369</a>
+    <td> am275:sbl: virtual address used for loading instead of physical address
+    <td> SBL
 </tr>
 </table>
 

@@ -337,6 +337,11 @@ ROM_CHECKSUM     |MCU-R5F         | No
     <td> -
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-153">EXT_SITMPUSW-153</a>
+    <td> MCU+ SDK CCS Project Build Generates Invalid/Redundant Boot Image Files
+    <td> Build
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-393">EXT_SITMPUSW-393</a>
     <td> Sitara Ethfw Incorrect sleep function
     <td> CPSW
@@ -352,9 +357,19 @@ ROM_CHECKSUM     |MCU-R5F         | No
     <td> Crypto
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-354">EXT_SITMPUSW-354</a>
+    <td> Udma_defaultVirtToPhyFxn does not takes the compiler dependency into account
+    <td> DMA
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-345">EXT_SITMPUSW-345</a>
     <td> AM62D:Cache:DMC Clock Gating Errata
     <td> DPL
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-348">EXT_SITMPUSW-348</a>
+    <td> PRIMASK Implementation based critical sections
+    <td> FreeRTOS
 </tr>
 <tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-407">EXT_SITMPUSW-407</a>
@@ -365,6 +380,11 @@ ROM_CHECKSUM     |MCU-R5F         | No
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-402">EXT_SITMPUSW-402</a>
     <td> RTC - Missing input validation in RTC_setTime
     <td> RTC
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-214">EXT_SITMPUSW-214</a>
+    <td> Spinlock: Hang in multithread test cases due to HW interrupt config
+    <td> Spinlock
 </tr>
 </table>
 
@@ -382,14 +402,24 @@ ROM_CHECKSUM     |MCU-R5F         | No
     <td> CPSW
 </tr>
 <tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-221">EXT_SITMPUSW-221</a>
+    <td> DebugP_log does not work when tried from multiple cores in SMP mode.
+    <td> DPL
+</tr>
+<tr>
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-219">EXT_SITMPUSW-219</a>
+    <td> AM62D/A/275: C7x `portGET_RUN_TIME_COUNTER_VALUE` API uses hard coded CPU Freq
+    <td> FreeRTOS
+</tr>
+<tr>
     <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-410">EXT_SITMPUSW-410</a>
     <td> I2C driver waiting for Semaphore if error occurs
     <td> I2C
 </tr>
 <tr>
-    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-413">EXT_SITMPUSW-413</a>
-    <td> EthFwOsal_createClock allocates memory but never frees causing memory leak
-    <td> CPSW
+    <td> <a href="https://sir.ext.ti.com/jira/browse/EXT_SITMPUSW-224">EXT_SITMPUSW-224</a>
+    <td> Mcasp :  Not working on interrupt mode
+    <td> MCASP
 </tr>
 </table>
 

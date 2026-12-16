@@ -31,12 +31,10 @@ AM62x  | M4F, R5F, A53   | SK-AM62 (referred as am62x-sk in code), SK-AM62-LP (r
 
 Feature                                                                                      | Module
 ---------------------------------------------------------------------------------------------|-----------------------------------
- MCU+SDK shall generate SBOM report in SPDX format                                     | Documentation
- SDK shall load the HSM firmware directly to HSM RAM                                         | BOOTLOADER
- Partial I/O LPM Mode Should support Initating Entry from MCU Core                           | DM
- MCU+ SDK shall support the KEY INFO extension for the KEYRING support                       | CRYPTO
- Publish early display using DM R5 SBL for cluster applications                              | Display 
- MCU+ SDK drivers need validation in SMP mode to ensure thread safety                        | COMMON
+ SBOM report in SPDX format                                            | Documentation
+ SBL support to load HSM firmware to HSM RAM directly                                            | BOOTLOADER
+ Support to initiate partial I/O LPM mode entry from MCU core                               | DM
+ KEY INFO extension for KEYRING                            | CRYPTO
 
 
 ## Dependent Tools and Compiler Information

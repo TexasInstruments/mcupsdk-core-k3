@@ -21,12 +21,11 @@ AM62P  | MCU R5F, WKUP R5F           | {{ VAR_BOARD_NAME }} EVM (referred to as 
 
 Feature                                                                                      | Module
 ---------------------------------------------------------------------------------------------|-----------------------------------
- MCU+SDK shall generate SBOM report in SPDX format                                     | Documentation
- SDK shall load the HSM firmware directly to HSM RAM                                         | BOOTLOADER
- Partial I/O LPM Mode Should support Initating Entry from MCU Core                           | DM
- MCU+ SDK shall support the KEY INFO extension for the KEYRING support                       | CRYPTO
- Publish early display using DM R5 SBL for cluster applications                              | Display 
- Multicore timesync is integrated to EthFw                                                   | ENET
+ SBOM report in SPDX format                                    | Documentation
+ SBL support to load HSM firmware to HSM RAM directly                                             | BOOTLOADER
+ Support to initiate partial I/O LPM mode entry from MCU core                                | DM
+ KEY INFO extension for KEYRING                            | CRYPTO
+ Multicore timesync support in EthFw                                                   | ENET
 
 ## Experimental Features
 

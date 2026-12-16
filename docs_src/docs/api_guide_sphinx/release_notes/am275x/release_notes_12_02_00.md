@@ -21,14 +21,14 @@ AM275x | R5F, C75                    | {{ VAR_BOARD_NAME }} (referred to as am27
 Feature                                                                                                         | Module
 ----------------------------------------------------------------------------------------------------------------|-----------------------------------
  USB Device support with TinyUSB stack (CDC, DFU, Audio classes)                                                | USB
- Support for 16-bit audio in mcasp on sitara devices                                                            | MCASP
- McASP: Synchronized Start of Multiple McASP Instances including Tx and Rx                                      | MCASP
- MCU+SDK shall generate SBOM report in SPDX format                                                              | Documentation
- Adding support for GPIO direction and default value in SysConfig                                               | GPIO
- Adding Media clock recovery demo on AM275 with CDCE Clock generator                                            | ENET
- Added Presentation time handling feature to aafpcm_audio_demo                                                  | ENET
- MCU+ SDK to support signing and booting binaries with EC keys + DSA signature scheme                           | BOOT
- MCU+ SDK to support DFU based Uniflash and SBL Bootloader for MCELF image                                      | BOOT
+ 16-bit Audio support on MCASP                                                           | MCASP
+ Synchronized Start of Multiple McASP Instances including Tx and Rx                                      | MCASP
+ SBOM report in SPDX format                                | Documentation
+ Sysconfig support in GPIO to set direction and default value                                        | GPIO
+ Media clock recovery demo on with CDCE Clock generator                                            | ENET
+ Presentation time handling on aafpcm_audio_demo                                                  | ENET
+ Support to sign and boot binaries with EC keys + DSA signature scheme                           | BOOT
+ DFU based Uniflash and SBL Bootloader for MCELF image                                      | BOOT
 
 ## Dependent Tools and Compiler Information
 

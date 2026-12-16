@@ -22,13 +22,12 @@ AM62Dx | MCU R5F, WKUP R5F, A53, C75 | {{ VAR_BOARD_NAME }} EVM (referred to as 
 
 Feature                                                                                      | Module
 ---------------------------------------------------------------------------------------------|-----------------------------------
- Support for 16-bit audio in mcasp on sitara devices                                         | MCASP
- McASP: Synchronized Start of Multiple McASP Instances including Tx and Rx                   | MCASP
- MCU+SDK shall generate SBOM report in SPDX format                                     | Documentation
- SDK shall load the HSM firmware directly to HSM RAM                                         | BOOTLOADER
- Adding support for GPIO direction and default value in SysConfig                            | GPIO
- Multicore timesync is integrated to EthFw                                                   | ENET
- MCU+ SDK drivers need validation in SMP mode to ensure thread safety                        | COMMON
+ 16-bit Audio support on MCASP                                         | MCASP
+ Synchronized Start of Multiple McASP Instances including Tx and Rx                   | MCASP
+ SBOM report in SPDX format                                            | Documentation
+ SBL support to load HSM firmware to HSM RAM directly                                             | BOOTLOADER
+ Sysconfig support in GPIO to set direction and default value                            | GPIO
+ Multicore timesync support in EthFw                                                    | ENET
 
 
 ### Experimental Features 

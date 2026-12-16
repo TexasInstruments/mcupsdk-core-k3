@@ -300,4 +300,4 @@
 
 The complete Software Bill of Materials in SPDX format is available at:
 
-- [SBOM Report (SPDX JSON Format)](sbom.spdx.json)
+- <a href="./sbom_am275x.spdx.json">SBOM Report (SPDX JSON Format)</a>
